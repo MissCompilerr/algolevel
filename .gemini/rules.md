@@ -1,6 +1,7 @@
 # AlgoLevel Monorepo Workspace Rules
 
 ## 1. Guiding Architectural Principles
+
 - **Modular Monolith**: Code is organized strictly by domain modules (`auth`, `user`, `content`, `execution`, `practice`, `progress`, etc.). Modules communicate only via public service interfaces; internal entities/repositories must remain package-private.
 - **Cardinal Rule (Architecture)**: **"No business logic in controllers"**. Keep controllers thin—responsible only for request validation, routing, and HTTP status code mappings. All domain logic resides in dedicated domain service classes.
 - **Cardinal Rule (Security)**: **"Never expose Piston directly to the browser"**. All user code executions must be mediated, validated, rate-limited, and concurrency-capped by the Spring Boot execution gateway.
@@ -9,6 +10,7 @@
 ---
 
 ## 2. Technology Stack & Directory Conventions
+
 ```
 algolevel/
 ├── apps/
@@ -31,6 +33,7 @@ algolevel/
 ---
 
 ## 3. Naming Conventions & Code Style
+
 - **TypeScript / React**:
   - Components: `PascalCase.tsx`
   - Hooks: `useCamelCase.ts`
@@ -48,6 +51,7 @@ algolevel/
 ---
 
 ## 4. UI Design Tokens
+
 - **Theme**: Dark-first by default with light theme capability using CSS variables.
 - **Typography**: Inter/Geist-style sans-serif for UI, clean monospace font for code.
 - **Cards & Borders**: Rounded corners (`rounded-xl`), subtle borders (`border-border`), soft glow on active focused elements.
@@ -57,4 +61,3 @@ algolevel/
   - `amber` (`--status-changed`): Value mutation pulse, warnings, step limits.
   - `blue` (`--status-action`): Primary interactive buttons (Run, Visualize, Submit).
 - **Accessibility**: Full `prefers-reduced-motion` support and keyboard navigation shortcuts.
-

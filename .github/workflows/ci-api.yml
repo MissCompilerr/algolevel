@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/api/**'
-      - '.github/workflows/ci-api.yml'
+      - "apps/api/**"
+      - ".github/workflows/ci-api.yml"
   pull_request:
     branches: [main]
     paths:
-      - 'apps/api/**'
-      - '.github/workflows/ci-api.yml'
+      - "apps/api/**"
+      - ".github/workflows/ci-api.yml"
 
 jobs:
   test:
@@ -24,9 +24,9 @@ jobs:
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: 'maven'
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
 
       - name: Run Backend Tests
         run: |

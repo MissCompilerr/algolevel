@@ -137,3 +137,4 @@ class HttpPistonClientTest {
             .isInstanceOf(IllegalArgumentException.class);
     }
 }
+

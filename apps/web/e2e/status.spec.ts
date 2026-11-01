@@ -6,7 +6,9 @@ test.describe("AlgoLevel Web Smoke Tests", () => {
     await expect(page.locator("h1")).toContainText(
       "Master Algorithms with Execution-Backed Visualizations"
     );
-    const statusLink = page.getByRole("link", { name: /System Status|Check API Connection/i }).first();
+    const statusLink = page
+      .getByRole("link", { name: /System Status|Check API Connection/i })
+      .first();
     await expect(statusLink).toBeVisible();
   });
 
@@ -16,4 +18,3 @@ test.describe("AlgoLevel Web Smoke Tests", () => {
     await expect(page.getByText("Backend API Gateway")).toBeVisible();
   });
 });
-

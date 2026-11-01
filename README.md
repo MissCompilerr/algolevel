@@ -51,16 +51,16 @@ For in-depth architectural design decisions and package boundaries, see [docs/ar
 
 ## 2. Ports & Exposed Services
 
-| Service | Port | Description | Ingress / Visibility |
-|---|---|---|---|
-| **Web Frontend** | `3000` | Next.js 14 Web Application | Public / Browser |
-| **Backend API** | `8080` | Spring Boot REST API | Public / Browser |
-| **API Debug** | `5005` | JVM JDWP Remote Debugger | Developer Localhost |
-| **PostgreSQL** | `5432` | Primary Database | Monorepo / Internal |
-| **Redis** | `6379` | Cache & Rate Limiting | Monorepo / Internal |
-| **Mailpit UI** | `8025` | Web Inbox for Notifications | Public / Browser |
-| **Mailpit SMTP**| `1025` | Transactional Email Ingestion | Monorepo / Internal |
-| **Piston Engine** | `2000` | Sandboxed Code Runner | **Internal Network Only** |
+| Service           | Port   | Description                   | Ingress / Visibility      |
+| ----------------- | ------ | ----------------------------- | ------------------------- |
+| **Web Frontend**  | `3000` | Next.js 14 Web Application    | Public / Browser          |
+| **Backend API**   | `8080` | Spring Boot REST API          | Public / Browser          |
+| **API Debug**     | `5005` | JVM JDWP Remote Debugger      | Developer Localhost       |
+| **PostgreSQL**    | `5432` | Primary Database              | Monorepo / Internal       |
+| **Redis**         | `6379` | Cache & Rate Limiting         | Monorepo / Internal       |
+| **Mailpit UI**    | `8025` | Web Inbox for Notifications   | Public / Browser          |
+| **Mailpit SMTP**  | `1025` | Transactional Email Ingestion | Monorepo / Internal       |
+| **Piston Engine** | `2000` | Sandboxed Code Runner         | **Internal Network Only** |
 
 ---
 
@@ -81,6 +81,7 @@ make up
 ```
 
 Once started:
+
 - **Web Application**: [http://localhost:3000](http://localhost:3000)
 - **Backend API**: [http://localhost:8080](http://localhost:8080)
 - **API Status**: [http://localhost:3000/status](http://localhost:3000/status)

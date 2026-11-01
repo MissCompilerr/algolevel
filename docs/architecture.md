@@ -57,21 +57,23 @@ flowchart TD
 ## 3. Backend Domain Boundaries
 
 Under `com.algolevel`:
-| Domain | Package | Responsibility |
-|---|---|---|
-| **Auth** | `com.algolevel.auth` | Authentication, token generation, password resets, RBAC. |
-| **User** | `com.algolevel.user` | User profiles, account settings, preferences. |
-| **Content** | `com.algolevel.content` | Learning tracks, algorithms, theory markdown, drill blueprints. |
-| **Progress** | `com.algolevel.progress` | User completion states, mastery levels, streaks. |
-| **Execution** | `com.algolevel.execution` | Orchestration bridge to Piston sandbox engine and tracer. |
-| **Practice** | `com.algolevel.practice` | Coding problems, test runner verification, user submissions. |
-| **Quiz** | `com.algolevel.quiz` | Comprehension questions, multiple-choice quizzes, scoring. |
-| **Engagement**| `com.algolevel.engagement` | Badges, achievements, XP calculation, leaderboards. |
-| **Notification**| `com.algolevel.notification` | Transactional emails (Mailpit / SMTP) and system alerts. |
-| **Admin** | `com.algolevel.admin` | Curriculum management and platform administration. |
-| **Common** | `com.algolevel.common` | Shared RFC 7807 problem details, filters, base responses. |
+
+| Domain           | Package                      | Responsibility                                                  |
+| ---------------- | ---------------------------- | --------------------------------------------------------------- |
+| **Auth**         | `com.algolevel.auth`         | Authentication, token generation, password resets, RBAC.        |
+| **User**         | `com.algolevel.user`         | User profiles, account settings, preferences.                   |
+| **Content**      | `com.algolevel.content`      | Learning tracks, algorithms, theory markdown, drill blueprints. |
+| **Progress**     | `com.algolevel.progress`     | User completion states, mastery levels, streaks.                |
+| **Execution**    | `com.algolevel.execution`    | Orchestration bridge to Piston sandbox engine and tracer.       |
+| **Practice**     | `com.algolevel.practice`     | Coding problems, test runner verification, user submissions.    |
+| **Quiz**         | `com.algolevel.quiz`         | Comprehension questions, multiple-choice quizzes, scoring.      |
+| **Engagement**   | `com.algolevel.engagement`   | Badges, achievements, XP calculation, leaderboards.             |
+| **Notification** | `com.algolevel.notification` | Transactional emails (Mailpit / SMTP) and system alerts.        |
+| **Admin**        | `com.algolevel.admin`        | Curriculum management and platform administration.              |
+| **Common**       | `com.algolevel.common`       | Shared RFC 7807 problem details, filters, base responses.       |
 
 ### Architectural Rules
+
 - **Controller Purity**: Controllers contain zero domain logic and must never directly access persistence repositories.
 - **Package Isolation**: Modules interact via designated public services and interfaces; cross-module private accesses are flagged by ArchUnit.
 

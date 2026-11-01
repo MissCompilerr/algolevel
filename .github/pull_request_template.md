@@ -27,5 +27,4 @@
 - [ ] Added or updated unit/integration tests covering changes.
 - [ ] Run `make lint` and `make test` locally with zero failures.
 - [ ] If API endpoints or DTOs changed, regenerated client via `pnpm gen:api`.
-- [ ] Adheres to workspace rules (*no business logic in controllers*, *Piston never exposed to browser*).
-
+- [ ] Adheres to workspace rules (_no business logic in controllers_, _Piston never exposed to browser_).

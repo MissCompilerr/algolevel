@@ -30,6 +30,7 @@ Run the automated setup script to validate prerequisites and create `.env` files
 ```
 
 This creates:
+
 - `.env` (monorepo root)
 - `apps/api/.env`
 - `apps/web/.env.local`
@@ -49,16 +50,17 @@ make up
 ```
 
 ### Exposed Services & Ports
-| Service | Port | Description |
-|---|---|---|
-| **Web Frontend** | `3000` | Next.js 14 Web Application |
-| **Backend API** | `8080` | Spring Boot REST API |
-| **API Debug Port** | `5005` | JVM JDWP remote debugging |
-| **PostgreSQL** | `5432` | Primary Database |
-| **Redis** | `6379` | Cache & Rate Limiting |
-| **Mailpit UI** | `8025` | Web inbox for transactional emails |
-| **Mailpit SMTP**| `1025` | SMTP port |
-| **Piston Engine** | `2000` | Sandboxed runner (*internal network only*) |
+
+| Service            | Port   | Description                                |
+| ------------------ | ------ | ------------------------------------------ |
+| **Web Frontend**   | `3000` | Next.js 14 Web Application                 |
+| **Backend API**    | `8080` | Spring Boot REST API                       |
+| **API Debug Port** | `5005` | JVM JDWP remote debugging                  |
+| **PostgreSQL**     | `5432` | Primary Database                           |
+| **Redis**          | `6379` | Cache & Rate Limiting                      |
+| **Mailpit UI**     | `8025` | Web inbox for transactional emails         |
+| **Mailpit SMTP**   | `1025` | SMTP port                                  |
+| **Piston Engine**  | `2000` | Sandboxed runner (_internal network only_) |
 
 ---
 
@@ -67,26 +69,32 @@ make up
 If you prefer running components directly on your host machine:
 
 ### 1. Start Infrastructure Only
+
 ```bash
 docker compose up -d postgres redis mailpit piston
 ```
 
 ### 2. Run Backend API
+
 ```bash
 cd apps/api
 mvn spring-boot:run
 ```
+
 API runs on `http://localhost:8080`.
 
 ### 3. Run Next.js Frontend
+
 ```bash
 cd apps/web
 pnpm install
 pnpm run dev
 ```
+
 Web runs on `http://localhost:3000`.
 
 ### 4. Run Python Tracer Tests
+
 ```bash
 pytest services/tracer/tests
 ```
@@ -96,6 +104,7 @@ pytest services/tracer/tests
 ## 5. API Client Code Generation
 
 Whenever API endpoints change in `apps/api`:
+
 1. Run `mvn test` in `apps/api` (the `OpenApiExportTest` will export the live spec to `packages/api-client/openapi.json`).
 2. Run code generation:
    ```bash

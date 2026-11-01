@@ -35,8 +35,8 @@ export default function HomePage() {
         </h1>
 
         <p className="text-lg text-foreground/60 max-w-2xl mb-10 leading-relaxed">
-          Step through Binary Search, BFS, and Merge Sort line-by-line with
-          real Python tracing, animated state progression, and interactive drills.
+          Step through Binary Search, BFS, and Merge Sort line-by-line with real Python tracing,
+          animated state progression, and interactive drills.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4">
@@ -67,4 +67,3 @@ export default function HomePage() {
     </div>
   );
 }
-

@@ -7,3 +7,4 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(PistonProperties.class)
 public class ExecutionConfig {
 }
+

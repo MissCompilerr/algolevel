@@ -8,11 +8,7 @@ export const metadata: Metadata = {
     "Master algorithms with execution-backed line-by-line animations and deep mastery drills.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-background text-foreground antialiased min-h-screen">
@@ -21,4 +17,3 @@ export default function RootLayout({
     </html>
   );
 }
-

@@ -150,4 +150,3 @@ volumes:
   postgres-data:
   redis-data:
   piston-packages:
-

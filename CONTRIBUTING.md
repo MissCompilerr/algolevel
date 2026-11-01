@@ -32,6 +32,7 @@ Commit messages must adhere to the [Conventional Commits](https://www.convention
 ```
 
 ### Supported Types:
+
 - `feat`: New feature or user-facing capability
 - `fix`: Bug fix
 - `docs`: Documentation updates only
@@ -41,7 +42,7 @@ Commit messages must adhere to the [Conventional Commits](https://www.convention
 - `test`: Adding or updating test cases
 - `chore`: Build tooling, dependency bumps, or maintenance
 
-*Example*:
+_Example_:
 `feat(api): add request id filter for mdc logging`
 
 ---
@@ -49,10 +50,10 @@ Commit messages must adhere to the [Conventional Commits](https://www.convention
 ## 3. Pull Request Requirements
 
 Before opening a PR:
+
 1. Ensure all local tests pass: `make test`
 2. Ensure linting and typechecking pass: `make lint`
 3. Ensure OpenAPI client is synchronized: `pnpm gen:api` (CI will fail if there is a diff)
 4. Ensure your PR description follows `.github/pull_request_template.md`
 
 All CI checks must be green before merging. At least one approving review is required.
-

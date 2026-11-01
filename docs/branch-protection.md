@@ -20,4 +20,3 @@ The `main` branch is the production-ready source of truth. Direct commits or unr
    - **No Direct Push**: `Allow force pushes: false`, `Allow deletions: false`.
    - **Squash and Merge or Rebase**: Linear Git history preferred.
    - Signed commits recommended.
-

@@ -14,3 +14,4 @@ public record PistonStageResult(
         return code != null && code == 0;
     }
 }
+

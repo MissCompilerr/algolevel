@@ -21,14 +21,9 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiClient<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
+export async function apiClient<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const requestId =
-    typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `req-${Date.now()}`;
+    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}`;
 
   const headers = new Headers(options.headers || {});
   if (!headers.has("Content-Type")) {
@@ -60,4 +55,3 @@ export async function apiClient<T>(
 
   return response.json() as Promise<T>;
 }
-

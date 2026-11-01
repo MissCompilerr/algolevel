@@ -40,7 +40,9 @@ async function checkContract() {
     process.exit(1);
   }
 
-  console.log("✅ Contract verification passed: Generated TypeScript client is in sync with OpenAPI specification.");
+  console.log(
+    "✅ Contract verification passed: Generated TypeScript client is in sync with OpenAPI specification."
+  );
 }
 
 checkContract().catch((err) => {

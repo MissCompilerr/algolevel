@@ -2,8 +2,7 @@ import createClient, { type ClientOptions } from "openapi-fetch";
 import type { paths, components, operations } from "./schema.js";
 
 export type { paths, components, operations };
-export type ApiResponseMapStringString =
-  components["schemas"]["ApiResponseMapStringString"];
+export type ApiResponseMapStringString = components["schemas"]["ApiResponseMapStringString"];
 
 export interface ApiClientConfig {
   baseUrl?: string;
@@ -41,4 +40,3 @@ export function createApiClient(config: ApiClientConfig = {}) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
-

@@ -15,7 +15,7 @@
   --secondary-foreground: 210 40% 98%;
   --accent: 217 33% 22%;
   --accent-foreground: 210 40% 98%;
-  
+
   /* Semantic Status Tokens */
   --status-ok: 142 76% 45%;
   --status-error: 0 84% 60%;
@@ -48,7 +48,8 @@ body {
 
 /* Custom visualizer pulse */
 @keyframes amberPulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6);
   }
   50% {
@@ -59,4 +60,3 @@ body {
 .pulse-amber {
   animation: amberPulse 0.8s ease-in-out;
 }
-

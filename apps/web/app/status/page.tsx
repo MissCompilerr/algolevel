@@ -89,9 +89,7 @@ export default function StatusPage() {
             </div>
             <div>
               <span className="text-xs text-foreground/50 block mb-1">API Version</span>
-              <span className="font-mono font-medium">
-                {data?.data?.version || "v1"}
-              </span>
+              <span className="font-mono font-medium">{data?.data?.version || "v1"}</span>
             </div>
           </div>
 
@@ -102,7 +100,8 @@ export default function StatusPage() {
                 {error instanceof Error ? error.message : "Failed to fetch from backend"}
               </p>
               <p className="text-red-400/80 pt-1">
-                Make sure the backend is running (`mvn spring-boot:run` in `apps/api`) on {env.NEXT_PUBLIC_API_URL}.
+                Make sure the backend is running (`mvn spring-boot:run` in `apps/api`) on{" "}
+                {env.NEXT_PUBLIC_API_URL}.
               </p>
             </div>
           )}
@@ -122,13 +121,16 @@ export default function StatusPage() {
             <span>Architecture & Gateway Protocol</span>
           </div>
           <p className="leading-relaxed">
-            Requests from this Next.js app to the Spring Boot modular monolith automatically inject a unique
-            <code className="mx-1 px-1.5 py-0.5 rounded bg-secondary font-mono text-foreground">X-Request-Id</code>
-            header for distributed MDC tracing, and all error responses conform to the RFC 7807 Problem Detail specification.
+            Requests from this Next.js app to the Spring Boot modular monolith automatically inject
+            a unique
+            <code className="mx-1 px-1.5 py-0.5 rounded bg-secondary font-mono text-foreground">
+              X-Request-Id
+            </code>
+            header for distributed MDC tracing, and all error responses conform to the RFC 7807
+            Problem Detail specification.
           </p>
         </div>
       </main>
     </div>
   );
 }
-

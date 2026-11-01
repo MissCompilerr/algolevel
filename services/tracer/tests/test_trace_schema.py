@@ -62,3 +62,4 @@ while True:
     assert trace["status"] == "step_limit"
     assert trace["meta"]["truncated"] is True
     assert len(trace["steps"]) == 50
+

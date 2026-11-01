@@ -4,15 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'infra/docker/**'
-      - 'docker-compose*.yml'
-      - '.github/workflows/docker-build.yml'
+      - "infra/docker/**"
+      - "docker-compose*.yml"
+      - ".github/workflows/docker-build.yml"
   pull_request:
     branches: [main]
     paths:
-      - 'infra/docker/**'
-      - 'docker-compose*.yml'
-      - '.github/workflows/docker-build.yml'
+      - "infra/docker/**"
+      - "docker-compose*.yml"
+      - ".github/workflows/docker-build.yml"
 
 jobs:
   build-images:
