@@ -38,3 +38,4 @@ public class ArchitectureBoundaryTest {
             .whereLayer("Auth").mayOnlyBeAccessedByLayers("Common", "User")
             .whereLayer("Content").mayNotBeAccessedByLayers("Execution");
 }
+
