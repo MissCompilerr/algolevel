@@ -9,7 +9,13 @@ import sys
 import io
 import json
 import os
-from tracer.serializer import safe_serialize
+try:
+    from services.tracer.serializer import safe_serialize
+except ImportError:
+    try:
+        from tracer.serializer import safe_serialize
+    except ImportError:
+        from serializer import safe_serialize
 
 MAX_STEPS = 2000
 MAX_TRACE_SIZE_BYTES = 1024 * 1024  # 1 MB

@@ -133,3 +133,35 @@ make lint
 # Clean and re-run migrations
 make reset-db
 ```
+
+---
+
+## 7. Windows / WSL2 & Docker Workarounds (Phase 0 Findings)
+
+### 1. Piston Cgroups & Privileged Mode in WSL2
+
+- **Requirement**: Piston isolates code execution processes using Linux cgroups. Under WSL2 / Docker Desktop for Windows, nested cgroup controllers requires Docker to grant container capability flags.
+- **Resolution**: `docker-compose.yml` sets `privileged: true` for the Piston service, granting Piston the required permissions to spawn isolated sandbox sub-processes without host kernel panics.
+
+### 2. Windows Docker Named Pipe vs Unix Socket
+
+- **Symptom**: `permission denied while trying to connect to the docker API at npipe:////./pipe/docker_engine`.
+- **Cause**: On Windows, Docker Desktop uses a Windows Named Pipe (`\\.\pipe\docker_engine`) instead of a `/var/run/docker.sock` Unix domain socket. Standard unprivileged sandboxes restrict access to named pipes.
+- **Resolution**: Ensure Docker commands executed from scripts or automated harnesses run outside restrictive sandboxes with access to system named pipes.
+
+### 3. Port Conflicts with Existing Host Daemons
+
+- If you have native PostgreSQL or Redis running as background Windows services:
+  - Stop the native service: `net stop postgresql-x64-16` or `net stop Redis`.
+  - Alternatively, remap external ports using `docker-compose.override.yml`:
+    ```yaml
+    services:
+      postgres:
+        ports:
+          - "5433:5432"
+    ```
+
+### 4. Next.js Incorrect Parent Lockfile Resolution
+
+- If Next.js searches parent directories for `package-lock.json`:
+  - Handled cleanly in `apps/web/next.config.mjs` via `process.env.NEXT_IGNORE_INCORRECT_LOCKFILE = "1";`.

@@ -16,6 +16,10 @@
   ],
   "tags": [
     {
+      "name": "Features",
+      "description": "Dynamic feature flag resolution"
+    },
+    {
       "name": "System Health",
       "description": "System liveness, ping, and configuration verification"
     }
@@ -40,6 +44,26 @@
           }
         }
       }
+    },
+    "/api/v1/features": {
+      "get": {
+        "tags": ["Features"],
+        "summary": "Get all platform feature flags",
+        "description": "Returns active feature flag configurations for the current environment",
+        "operationId": "getFeatures",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -57,6 +81,26 @@
             "type": "object",
             "additionalProperties": {
               "type": "string"
+            }
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseMapStringBoolean": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
             }
           },
           "timestamp": {
