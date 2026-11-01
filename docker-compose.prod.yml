@@ -1,0 +1,20 @@
+# Production stack configuration overlay
+services:
+  api:
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    restart: always
+
+  web:
+    environment:
+      NODE_ENV: production
+    restart: always
+
+  postgres:
+    restart: always
+
+  redis:
+    restart: always
+
+  piston:
+    restart: always

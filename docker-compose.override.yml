@@ -1,0 +1,15 @@
+# Local developer ergonomics override (merged automatically with docker-compose.yml by Docker Compose)
+services:
+  # Optional: expose Piston to localhost for developer debugging & harness tests
+  piston:
+    ports:
+      - "2000:2000"
+
+  api:
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      LOGGING_LEVEL_COM_ALGOLEVEL: DEBUG
+
+  web:
+    environment:
+      NODE_ENV: development

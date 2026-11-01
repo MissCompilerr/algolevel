@@ -1,0 +1,46 @@
+# Multi-stage Dockerfile for Next.js 14 App Router (standalone mode)
+# Stage 1: Dependencies & Builder
+FROM node:20-alpine AS builder
+WORKDIR /workspace
+
+# Enable pnpm
+RUN corepack enable && corepack prepare pnpm@9.12.3 --activate
+
+# Copy workspace manifests
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY packages/api-client ./packages/api-client
+COPY apps/web ./apps/web
+
+# Install workspace dependencies
+RUN pnpm install --frozen-lockfile
+
+# Build variables
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=production \
+    NEXT_IGNORE_INCORRECT_LOCKFILE=1
+
+# Generate client and build standalone web application
+RUN pnpm --filter @algolevel/api-client run generate:api && \
+    pnpm --filter @algolevel/web run build
+
+# Stage 2: Minimal production runner
+FROM node:20-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOSTNAME="0.0.0.0"
+
+# Security: unprivileged non-root user
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
+
+# Copy standalone build and static assets
+COPY --from=builder --chown=nextjs:nodejs /workspace/apps/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /workspace/apps/web/.next/static ./apps/web/.next/static
+
+USER nextjs
+
+EXPOSE 3000
+
+CMD ["node", "apps/web/server.js"]

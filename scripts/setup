@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "========================================================"
+echo "          AlgoLevel Local Environment Setup             "
+echo "========================================================"
+
+# 1. Check prerequisites
+echo "==> Verifying system prerequisites..."
+command -v docker >/dev/null 2>&1 || { echo "❌ Docker is required but not installed."; exit 1; }
+command -v node >/dev/null 2>&1 || { echo "❌ Node.js is required but not installed."; exit 1; }
+command -v pnpm >/dev/null 2>&1 || { echo "❌ pnpm is required but not installed."; exit 1; }
+command -v java >/dev/null 2>&1 || { echo "❌ Java 21+ is required but not installed."; exit 1; }
+
+echo "✅ Prerequisites detected:"
+echo "   - Docker: $(docker --version)"
+echo "   - Node:   $(node --version)"
+echo "   - pnpm:   $(pnpm --version)"
+echo "   - Java:   $(java --version | head -n 1)"
+
+# 2. Setup .env files
+echo "==> Configuring environment files..."
+if [ ! -f .env ]; then
+    cp .env.example .env
+    echo "   - Created .env from .env.example"
+else
+    echo "   - .env already exists"
+fi
+
+if [ ! -f apps/api/.env ]; then
+    cp apps/api/.env.example apps/api/.env
+    echo "   - Created apps/api/.env"
+fi
+
+if [ ! -f apps/web/.env.local ]; then
+    cp apps/web/.env.example apps/web/.env.local
+    echo "   - Created apps/web/.env.local"
+fi
+
+# 3. Install dependencies
+echo "==> Installing Node dependencies..."
+pnpm install
+
+echo "==> Exporting OpenAPI spec & generating client..."
+(cd apps/api && mvn test -Dtest=OpenApiExportTest)
+pnpm run gen:api
+
+echo ""
+echo "========================================================"
+echo "Setup complete! Run 'docker compose up' or 'make up'    "
+echo "========================================================"

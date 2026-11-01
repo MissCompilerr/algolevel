@@ -1,0 +1,47 @@
+.PHONY: up down logs test lint gen-api reset-db setup clean
+
+# Start full multi-service stack in background
+up:
+	docker compose up -d
+
+# Stop all services and tear down containers
+down:
+	docker compose down
+
+# Stream live container logs across all 6 services
+logs:
+	docker compose logs -f
+
+# Run tests across backend (Spring Boot), frontend (Vitest), and contract verification
+test:
+	@echo "==> Running backend test suite..."
+	cd apps/api && mvn test
+	@echo "==> Running contract verification..."
+	pnpm run check:contract
+	@echo "==> Running frontend test suite..."
+	pnpm --filter @algolevel/web run test
+
+# Run linters and strict type checks
+lint:
+	pnpm -r typecheck
+	pnpm --filter @algolevel/web run lint
+
+# Regenerate TypeScript API client from live OpenAPI spec
+gen-api:
+	cd apps/api && mvn test -Dtest=OpenApiExportTest
+	pnpm run gen:api
+
+# Reset Postgres database volume
+reset-db:
+	docker compose stop postgres
+	docker compose rm -f -v postgres
+	docker compose up -d postgres
+
+# One-step developer environment bootstrap
+setup:
+	./scripts/setup
+
+# Remove build artifacts
+clean:
+	cd apps/api && mvn clean
+	rm -rf apps/web/.next apps/web/node_modules packages/api-client/node_modules node_modules

@@ -4,6 +4,7 @@ process.env.NEXT_IGNORE_INCORRECT_LOCKFILE = "1";
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  output: "standalone",
 };
 
 export default nextConfig;
