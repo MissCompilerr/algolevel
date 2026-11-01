@@ -28,3 +28,4 @@ public class FeatureFlagController {
         return ResponseEntity.ok(ApiResponse.ok(featureProperties.getFeatures()));
     }
 }
+

@@ -34,4 +34,4 @@ EXPOSE 8080
 ENV SPRING_PROFILES_ACTIVE=local \
     JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
 
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar api-0.1.0-SNAPSHOT.jar"]

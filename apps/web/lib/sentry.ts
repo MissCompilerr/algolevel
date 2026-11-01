@@ -16,3 +16,4 @@ export function captureException(error: unknown) {
     console.error("[Sentry captured]", error);
   }
 }
+

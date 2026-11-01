@@ -39,3 +39,4 @@ class FeatureFlagControllerTest {
             .andExpect(jsonPath("$.data.quiz-mode").value(false));
     }
 }
+

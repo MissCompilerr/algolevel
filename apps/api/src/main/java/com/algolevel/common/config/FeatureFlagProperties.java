@@ -17,3 +17,4 @@ public class FeatureFlagProperties {
         this.features = features;
     }
 }
+

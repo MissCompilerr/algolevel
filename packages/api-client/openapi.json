@@ -1,43 +1,38 @@
 {
-  "openapi": "3.0.1",
-  "info": {
-    "title": "AlgoLevel API",
-    "description": "AlgoLevel Modular Monolith Backend Service",
-    "license": {
-      "name": "MIT"
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "AlgoLevel API",
+    "description" : "AlgoLevel Modular Monolith Backend Service",
+    "license" : {
+      "name" : "MIT"
     },
-    "version": "v1"
+    "version" : "v1"
   },
-  "servers": [
-    {
-      "url": "http://localhost",
-      "description": "Generated server url"
-    }
-  ],
-  "tags": [
-    {
-      "name": "Features",
-      "description": "Dynamic feature flag resolution"
-    },
-    {
-      "name": "System Health",
-      "description": "System liveness, ping, and configuration verification"
-    }
-  ],
-  "paths": {
-    "/api/v1/ping": {
-      "get": {
-        "tags": ["System Health"],
-        "summary": "Ping backend API",
-        "description": "Lightweight ping endpoint for frontend connectivity status check",
-        "operationId": "ping",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMapStringString"
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "tags" : [ {
+    "name" : "Features",
+    "description" : "Dynamic feature flag resolution"
+  }, {
+    "name" : "System Health",
+    "description" : "System liveness, ping, and configuration verification"
+  } ],
+  "paths" : {
+    "/api/v1/ping" : {
+      "get" : {
+        "tags" : [ "System Health" ],
+        "summary" : "Ping backend API",
+        "description" : "Lightweight ping endpoint for frontend connectivity status check",
+        "operationId" : "ping",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMapStringString"
                 }
               }
             }
@@ -45,19 +40,19 @@
         }
       }
     },
-    "/api/v1/features": {
-      "get": {
-        "tags": ["Features"],
-        "summary": "Get all platform feature flags",
-        "description": "Returns active feature flag configurations for the current environment",
-        "operationId": "getFeatures",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMapStringBoolean"
+    "/api/v1/features" : {
+      "get" : {
+        "tags" : [ "Features" ],
+        "summary" : "Get all platform feature flags",
+        "description" : "Returns active feature flag configurations for the current environment",
+        "operationId" : "getFeatures",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMapStringBoolean"
                 }
               }
             }
@@ -66,45 +61,45 @@
       }
     }
   },
-  "components": {
-    "schemas": {
-      "ApiResponseMapStringString": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+  "components" : {
+    "schemas" : {
+      "ApiResponseMapStringString" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
+          "data" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
             }
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "ApiResponseMapStringBoolean": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseMapStringBoolean" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "boolean"
+          "data" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
             }
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       }
