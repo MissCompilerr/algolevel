@@ -28,3 +28,4 @@ export const tokens = {
       'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
   },
 } as const;
+

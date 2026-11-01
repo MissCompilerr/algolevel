@@ -8,7 +8,8 @@
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "gen:api": "pnpm --filter @algolevel/api-client run generate"
+    "check:contract": "pnpm --filter @algolevel/api-client run check:contract",
+    "gen:api": "pnpm --filter @algolevel/api-client run generate:api"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.5.0",

@@ -5,3 +5,4 @@ export interface AlgorithmContent {
   category: string;
   difficulty: "beginner" | "intermediate" | "advanced";
 }
+

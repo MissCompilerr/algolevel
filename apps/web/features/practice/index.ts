@@ -5,3 +5,4 @@ export interface PracticeProblem {
   title: string;
   prompt: string;
 }
+

@@ -5,3 +5,4 @@ export interface UserProgress {
   completedDrills: number;
   totalDrills: number;
 }
+

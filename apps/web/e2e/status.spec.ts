@@ -16,3 +16,4 @@ test.describe("AlgoLevel Web Smoke Tests", () => {
     await expect(page.getByText("Backend API Gateway")).toBeVisible();
   });
 });
+

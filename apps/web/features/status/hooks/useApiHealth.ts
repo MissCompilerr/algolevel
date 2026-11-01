@@ -1,26 +1,25 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api-client";
+import { createApiClient, type ApiResponseMapStringString } from "@algolevel/api-client";
+import { env } from "@/lib/env";
 
-export interface PingData {
-  status: string;
-  service: string;
-  version: string;
-}
+const client = createApiClient({ baseUrl: env.NEXT_PUBLIC_API_URL });
 
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  message?: string;
-  timestamp: string;
-}
+export type ApiHealthResponse = ApiResponseMapStringString;
 
 export function useApiHealth() {
   return useQuery({
     queryKey: ["api-ping"],
-    queryFn: () => apiClient<ApiResponse<PingData>>("/api/v1/ping"),
+    queryFn: async () => {
+      const { data, error } = await client.ping();
+      if (error || !data) {
+        throw new Error(
+          (error as { message?: string })?.message || "Failed to connect to backend API"
+        );
+      }
+      return data;
+    },
     refetchInterval: 5000,
   });
 }
-

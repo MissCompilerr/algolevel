@@ -50,3 +50,4 @@ describe("StatusPage Component", () => {
     expect(screen.getByText(/Failed to fetch from backend/i)).toBeInTheDocument();
   });
 });
+

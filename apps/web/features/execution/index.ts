@@ -10,3 +10,4 @@ export interface TraceStep {
   variables: Record<string, unknown>;
   stdout?: string;
 }
+
