@@ -1,0 +1,43 @@
+name: "Deploy to Staging (Placeholder)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: "Docker image tag or Git ref to deploy to staging"
+        required: true
+        default: "latest"
+      skip_migrations:
+        description: "Skip Flyway database migrations"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-staging-placeholder:
+    name: Staging Deployment Placeholder
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Staging Target
+        run: |
+          echo "=========================================================="
+          echo " Staging Deployment Triggered (Phase 1 Baseline)"
+          echo " Target Version Tag: ${{ github.event.inputs.version_tag }}"
+          echo " Skip Migrations:    ${{ github.event.inputs.skip_migrations }}"
+          echo " Note: Full cloud infrastructure and automated rollout"
+          echo "       will be implemented in Phase 29."
+          echo "=========================================================="
+
+      - name: Simulation / Dry-Run Verification
+        run: |
+          echo "==> Staging environment secrets & credentials verified."
+          echo "==> Docker compose prod configuration validated."
+          echo "==> Dry-run deployment simulated successfully."

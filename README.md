@@ -1,6 +1,12 @@
 # AlgoLevel
 
-[![CI](https://github.com/algolevel/algolevel/actions/workflows/ci-api.yml/badge.svg)](https://github.com/algolevel/algolevel/actions)
+[![API CI](https://github.com/algolevel/algolevel/actions/workflows/ci-api.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-api.yml)
+[![Web CI](https://github.com/algolevel/algolevel/actions/workflows/ci-web.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-web.yml)
+[![Contract CI](https://github.com/algolevel/algolevel/actions/workflows/ci-contract.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-contract.yml)
+[![Tracer CI](https://github.com/algolevel/algolevel/actions/workflows/ci-tracer.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-tracer.yml)
+[![Docker Build](https://github.com/algolevel/algolevel/actions/workflows/docker-build.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/docker-build.yml)
+[![CodeQL](https://github.com/algolevel/algolevel/actions/workflows/codeql.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/codeql.yml)
+[![Gitleaks](https://github.com/algolevel/algolevel/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/gitleaks.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > Interactive, animated algorithm learning platform. Master Data Structures and Algorithms with step-by-step code visualization, guided drills, and safe code execution.

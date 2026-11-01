@@ -1,0 +1,78 @@
+name: "Trivy Container Scan"
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "infra/docker/**"
+      - "docker-compose*.yml"
+      - ".github/workflows/trivy.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "infra/docker/**"
+      - "docker-compose*.yml"
+      - ".github/workflows/trivy.yml"
+  schedule:
+    - cron: "0 8 * * 1"
+
+jobs:
+  scan-images:
+    name: Trivy Security Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Web Image for Scanning
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./infra/docker/Dockerfile.web
+          push: false
+          tags: algolevel-web:scan
+
+      - name: Scan Web Image with Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "algolevel-web:scan"
+          format: "sarif"
+          output: "trivy-web-results.sarif"
+          severity: "CRITICAL,HIGH"
+
+      - name: Upload Web SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: "trivy-web-results.sarif"
+          category: "trivy-web"
+
+      - name: Build API Image for Scanning
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./infra/docker/Dockerfile.api
+          push: false
+          tags: algolevel-api:scan
+
+      - name: Scan API Image with Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "algolevel-api:scan"
+          format: "sarif"
+          output: "trivy-api-results.sarif"
+          severity: "CRITICAL,HIGH"
+
+      - name: Upload API SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: "trivy-api-results.sarif"
+          category: "trivy-api"
