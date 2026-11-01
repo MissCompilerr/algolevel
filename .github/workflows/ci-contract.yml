@@ -1,0 +1,40 @@
+name: API Contract CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/api-client/**'
+      - 'docs/schemas/openapi.json'
+      - '.github/workflows/ci-contract.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/api-client/**'
+      - 'docs/schemas/openapi.json'
+      - '.github/workflows/ci-contract.yml'
+
+jobs:
+  check-contract:
+    name: Verify OpenAPI Spec Sync
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.3
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Contract Drift
+        run: pnpm run check:contract

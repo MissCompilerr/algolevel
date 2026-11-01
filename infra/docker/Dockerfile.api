@@ -1,10 +1,7 @@
 # Multi-stage Dockerfile for Spring Boot 3 modular monolith API
 # Stage 1: Builder
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
 WORKDIR /workspace
-
-# Install maven
-RUN apk add --no-cache maven
 
 # Copy POM and sources
 COPY apps/api/pom.xml ./apps/api/pom.xml
@@ -38,4 +35,3 @@ ENV SPRING_PROFILES_ACTIVE=local \
     JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"]
-
