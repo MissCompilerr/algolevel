@@ -10,3 +10,4 @@ const envSchema = z.object({
 export const env = envSchema.parse({
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
 });
+
