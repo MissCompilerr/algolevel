@@ -17,6 +17,7 @@ test:
     cd apps/api && mvn test
     pnpm run check:contract
     pnpm --filter @algolevel/web run test
+    pytest services/tracer/tests
 
 # Run type checks and linters
 lint:

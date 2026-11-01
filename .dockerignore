@@ -1,0 +1,32 @@
+# Ignore dependencies
+**/node_modules
+**/.pnpm-store
+
+# Ignore build outputs
+**/.next
+**/out
+**/target
+**/dist
+**/build
+**/*.tsbuildinfo
+
+# Ignore git and local environment files
+.git
+.gitignore
+*.env.local
+*.env.*.local
+
+# Ignore logs
+**/logs
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Ignore IDE artifacts
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

@@ -12,7 +12,7 @@ down:
 logs:
 	docker compose logs -f
 
-# Run tests across backend (Spring Boot), frontend (Vitest), and contract verification
+# Run tests across backend (Spring Boot), frontend (Vitest), contract verification, and Python tracer
 test:
 	@echo "==> Running backend test suite..."
 	cd apps/api && mvn test
@@ -20,6 +20,8 @@ test:
 	pnpm run check:contract
 	@echo "==> Running frontend test suite..."
 	pnpm --filter @algolevel/web run test
+	@echo "==> Running Python tracer & schema validation test suite..."
+	pytest services/tracer/tests
 
 # Run linters and strict type checks
 lint:

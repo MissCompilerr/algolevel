@@ -21,3 +21,4 @@ When spinning up a fresh environment or container:
 ./infra/piston/install-runtimes.ps1 -BaseUrl "http://localhost:2000"
 ```
 The script queries `/api/v2/packages` and installs Python, Java, and GCC runtimes automatically.
+
