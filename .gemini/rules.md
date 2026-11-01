@@ -57,3 +57,4 @@ algolevel/
   - `amber` (`--status-changed`): Value mutation pulse, warnings, step limits.
   - `blue` (`--status-action`): Primary interactive buttons (Run, Visualize, Submit).
 - **Accessibility**: Full `prefers-reduced-motion` support and keyboard navigation shortcuts.
+

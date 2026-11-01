@@ -16,3 +16,4 @@ public record PagedResponse<T>(
         return new PagedResponse<>(content, page, size, totalElements, totalPages, isLast);
     }
 }
+

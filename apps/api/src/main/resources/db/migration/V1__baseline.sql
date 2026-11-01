@@ -13,3 +13,4 @@ CREATE TABLE IF NOT EXISTS schema_baseline_marker (
 
 INSERT INTO schema_baseline_marker (description)
 VALUES ('Phase 1 foundation baseline established');
+

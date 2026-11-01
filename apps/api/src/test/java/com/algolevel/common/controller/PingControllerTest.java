@@ -30,3 +30,4 @@ class PingControllerTest {
             .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 }
+

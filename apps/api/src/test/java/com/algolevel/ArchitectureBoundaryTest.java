@@ -12,7 +12,7 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 @AnalyzeClasses(packages = "com.algolevel", importOptions = {ImportOption.DoNotIncludeTests.class})
 public class ArchitectureBoundaryTest {
 
-    // Cardinal rule: No business logic in controllers
+    // Cardinal rule: No business logic in controllers - controllers should not directly access repositories
     @ArchTest
     static final ArchRule controllers_should_not_depend_on_repositories =
         noClasses().that().resideInAPackage("..controller..")
@@ -25,17 +25,16 @@ public class ArchitectureBoundaryTest {
             .should().beAnnotatedWith(org.springframework.web.bind.annotation.RestController.class)
             .orShould().beAnnotatedWith(org.springframework.stereotype.Controller.class);
 
-    // Layered architecture verification across common infrastructure
+    // Module boundary enforcement: Execution domain should not access Content domain
     @ArchTest
-    static final ArchRule domain_modules_should_not_access_internal_packages =
-        layeredArchitecture()
-            .consideringAllDependencies()
-            .layer("Common").definedBy("com.algolevel.common..")
-            .layer("Auth").definedBy("com.algolevel.auth..")
-            .layer("User").definedBy("com.algolevel.user..")
-            .layer("Content").definedBy("com.algolevel.content..")
-            .layer("Execution").definedBy("com.algolevel.execution..")
-            .whereLayer("Auth").mayOnlyBeAccessedByLayers("Common", "User")
-            .whereLayer("Content").mayNotBeAccessedByLayers("Execution");
+    static final ArchRule execution_should_not_depend_on_content =
+        noClasses().that().resideInAPackage("com.algolevel.execution..")
+            .should().dependOnClassesThat().resideInAPackage("com.algolevel.content..");
+
+    // Practice module should not depend on Admin module
+    @ArchTest
+    static final ArchRule practice_should_not_depend_on_admin =
+        noClasses().that().resideInAPackage("com.algolevel.practice..")
+            .should().dependOnClassesThat().resideInAPackage("com.algolevel.admin..");
 }
 

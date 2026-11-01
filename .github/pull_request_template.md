@@ -28,3 +28,4 @@
 - [ ] Run `make lint` and `make test` locally with zero failures.
 - [ ] If API endpoints or DTOs changed, regenerated client via `pnpm gen:api`.
 - [ ] Adheres to workspace rules (*no business logic in controllers*, *Piston never exposed to browser*).
+
