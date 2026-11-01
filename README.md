@@ -88,3 +88,4 @@ make reset-db      # Recreate database and rerun Flyway migrations
 
 1. **Never expose Piston directly to the browser**: All client executions must be routed through the authenticated and rate-limited Spring Boot gateway.
 2. **No business logic in controllers**: Keep API controllers thin; orchestrate domain logic in modular services.
+

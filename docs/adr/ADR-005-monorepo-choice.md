@@ -23,3 +23,4 @@ We select a **Monorepo** managed with `pnpm` workspaces:
 ## Consequences
 - **Positive**: Single PR can span backend endpoints and generated frontend clients atomically, unified CI/CD, shared linting/formatting rules, and simple local developer onboarding (`docker compose up`).
 - **Negative**: Monorepo tooling requires path filtering in GitHub Actions to only trigger workflows for modified subdirectories.
+

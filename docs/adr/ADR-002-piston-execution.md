@@ -15,3 +15,4 @@ We self-host **Piston** inside a dedicated container:
 ## Consequences
 - **Positive**: Hard OS-level sandboxing (cgroups, restricted root filesystem, disabled outbound sockets), multi-language capability out of the box, zero recurring third-party execution API fees.
 - **Negative**: Requires container privileges (`privileged: true`) for Linux cgroup initialization on the host. Documented in local development instructions for WSL2/Windows.
+

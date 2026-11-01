@@ -1,0 +1,20 @@
+# Global project owners
+*       @algolevel/maintainers
+
+# Backend (Spring Boot & Modular Monolith)
+/apps/api/              @algolevel/backend-team
+
+# Frontend (Next.js & Visualizers)
+/apps/web/              @algolevel/frontend-team
+/packages/ui/           @algolevel/frontend-team
+
+# API Contract & Generated Client
+/packages/api-client/   @algolevel/api-team
+
+# Sandbox & Tracer Service
+/services/tracer/       @algolevel/execution-team
+/infra/piston/          @algolevel/execution-team
+
+# Infrastructure & CI/CD
+/infra/                 @algolevel/infra-team
+/.github/               @algolevel/infra-team

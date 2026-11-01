@@ -15,3 +15,4 @@ We adopt **Stateless JSON Web Tokens (JWT)**:
 ## Consequences
 - **Positive**: Low database load, high performance, clean separation between Next.js frontend rendering and Spring Boot REST API.
 - **Negative**: Token revocation requires a token blocklist or active refresh token lookup in Redis on token rotation.
+

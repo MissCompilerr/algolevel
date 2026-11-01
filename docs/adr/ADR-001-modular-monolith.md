@@ -15,3 +15,4 @@ We choose a **Modular Monolith** using Spring Boot 3 and Java 21, organized by b
 ## Consequences
 - **Positive**: Single deployable artifact, simplified CI/CD, in-memory function calls with no network latency between domains, transactional integrity without distributed transactions.
 - **Negative**: Requires strict discipline to prevent cyclic module dependencies, which is mitigated via automated ArchUnit rules that fail the build on illegal imports.
+

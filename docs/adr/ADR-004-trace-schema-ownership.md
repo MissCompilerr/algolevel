@@ -15,3 +15,4 @@ We define **Trace Schema v1** as an authoritative JSON Schema located at `docs/s
 ## Consequences
 - **Positive**: Strict contract guarantees, preventing regressions where a tracer modification breaks frontend visualizer rendering.
 - **Negative**: Changes to trace format require formal version bumps (v1 -> v2) and migration updates across both tracer and visualizer.
+
