@@ -41,3 +41,4 @@ foreach ($item in $installed) {
     $aliasStr = $item.aliases -join ', '
     Write-Host ("- {0} ({1}) [aliases: {2}]" -f $item.language, $item.version, $aliasStr)
 }
+

@@ -45,3 +45,4 @@ setup:
 clean:
 	cd apps/api && mvn clean
 	rm -rf apps/web/.next apps/web/node_modules packages/api-client/node_modules node_modules
+

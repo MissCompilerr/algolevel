@@ -1,20 +1,56 @@
-# Production stack configuration overlay
+# =============================================================================
+# Production Stack Configuration Skeleton
+# Apply with: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# =============================================================================
 services:
   api:
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
     restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
 
   web:
     environment:
       NODE_ENV: production
     restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
 
   postgres:
     restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
 
   redis:
     restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
 
   piston:
     restart: always
+    # Piston has NO published ports in production; completely internal
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M

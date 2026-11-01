@@ -30,3 +30,4 @@ done
 echo "==> Currently installed runtimes:"
 curl -s "${BASE_URL}/api/v2/runtimes"
 echo ""
+

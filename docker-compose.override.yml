@@ -1,15 +1,43 @@
-# Local developer ergonomics override (merged automatically with docker-compose.yml by Docker Compose)
+# =============================================================================
+# Local Developer Ergonomics Override
+# Merged automatically by Docker Compose with docker-compose.yml in local dev
+# =============================================================================
 services:
-  # Optional: expose Piston to localhost for developer debugging & harness tests
-  piston:
-    ports:
-      - "2000:2000"
-
+  # ---------------------------------------------------------------------------
+  # Spring Boot API: Remote JVM Debugging & Mounted Source
+  # ---------------------------------------------------------------------------
   api:
     environment:
       SPRING_PROFILES_ACTIVE: local
       LOGGING_LEVEL_COM_ALGOLEVEL: DEBUG
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+    ports:
+      - "8080:8080"
+      - "5005:5005" # Remote Java Debugger
+    volumes:
+      - ./apps/api/src:/workspace/apps/api/src:ro
+      - ./apps/api/pom.xml:/workspace/apps/api/pom.xml:ro
 
+  # ---------------------------------------------------------------------------
+  # Next.js Web: Node Debugging & Hot Reload Mounted Source
+  # ---------------------------------------------------------------------------
   web:
     environment:
       NODE_ENV: development
+      NODE_OPTIONS: "--inspect=0.0.0.0:9229"
+    ports:
+      - "3000:3000"
+      - "9229:9229" # Node Inspector / Chrome DevTools
+    volumes:
+      - ./apps/web/app:/workspace/apps/web/app:ro
+      - ./apps/web/components:/workspace/apps/web/components:ro
+      - ./apps/web/features:/workspace/apps/web/features:ro
+      - ./apps/web/lib:/workspace/apps/web/lib:ro
+      - ./apps/web/styles:/workspace/apps/web/styles:ro
+
+  # ---------------------------------------------------------------------------
+  # Piston Sandbox: Expose port 2000 for developer test harness inspection
+  # ---------------------------------------------------------------------------
+  piston:
+    ports:
+      - "2000:2000"

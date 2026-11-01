@@ -34,4 +34,13 @@ if (-not (Test-Path apps/web/.env.local)) {
     Write-Host "   - Created apps/web/.env.local"
 }
 
+# 3. Export OpenAPI spec & generate typed client
+Write-Host "==> Exporting OpenAPI spec & generating client..." -ForegroundColor Yellow
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location "$scriptDir/../apps/api"
+& "C:\Program Files\Apache Maven\apache-maven-3.9.12\bin\mvn.cmd" test -Dtest=OpenApiExportTest
+Set-Location "$scriptDir/.."
+& "$env:USERPROFILE\AppData\Roaming\npm\pnpm.cmd" run gen:api
+
 Write-Host "`nSetup complete! You can now run 'docker compose up' or 'make up'." -ForegroundColor Green
+

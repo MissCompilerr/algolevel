@@ -33,3 +33,4 @@ reset-db:
     docker compose stop postgres
     docker compose rm -f -v postgres
     docker compose up -d postgres
+
