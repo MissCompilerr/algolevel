@@ -5,17 +5,44 @@ on:
     branches: [main]
     paths:
       - "apps/api/**"
+      - "docs/schemas/**"
       - ".github/workflows/ci-api.yml"
   pull_request:
     branches: [main]
     paths:
       - "apps/api/**"
+      - "docs/schemas/**"
       - ".github/workflows/ci-api.yml"
 
 jobs:
   test:
-    name: Backend Test & Lint
+    name: Backend Test, Lint & Coverage
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: algolevel_test
+          POSTGRES_USER: algolevel
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout Repository
@@ -28,7 +55,29 @@ jobs:
           distribution: "temurin"
           cache: "maven"
 
-      - name: Run Backend Tests
+      - name: Spotless Code Formatting Check
+        run: |
+          cd apps/api
+          mvn spotless:check
+
+      - name: Run Unit & Integration Tests with Coverage
+        env:
+          SPRING_PROFILES_ACTIVE: test
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: algolevel_test
+          DB_USER: algolevel
+          DB_PASSWORD: test_password
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
         run: |
           cd apps/api
           mvn clean test
+
+      - name: Upload JaCoCo Coverage Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-coverage-report
+          path: apps/api/target/site/jacoco/
+          retention-days: 14

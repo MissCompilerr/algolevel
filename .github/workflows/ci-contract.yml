@@ -36,5 +36,11 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check Contract Drift
+      - name: Verify Contract Drift Guard
         run: pnpm run check:contract
+
+      - name: Regenerate OpenAPI Client
+        run: pnpm run gen:api
+
+      - name: Ensure Committed Client is Clean & In-Sync
+        run: git diff --exit-code packages/api-client

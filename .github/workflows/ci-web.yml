@@ -18,7 +18,7 @@ on:
 
 jobs:
   test:
-    name: Frontend Quality & Tests
+    name: Frontend Quality, Tests & E2E
     runs-on: ubuntu-latest
 
     steps:
@@ -60,5 +60,15 @@ jobs:
       - name: Run Unit Tests
         run: pnpm --filter @algolevel/web run test
 
-      - name: Build Next.js
+      - name: Execute Next.js Production Build
         run: pnpm --filter @algolevel/web run build
+
+      - name: Install Playwright Browsers
+        run: |
+          cd apps/web
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright Smoke Tests
+        run: pnpm --filter @algolevel/web run test:e2e
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080
