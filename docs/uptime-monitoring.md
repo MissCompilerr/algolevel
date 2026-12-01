@@ -1,21 +1,21 @@
 # Uptime Monitoring Setup
 
-AlgoLevel uses an external synthetic uptime monitor (**UptimeRobot** or **Better Stack**) to track API and frontend availability from outside the hosting VPC.
+AlgoLevel uses **Better Stack Uptime** (free tier, 3-minute check interval) to track API and frontend availability from outside the hosting VPC.
 
 ## Monitor Configuration
 
-| Field                       | Value                                                                     |
-| --------------------------- | ------------------------------------------------------------------------- |
-| **Provider**                | UptimeRobot / Better Stack                                                |
-| **Target Endpoint (API)**   | `https://<staging-or-prod-api>/actuator/health` (or `/api/v1/ping`)       |
-| **Target Endpoint (Web)**   | `https://<staging-or-prod-web>/status`                                    |
-| **Check Interval**          | 60 seconds (Better Stack) / 5 minutes (UptimeRobot free tier)             |
-| **Expected HTTP Status**    | `200 OK`                                                                  |
-| **Alert Channels**          | Email / Slack / Discord webhook                                           |
-| **Monitoring Started Date** | _Pending external account activation & staging URL (Phase 1 placeholder)_ |
+| Field                                      | Value                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| **Provider**                               | Better Stack Uptime (`t645896`)                                                 |
+| **Target Endpoint (Phase 1 Placeholder)**  | `https://github.com/MissCompilerr/algolevel`                                    |
+| **Target Endpoint (Phase 29+ Production)** | `https://<prod-api>/api/v1/ping` (keyword `"UP"`) & `https://<prod-web>/status` |
+| **Check Interval**                         | 3 minutes                                                                       |
+| **Expected HTTP Status**                   | `200 OK`                                                                        |
+| **Alert Channels**                         | Email (Better Stack default)                                                    |
+| **Monitoring Started Date**                | `2026-12-01`                                                                    |
 
-## Setup Checklist
+## Phase 29 Cutover Checklist
 
-1. Create an account on [UptimeRobot](https://uptimerobot.com/) or [Better Stack](https://betterstack.com/).
-2. Add an HTTP(S) keyword/status monitor pointing to `/api/v1/ping` (assert `"status":"UP"`).
-3. Record the activation date and public status page URL here and in [`docs/metrics-log.md`](./metrics-log.md).
+1. Replace the Phase 1 placeholder URL with `https://<staging-or-prod-api>/api/v1/ping`.
+2. Add a second monitor for `https://<staging-or-prod-web>/status`.
+3. Create a public Better Stack Status Page and link it in `README.md` and [`docs/metrics-log.md`](./metrics-log.md).

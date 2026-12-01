@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint gen-api reset-db setup clean
+.PHONY: up down logs test lint gen-api reset-db seed-db setup clean
 
 # Start full multi-service stack in background
 up:
@@ -38,6 +38,10 @@ reset-db:
 	docker compose stop postgres
 	docker compose rm -f -v postgres
 	docker compose up -d postgres
+
+# Seed local development demo users (local profile only)
+seed-db:
+	docker compose exec -T postgres psql -U algolevel -d algolevel < scripts/seed-dev.sql
 
 # One-step developer environment bootstrap
 setup:

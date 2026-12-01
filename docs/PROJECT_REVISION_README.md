@@ -1,0 +1,85 @@
+# AlgoLevel — Project Revision & Architecture Guide
+
+A concise, interview-ready reference covering **what AlgoLevel does**, **every technology used and why**, **how the pieces connect**, and **verified engineering numbers from Phases 0–1**.
+
+---
+
+## 1. What AlgoLevel Is (30-Second Pitch)
+
+AlgoLevel is an interactive algorithm learning platform where students write code (starting with Python), execute it safely in a sandbox, and step through **line-by-line animated visualizations** (arrays, pointers, variables, stdout).  
+Its signature feature is the **Divergence Debugger**: it runs the student's code alongside a reference solution and pinpoints the **exact first step and variable** (`lo`, `mid`, `hi`) where their logic diverges (_"Expected `mid = 3`, got `4`"_).
+
+---
+
+## 2. Tech Stack & Why Each Tool Is Used
+
+| Layer                     | Technology                                                                                               | Why We Chose It                                                                                                                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend**              | **Next.js 15** (App Router, TypeScript strict) + **Tailwind CSS**                                        | SSR + App Router structure, strict type safety, dark-first UI tokens.                                                                                                                               |
+| **Code Editor**           | **Monaco Editor** (`@monaco-editor/react`)                                                               | VS Code-grade editor supporting green active-line and red error/divergence line highlights.                                                                                                         |
+| **Visualizations**        | **D3.js** (`packages/viz`, `@algolevel/viz`) + **Framer Motion**                                         | D3 owns inner `<g>` SVG data joins (`enter`/`merge`/`transition`/`exit`) via `useRef` for smooth 60fps array/tree/graph animations without React DOM clashes.                                       |
+| **Frontend State & Data** | **TanStack Query** + **Zustand** + **Zod**                                                               | Server state caching (`/api/v1/ping`, `/api/v1/features`), playback state (`useTracePlayer`), and fail-fast env validation.                                                                         |
+| **API Contract**          | **SpringDoc OpenAPI 3.0** + `openapi-typescript` + `openapi-fetch` (`packages/api-client`)               | Backend exports `openapi.json`; frontend consumes generated `@algolevel/api-client`. CI (`ci-contract`) fails if client & spec drift.                                                               |
+| **Backend**               | **Spring Boot 3.3.4 (Java 21)** Modular Monolith                                                         | Single deployable unit split into 12 strict domain packages (`auth`, `user`, `content`, `progress`, `execution`, `practice`, `quiz`, `analytics`, `engagement`, `notification`, `admin`, `common`). |
+| **Boundary Enforcement**  | **ArchUnit** (`ArchitectureBoundaryTest`)                                                                | Fails the build if controllers touch repositories directly or modules make illegal cross-module imports.                                                                                            |
+| **Database & Migrations** | **PostgreSQL 16** + **Flyway**                                                                           | Relational persistence with versioned SQL migrations (`V1__baseline.sql`).                                                                                                                          |
+| **Cache & Rate Limiting** | **Redis 7**                                                                                              | Fast rate-limiting counters before brokering Piston runs + TTL caching for curriculum metadata.                                                                                                     |
+| **Sandboxed Execution**   | **Piston** (`ghcr.io/engineer-man/piston`)                                                               | Runs untrusted user code (Python 3.10.0, Java 15.0.2, GCC 10.2.0) in isolated chroot/cgroups with **network disabled**.                                                                             |
+| **Tracing & Divergence**  | **Python `sys.settrace`** (`services/tracer/`)                                                           | Records line-by-line locals/stdout into **Trace Schema v1** (`docs/schemas/trace.v1.json`) and diffs student vs reference states (`divergence.py`).                                                 |
+| **Observability**         | **Micrometer + Prometheus** (`/actuator/prometheus`), `X-Request-Id` MDC filter, **Sentry** placeholders | Request tracing across frontend/backend and JVM/HTTP metrics for load testing.                                                                                                                      |
+| **Email (Local Dev)**     | **Mailpit**                                                                                              | Catches transactional emails locally on SMTP `:1025` with a web inbox on `:8025`.                                                                                                                   |
+| **Load Testing**          | **k6** (`perf/ping.js`)                                                                                  | Measures p95 latency and throughput against `/api/v1/ping` and `/actuator/health`.                                                                                                                  |
+| **Uptime Monitoring**     | **Better Stack Uptime**                                                                                  | External synthetic checks every 3 minutes (free tier) to track uptime SLA and alert on outages.                                                                                                     |
+| **CI/CD & Security**      | **GitHub Actions** + **Spotless** + **ESLint/Prettier** + **Husky/Commitlint**                           | Enforces formatting, tests, OpenAPI sync, Docker builds, **CodeQL**, **Gitleaks** (secrets), **Dependency Review**, and **Trivy** (container CVEs) on protected `main`.                             |
+
+---
+
+## 3. System Architecture & Security Boundaries
+
+```text
+Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► PostgreSQL (:5432) / Redis (:6379)
+                                        │
+                          (internal Docker network: piston-network)
+                                        ▼
+                                  Piston (:2000) ──► Python Tracer (sys.settrace)
+```
+
+**Three Cardinal Rules**:
+
+1. **Never expose Piston to the browser**: All execution requests go through Spring Boot (which validates payload size, language allowlist, and rate limits).
+2. **No business logic in controllers**: Controllers only handle HTTP mapping/validation; logic lives in domain services (enforced by ArchUnit).
+3. **RFC 7807 Errors**: All API errors return standard `ProblemDetail` JSON with an `X-Request-Id` header for debugging.
+
+---
+
+## 4. Safety Caps & Security Protections (Tracer + Sandbox)
+
+- **Step cap**: `2,000` steps max (`status: "step_limit"` prevents infinite loops).
+- **Payload cap**: `1 MB` max trace size; collections capped at `50` items, depth `3`, strings `200` chars, circular refs marked `<circular_ref>`.
+- **Anti-spoofing**: Each run uses a random delimiter token (`__TRACE_START_<UUID>__`) so `print()` cannot fake trace JSON.
+- **Sandbox isolation**: Piston runs with `disable_network: true`, ephemeral `/tmp` chroot, and `privileged: true` for inner cgroup/PID limits.
+
+---
+
+## 5. Key Empirical Numbers (Phases 0 & 1)
+
+- **End-to-End Latency (Binary Search)**: **129 ms** (target SLA: `< 2,000 ms`).
+- **Tracer Overhead**: `0.16 ms` plain Python vs `12.50 ms` traced (~`3.2 KB` payload).
+- **Merge Sort Benchmark**:
+  - `N = 50`: `30.58 ms`, `1,897` steps, `446.8 KB` (`status: ok`).
+  - `N = 100` & `N = 1,000`: `34.7–47.4 ms`, hits `2,000` step cap (`step_limit`). _Takeaway: use `sys.settrace` for small inputs (`N ≤ 50`), and structured algorithmic events for larger inputs in Phase 6._
+- **Divergence Debugger Stress Test** (12 correct + 10 buggy binary searches):
+  - **9 / 10** buggy variants caught; **6 / 12** correct variants passed (`6` false positives due to alternative loop bounds/variable names like `left`/`right`). _Takeaway: verify final answer correctness before running step-by-step diffing in Phase 6._
+
+---
+
+## 6. Monorepo Map (`algolevel/`)
+
+- `apps/web/` — Next.js 15 frontend (`/`, `/status`)
+- `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests
+- `packages/api-client/` — Generated TypeScript API client (`pnpm gen:api`, `pnpm check:contract`)
+- `packages/viz/` — `@algolevel/viz` D3.js visualization package
+- `services/tracer/` — Python `sys.settrace` harness, serializer, and `divergence.py`
+- `infra/` — `Dockerfile.api`, `Dockerfile.web`, and `piston/` runtime install scripts (`Python 3.10.0`, `Java 15.0.2`, `GCC 10.2.0`)
+- `perf/` — k6 load test scripts (`ping.js`)
+- `docs/` — ADRs (`001`–`007`), `trace.v1.json`, `openapi.json`, `architecture.md`, `metrics-log.md`, `uptime-monitoring.md`
