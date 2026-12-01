@@ -1,28 +1,26 @@
-# Piston Sandboxed Execution Engine
+# Piston Sandbox Runtime Setup
 
-AlgoLevel uses Piston to run untrusted student algorithm code in an isolated sandbox.
+This directory contains scripts to install and pin language runtimes inside the local Piston container (`algolevel-piston`).
 
-## Security Constraints
+## Pinned Versions (Upstream Package Index Verified)
 
-- **Cardinal Rule**: Never expose Piston directly to the browser or public ingress.
-- In Docker Compose, Piston runs on an internal network (`piston-network`, `internal: true`) reachable only by the Spring Boot backend (`api`).
+Checked against Piston's official package index (`https://emkc.org/api/v2/piston/runtimes`):
 
-## Runtimes & Versions
+| Language      | Pinned Version | Notes                                                                                                                       |
+| ------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Python**    | `3.10.0`       | Upgraded from spike's `3.9.4`; supports `match`/`case` structural pattern matching and `X \| Y` union types.                |
+| **Java**      | `15.0.2`       | Latest OpenJDK package published in Piston's official upstream index (supports text blocks and `--enable-preview` records). |
+| **C++ (GCC)** | `10.2.0`       | Supports C++20.                                                                                                             |
 
-- **Python**: 3.12.x (`python`)
-- **Java**: OpenJDK 21.x (`java`)
-- **C++**: GCC 10.2.x / 11.x (`gcc`)
+> You can override any pinned version via `PISTON_PYTHON_VERSION`, `PISTON_JAVA_VERSION`, or `PISTON_GCC_VERSION`.
 
-## Installation & Verification
+## Installation
 
-When spinning up a fresh environment or container:
-
-```bash
-# Bash:
-./infra/piston/install-runtimes.sh http://localhost:2000
-
-# PowerShell:
-./infra/piston/install-runtimes.ps1 -BaseUrl "http://localhost:2000"
-```
-
-The script queries `/api/v2/packages` and installs Python, Java, and GCC runtimes automatically.
+- **Linux / macOS / WSL2**:
+  ```bash
+  ./infra/piston/install-runtimes.sh
+  ```
+- **Windows PowerShell**:
+  ```powershell
+  ./infra/piston/install-runtimes.ps1
+  ```

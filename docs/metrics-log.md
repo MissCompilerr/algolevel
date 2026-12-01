@@ -1,0 +1,89 @@
+# AlgoLevel Metrics & Evidence Log
+
+This document records empirical benchmarks, divergence debugger reliability evaluations, user study metrics, and uptime SLA logs across phases.
+
+---
+
+## 1. Execution & Tracer Benchmarks
+
+### 1.1 Merge Sort Workload Benchmark (Phase 0 → Phase 1 Carry-Over)
+
+**Date**: 2026-11-30  
+**Environment**: Windows 11, Python 3.13.15 (`services/tracer/harness.py`, `MAX_STEPS = 2000`, `MAX_TRACE_SIZE_BYTES = 1 MB`)  
+**Workload**: Recursive Merge Sort on `N` random integers (`random.seed(42)`).
+
+| Input Size (`N`) | Plain Execution (ms) | Traced Execution (ms) | Status       | Steps Recorded | Truncated | Payload Size |
+| ---------------: | -------------------: | --------------------: | ------------ | -------------: | :-------: | -----------: |
+|           **50** |              7.69 ms |              30.58 ms | `ok`         |          1,897 |  `false`  |     446.8 KB |
+|          **100** |              0.63 ms |              34.70 ms | `step_limit` |          2,000 |  `true`   |     462.3 KB |
+|        **1,000** |              3.00 ms |              47.41 ms | `step_limit` |          2,000 |  `true`   |     305.8 KB |
+
+**Key Findings**:
+
+- **Latency**: Even at `N = 1,000`, traced execution terminates cleanly in **47.41 ms** (well under the 2,000 ms end-to-end SLA).
+- **Step Cap Behavior**: Because `sys.settrace` captures every Python line/call/return event, recursive Merge Sort exceeds the `2,000`-step safety cap around `N ≈ 55–100`.
+- **Action for Phase 6**: Keep `N ≤ 50` for full `sys.settrace` step-by-step replay, and emit coarse-grained structured algorithmic events (e.g. `compare`, `merge`, `split`) for larger educational datasets (`N = 100–1,000`).
+
+---
+
+## 2. Divergence Debugger Stress Test (Binary Search)
+
+**Date**: 2026-11-30  
+**Comparator**: `services/tracer/divergence.py` (`compare_traces` / `run_divergence_spike`)  
+**Reference Implementation**: Canonical iterative binary search (`lo = 0`, `hi = len(arr) - 1`, `while lo <= hi`, `mid = (lo + hi) // 2`) on `[1, 3, 5, 7, 9, 11, 13, 15]`.
+
+### 2.1 Correct Implementations (12 Variants — Target: `hasDivergence = false`)
+
+**Result**: **6 / 12 passed** (`6` false positives).
+
+|   # | Variant                                                  | Expected     | Actual Result                      |                                               Notes / Root Cause |
+| --: | -------------------------------------------------------- | ------------ | ---------------------------------- | ---------------------------------------------------------------: |
+|   1 | Canonical `lo <= hi`                                     | `equivalent` | `equivalent`                       |                                                      Exact match |
+|   2 | Overflow-safe `mid = lo + (hi - lo) // 2`                | `equivalent` | `equivalent`                       |                                                           Passed |
+|   3 | Swapped `if/elif` branch order (`<`, `>`, `==`)          | `equivalent` | `equivalent`                       |                                                           Passed |
+|   4 | Bitwise `mid = (lo + hi) >> 1`                           | `equivalent` | `equivalent`                       |                                                           Passed |
+|   5 | Temp variable `val = arr[mid]`                           | `equivalent` | `equivalent`                       |                                                           Passed |
+|   6 | Helper counter `steps += 1`                              | `equivalent` | `equivalent`                       |                                                           Passed |
+|   7 | `while lo < hi` closed interval + post-check             | `equivalent` | **False Positive** (`extra_steps`) |                Extra final snapshot `{'ans': 6}` after loop exit |
+|   8 | Half-open interval `[lo, hi)` (`hi = len(arr)`)          | `equivalent` | **False Positive** (`hi: 7 vs 8`)  |   Valid invariant uses `hi = len(arr)` instead of `len(arr) - 1` |
+|   9 | Two-pointer `lo = -1, hi = len(arr), lo + 1 < hi`        | `equivalent` | **False Positive** (`lo: 0 vs -1`) |                    Valid invariant uses different initial bounds |
+|  10 | Recursive binary search (`lo, hi` params)                | `equivalent` | **False Positive** (`lo: 0 vs 4`)  |  Recursive frame return snapshots differ from iterative sequence |
+|  11 | Renamed pointers (`left`, `right` instead of `lo`, `hi`) | `equivalent` | **False Positive** (`mid: 3 vs 6`) | `DEFAULT_KEY_VARS` only tracks `lo`/`hi`, missing `left`/`right` |
+|  12 | Tuple unpacking `lo, hi = 0, len(arr) - 1`               | `equivalent` | **False Positive** (`lo: 0 vs 4`)  |                Simultaneous assignment changes snapshot grouping |
+
+### 2.2 Buggy Implementations (10 Variants — Target: `hasDivergence = true`)
+
+**Result**: **9 / 10 detected** (`1` false negative on lucky input).
+
+|   # | Bug Pattern                                                | Detected? | Reported Divergence                                                                                 |
+| --: | ---------------------------------------------------------- | :-------: | --------------------------------------------------------------------------------------------------- |
+|   1 | Off-by-one `mid = (lo + hi + 2) // 2`                      |  **YES**  | `mid`: expected `3`, got `4`                                                                        |
+|   2 | Forgot `+1` (`lo = mid`)                                   |  **YES**  | `lo`: expected `4`, got `3`                                                                         |
+|   3 | Forgot `-1` (`hi = mid`, target `4`)                       |  **YES**  | `hi`: expected `2`, got `3`                                                                         |
+|   4 | `while lo < hi` without post-check (target `13`)           |  **NO**   | Returned `equivalent` because `13` was hit at `mid=6` before `lo == hi` (fails on edge target `15`) |
+|   5 | Inverted comparison (`arr[mid] > target` → `lo = mid + 1`) |  **YES**  | `lo`: expected `4`, got `0`                                                                         |
+|   6 | `hi = len(arr)` with `lo <= hi` (target `99`)              |  **YES**  | `hi`: expected `7`, got `8`                                                                         |
+|   7 | Operator precedence bug `mid = lo + hi // 2`               |  **YES**  | `mid`: expected `5`, got `7`                                                                        |
+|   8 | Returns `arr[mid]` instead of index `mid`                  |  **YES**  | `ans`: expected `6`, got `13`                                                                       |
+|   9 | `lo` initialized to `1` instead of `0`                     |  **YES**  | `lo`: expected `0`, got `1`                                                                         |
+|  10 | `hi` initialized to `len(arr) - 2`                         |  **YES**  | `hi`: expected `7`, got `6`                                                                         |
+
+**Actionable Takeaways for Phase 6 Divergence Engine**:
+
+1. **Check Final Output First**: Only run step-by-step divergence when the student's final answer (`ans`) actually fails the test case. That immediately eliminates all 6 false positives for correct implementations!
+2. **Track Variable Roles, Not Hardcoded Names**: Normalize `left`/`right` ↔ `lo`/`hi` or compare array-access indices (`arr[mid]`) rather than raw `lo`/`hi` bounds.
+3. **Multi-Input Test Suite**: Bug #4 (`lo < hi` without post-check) proves divergence checks must run across edge targets (first element, last element, missing element).
+
+---
+
+## 3. Uptime Monitoring Log
+
+- **Status**: Pending external account setup (UptimeRobot / Better Stack).
+- **Monitoring Start Date**: _TBD_
+- **Target Endpoint**: _TBD_ (`/actuator/health` or `/api/v1/ping`)
+
+---
+
+## 4. User Study / Comprehension Log
+
+- **Status**: Scheduled for later phases.

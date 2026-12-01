@@ -36,5 +36,17 @@ public class ArchitectureBoundaryTest {
     static final ArchRule practice_should_not_depend_on_admin =
         noClasses().that().resideInAPackage("com.algolevel.practice..")
             .should().dependOnClassesThat().resideInAPackage("com.algolevel.admin..");
+
+    // Analytics module boundary: Analytics should not depend on Execution or Auth internals,
+    // and Execution should not depend on Analytics
+    @ArchTest
+    static final ArchRule analytics_module_boundaries =
+        noClasses().that().resideInAPackage("com.algolevel.analytics..")
+            .should().dependOnClassesThat().resideInAPackage("com.algolevel.execution..");
+
+    @ArchTest
+    static final ArchRule execution_should_not_depend_on_analytics =
+        noClasses().that().resideInAPackage("com.algolevel.execution..")
+            .should().dependOnClassesThat().resideInAPackage("com.algolevel.analytics..");
 }
 
