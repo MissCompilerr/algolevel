@@ -9,10 +9,6 @@ on:
       - ".github/workflows/ci-api.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "apps/api/**"
-      - "docs/schemas/**"
-      - ".github/workflows/ci-api.yml"
 
 jobs:
   test:

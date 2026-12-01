@@ -9,10 +9,6 @@ on:
       - ".github/workflows/docker-build.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "infra/docker/**"
-      - "docker-compose*.yml"
-      - ".github/workflows/docker-build.yml"
 
 jobs:
   build-and-push:
