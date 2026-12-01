@@ -118,6 +118,11 @@ spring:
     host: localhost
     port: 1025
 
+management:
+  health:
+    mail:
+      enabled: false
+
 springdoc:
   swagger-ui:
     enabled: false
