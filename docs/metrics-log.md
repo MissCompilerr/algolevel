@@ -78,9 +78,11 @@ This document records empirical benchmarks, divergence debugger reliability eval
 
 ## 3. Uptime Monitoring Log
 
-- **Status**: Pending external account setup (UptimeRobot / Better Stack).
-- **Monitoring Start Date**: _TBD_
-- **Target Endpoint**: _TBD_ (`/actuator/health` or `/api/v1/ping`)
+- **Provider**: Better Stack Uptime (`t645896`, 3-minute check interval)
+- **Status**: Active (`Up` — Phase 1 placeholder monitor on `https://github.com/MissCompilerr/algolevel`)
+- **Monitoring Start Date**: `2026-12-01`
+- **Target Endpoint (Phase 29+ Cutover)**: `GET /api/v1/ping` (keyword `"UP"`) and `GET /status`
+- **Details**: See [`docs/uptime-monitoring.md`](./uptime-monitoring.md).
 
 ---
 
