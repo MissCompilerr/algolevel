@@ -1,13 +1,19 @@
 package com.algolevel.auth.service;
 
+import com.algolevel.analytics.service.AnalyticsEventService;
 import com.algolevel.auth.config.AuthProperties;
 import com.algolevel.auth.dto.AuthTokenResponse;
+import com.algolevel.auth.dto.ForgotPasswordRequest;
+import com.algolevel.auth.dto.GoogleOAuthRequest;
 import com.algolevel.auth.dto.LoginRequest;
 import com.algolevel.auth.dto.MessageResponse;
 import com.algolevel.auth.dto.RegisterRequest;
+import com.algolevel.auth.dto.ResetPasswordRequest;
 import com.algolevel.auth.entity.EmailVerificationTokenEntity;
+import com.algolevel.auth.entity.PasswordResetTokenEntity;
 import com.algolevel.auth.entity.RefreshTokenEntity;
 import com.algolevel.auth.repository.EmailVerificationTokenRepository;
+import com.algolevel.auth.repository.PasswordResetTokenRepository;
 import com.algolevel.auth.repository.RefreshTokenRepository;
 import com.algolevel.common.exception.DomainException;
 import com.algolevel.common.util.UuidV7Generator;
@@ -34,42 +40,63 @@ public class AuthService {
             "If this email is not already registered, a verification link has been sent.";
     private static final String GENERIC_RESEND_MSG =
             "If an unverified account exists for this email, a verification link has been sent.";
+    private static final String GENERIC_FORGOT_MSG =
+            "If an account exists for this email, a password reset link has been sent.";
 
     private final UserAccountService userAccountService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicyService passwordPolicyService;
     private final JwtService jwtService;
     private final AuthEmailService authEmailService;
     private final AuthProperties authProperties;
+    private final RateLimitService rateLimitService;
+    private final AuthMetrics authMetrics;
+    private final AuthAuditService authAuditService;
+    private final GoogleOAuthService googleOAuthService;
+    private final AnalyticsEventService analyticsEventService;
 
     public AuthService(
             UserAccountService userAccountService,
             RefreshTokenRepository refreshTokenRepository,
             EmailVerificationTokenRepository emailVerificationTokenRepository,
+            PasswordResetTokenRepository passwordResetTokenRepository,
             PasswordEncoder passwordEncoder,
             PasswordPolicyService passwordPolicyService,
             JwtService jwtService,
             AuthEmailService authEmailService,
-            AuthProperties authProperties) {
+            AuthProperties authProperties,
+            RateLimitService rateLimitService,
+            AuthMetrics authMetrics,
+            AuthAuditService authAuditService,
+            GoogleOAuthService googleOAuthService,
+            AnalyticsEventService analyticsEventService) {
         this.userAccountService = userAccountService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.emailVerificationTokenRepository = emailVerificationTokenRepository;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicyService = passwordPolicyService;
         this.jwtService = jwtService;
         this.authEmailService = authEmailService;
         this.authProperties = authProperties;
+        this.rateLimitService = rateLimitService;
+        this.authMetrics = authMetrics;
+        this.authAuditService = authAuditService;
+        this.googleOAuthService = googleOAuthService;
+        this.analyticsEventService = analyticsEventService;
     }
 
     @Transactional
-    public MessageResponse register(RegisterRequest request) {
+    public MessageResponse register(RegisterRequest request, String ipAddress, UUID anonId) {
+        rateLimitService.checkAccountLimit("register", request.email(), 5);
         passwordPolicyService.validate(request.password(), request.email());
 
-        // Never reveal whether the email is already registered
         if (userAccountService.existsByEmail(request.email())) {
-            log.info("Registration requested for already-registered email; returning generic ack");
+            authAuditService.record(
+                    "AUTH_REGISTER", null, request.email(), ipAddress, "DUPLICATE_IGNORED");
             return new MessageResponse(GENERIC_REGISTER_MSG);
         }
 
@@ -79,23 +106,35 @@ public class AuthService {
                         request.email(), request.username(), passwordHash, false);
 
         issueAndSendVerificationToken(created);
+        if (anonId != null) {
+            analyticsEventService.attachGuestEventsToUser(anonId, created.id());
+        }
+        authMetrics.incrementRegistration();
+        authAuditService.record(
+                "AUTH_REGISTER", created.id(), created.email(), ipAddress, "SUCCESS");
         return new MessageResponse(GENERIC_REGISTER_MSG);
     }
 
-    @Transactional
-    public LoginResult login(LoginRequest request, String userAgent, String ipAddress) {
+    @Transactional(noRollbackFor = DomainException.class)
+    public LoginResult login(
+            LoginRequest request, String userAgent, String ipAddress, UUID anonId) {
+        rateLimitService.checkAccountLimit("login", request.email(), 10);
+
         UserAuthSnapshot user =
-                userAccountService
-                        .findAuthSnapshotByEmail(request.email())
-                        .orElseThrow(
-                                () ->
-                                        new DomainException(
-                                                "Invalid email or password",
-                                                HttpStatus.UNAUTHORIZED,
-                                                "INVALID_CREDENTIALS"));
+                userAccountService.findAuthSnapshotByEmail(request.email()).orElse(null);
+
+        if (user == null) {
+            authMetrics.incrementLoginFailure();
+            authAuditService.record(
+                    "AUTH_LOGIN", null, request.email(), ipAddress, "UNKNOWN_EMAIL");
+            throw new DomainException(
+                    "Invalid email or password", HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS");
+        }
 
         Instant now = Instant.now();
         if (user.lockedUntil() != null && user.lockedUntil().isAfter(now)) {
+            authMetrics.incrementLoginFailure();
+            authAuditService.record("AUTH_LOGIN", user.id(), user.email(), ipAddress, "LOCKED");
             throw new DomainException(
                     "Account is temporarily locked due to repeated failed login attempts",
                     HttpStatus.TOO_MANY_REQUESTS,
@@ -106,16 +145,23 @@ public class AuthService {
                 || !passwordEncoder.matches(request.password(), user.passwordHash())) {
             userAccountService.recordFailedLogin(
                     user.id(), MAX_FAILED_LOGIN_ATTEMPTS, LOCKOUT_DURATION);
+            authMetrics.incrementLoginFailure();
+            authAuditService.record(
+                    "AUTH_LOGIN", user.id(), user.email(), ipAddress, "BAD_PASSWORD");
             throw new DomainException(
                     "Invalid email or password", HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS");
         }
 
         if (!user.active()) {
+            authMetrics.incrementLoginFailure();
+            authAuditService.record("AUTH_LOGIN", user.id(), user.email(), ipAddress, "DISABLED");
             throw new DomainException(
                     "Account is disabled", HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED");
         }
 
         if (!user.emailVerified()) {
+            authMetrics.incrementLoginFailure();
+            authAuditService.record("AUTH_LOGIN", user.id(), user.email(), ipAddress, "UNVERIFIED");
             throw new DomainException(
                     "Please verify your email address before logging in",
                     HttpStatus.FORBIDDEN,
@@ -123,6 +169,27 @@ public class AuthService {
         }
 
         userAccountService.resetFailedLogins(user.id());
+        if (anonId != null) {
+            analyticsEventService.attachGuestEventsToUser(anonId, user.id());
+        }
+        authMetrics.incrementLoginSuccess();
+        authAuditService.record("AUTH_LOGIN", user.id(), user.email(), ipAddress, "SUCCESS");
+        return issueTokenPair(user, UuidV7Generator.next(), userAgent, ipAddress);
+    }
+
+    @Transactional
+    public LoginResult loginWithGoogle(
+            GoogleOAuthRequest request, String userAgent, String ipAddress, UUID anonId) {
+        UserAuthSnapshot user = googleOAuthService.authenticate(request);
+        if (!user.active()) {
+            throw new DomainException(
+                    "Account is disabled", HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED");
+        }
+        if (anonId != null) {
+            analyticsEventService.attachGuestEventsToUser(anonId, user.id());
+        }
+        authMetrics.incrementLoginSuccess();
+        authAuditService.record("AUTH_OAUTH_GOOGLE", user.id(), user.email(), ipAddress, "SUCCESS");
         return issueTokenPair(user, UuidV7Generator.next(), userAgent, ipAddress);
     }
 
@@ -146,8 +213,10 @@ public class AuthService {
 
         Instant now = Instant.now();
         if (existing.getRevokedAt() != null) {
-            // Reuse of a rotated/revoked token: revoke the entire token family immediately
             refreshTokenRepository.revokeAllByFamilyId(existing.getFamilyId(), now);
+            authMetrics.incrementRefreshReuse();
+            authAuditService.record(
+                    "AUTH_REFRESH_REUSE", existing.getUserId(), null, ipAddress, "FAMILY_REVOKED");
             log.warn(
                     "Refresh token reuse detected for userId={} familyId={}; revoked family",
                     existing.getUserId(),
@@ -206,8 +275,9 @@ public class AuthService {
     }
 
     @Transactional
-    public void logoutAll(UUID userId) {
+    public void logoutAll(UUID userId, String ipAddress) {
         refreshTokenRepository.revokeAllByUserId(userId, Instant.now());
+        authAuditService.record("AUTH_LOGOUT_ALL", userId, null, ipAddress, "SUCCESS");
     }
 
     @Transactional
@@ -245,6 +315,7 @@ public class AuthService {
 
     @Transactional
     public MessageResponse resendVerification(String email) {
+        rateLimitService.checkAccountLimit("resend", email, 5);
         userAccountService
                 .findAuthSnapshotByEmail(email)
                 .ifPresent(
@@ -276,6 +347,93 @@ public class AuthService {
                             issueAndSendVerificationToken(user);
                         });
         return new MessageResponse(GENERIC_RESEND_MSG);
+    }
+
+    @Transactional
+    public MessageResponse forgotPassword(ForgotPasswordRequest request, String ipAddress) {
+        rateLimitService.checkAccountLimit("forgot", request.email(), 5);
+        userAccountService
+                .findAuthSnapshotByEmail(request.email())
+                .ifPresent(
+                        user -> {
+                            if (!user.active()) {
+                                return;
+                            }
+                            Instant now = Instant.now();
+                            passwordResetTokenRepository.invalidateUnusedByUserId(user.id(), now);
+                            String rawToken = TokenHashUtil.generateOpaqueToken();
+                            String tokenHash = TokenHashUtil.sha256Hex(rawToken);
+                            Instant expiresAt =
+                                    now.plus(
+                                            authProperties.getPasswordReset().getTtlMinutes(),
+                                            ChronoUnit.MINUTES);
+                            passwordResetTokenRepository.save(
+                                    new PasswordResetTokenEntity(
+                                            UuidV7Generator.next(),
+                                            user.id(),
+                                            tokenHash,
+                                            expiresAt,
+                                            now));
+                            authEmailService.sendPasswordResetEmail(
+                                    user.email(), user.username(), rawToken);
+                            authAuditService.record(
+                                    "AUTH_PASSWORD_RESET_REQUEST",
+                                    user.id(),
+                                    user.email(),
+                                    ipAddress,
+                                    "SENT");
+                        });
+        return new MessageResponse(GENERIC_FORGOT_MSG);
+    }
+
+    @Transactional
+    public MessageResponse resetPassword(ResetPasswordRequest request, String ipAddress) {
+        String tokenHash = TokenHashUtil.sha256Hex(request.token());
+        PasswordResetTokenEntity token =
+                passwordResetTokenRepository
+                        .findByTokenHash(tokenHash)
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "Invalid password reset token",
+                                                HttpStatus.BAD_REQUEST,
+                                                "INVALID_RESET_TOKEN"));
+
+        Instant now = Instant.now();
+        if (token.getUsedAt() != null) {
+            throw new DomainException(
+                    "Password reset token has already been used",
+                    HttpStatus.BAD_REQUEST,
+                    "RESET_TOKEN_USED");
+        }
+        if (token.getExpiresAt().isBefore(now)) {
+            throw new DomainException(
+                    "Password reset token has expired",
+                    HttpStatus.BAD_REQUEST,
+                    "RESET_TOKEN_EXPIRED");
+        }
+
+        UserAuthSnapshot user =
+                userAccountService
+                        .findAuthSnapshotById(token.getUserId())
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "User account not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "USER_NOT_FOUND"));
+
+        passwordPolicyService.validate(request.newPassword(), user.email());
+        userAccountService.updatePasswordHash(
+                user.id(), passwordEncoder.encode(request.newPassword()));
+        token.setUsedAt(now);
+        passwordResetTokenRepository.save(token);
+
+        // Revoke all active sessions on password reset
+        refreshTokenRepository.revokeAllByUserId(user.id(), now);
+        authAuditService.record(
+                "AUTH_PASSWORD_RESET_COMPLETE", user.id(), user.email(), ipAddress, "SUCCESS");
+        return new MessageResponse("Password has been reset successfully.");
     }
 
     private void issueAndSendVerificationToken(UserAuthSnapshot user) {

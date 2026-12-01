@@ -2,6 +2,7 @@ package com.algolevel.auth.service;
 
 import com.algolevel.auth.config.AuthProperties;
 import com.algolevel.common.exception.DomainException;
+import com.algolevel.common.security.AccessTokenAuthenticator;
 import com.algolevel.user.dto.UserAuthSnapshot;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -14,6 +15,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Date;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -21,7 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
-public class JwtService {
+public class JwtService implements AccessTokenAuthenticator {
 
     private final AuthProperties authProperties;
     private final Key signingKey;
@@ -81,6 +83,16 @@ public class JwtService {
         } catch (JwtException | IllegalArgumentException ex) {
             throw new DomainException(
                     "Invalid or expired access token", HttpStatus.UNAUTHORIZED, "INVALID_TOKEN");
+        }
+    }
+
+    @Override
+    public Optional<AuthenticatedUser> authenticateBearer(String token) {
+        try {
+            AccessTokenClaims claims = parseAccessToken(token);
+            return Optional.of(new AuthenticatedUser(claims.userId(), claims.roles()));
+        } catch (DomainException ex) {
+            return Optional.empty();
         }
     }
 

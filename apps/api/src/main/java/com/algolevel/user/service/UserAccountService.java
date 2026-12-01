@@ -2,6 +2,7 @@ package com.algolevel.user.service;
 
 import com.algolevel.common.exception.DomainException;
 import com.algolevel.common.util.UuidV7Generator;
+import com.algolevel.user.dto.UpdateProfileRequest;
 import com.algolevel.user.dto.UserAuthSnapshot;
 import com.algolevel.user.dto.UserSummary;
 import com.algolevel.user.entity.RoleEntity;
@@ -31,16 +32,19 @@ public class UserAccountService {
     private final UserProfileRepository userProfileRepository;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
+    private final UsernamePolicyService usernamePolicyService;
 
     public UserAccountService(
             UserRepository userRepository,
             UserProfileRepository userProfileRepository,
             RoleRepository roleRepository,
-            UserMapper userMapper) {
+            UserMapper userMapper,
+            UsernamePolicyService usernamePolicyService) {
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
         this.roleRepository = roleRepository;
         this.userMapper = userMapper;
+        this.usernamePolicyService = usernamePolicyService;
     }
 
     @Transactional(readOnly = true)
@@ -73,6 +77,9 @@ public class UserAccountService {
                 (requestedUsername != null && !requestedUsername.isBlank())
                         ? requestedUsername.trim()
                         : generateUniqueDefaultUsername(normalizedEmail);
+        if (requestedUsername != null && !requestedUsername.isBlank()) {
+            usernamePolicyService.validate(username);
+        }
 
         if (userRepository.existsByUsernameIgnoreCase(username)) {
             throw new DomainException(
@@ -108,6 +115,69 @@ public class UserAccountService {
         UserEntity saved = userRepository.save(user);
         userProfileRepository.save(new UserProfileEntity(userId, username, "python", now));
         return userMapper.toAuthSnapshot(saved);
+    }
+
+    @Transactional
+    public void updatePasswordHash(UUID userId, String passwordHash) {
+        UserEntity user =
+                userRepository
+                        .findByIdAndDeletedAtIsNull(userId)
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "User not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "USER_NOT_FOUND"));
+        user.setPasswordHash(passwordHash);
+        user.setFailedLoginAttempts(0);
+        user.setLockedUntil(null);
+        user.setUpdatedAt(Instant.now());
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public UserSummary updateProfile(UUID userId, UpdateProfileRequest request) {
+        UserEntity user =
+                userRepository
+                        .findByIdAndDeletedAtIsNull(userId)
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "User not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "USER_NOT_FOUND"));
+        Instant now = Instant.now();
+        if (request.username() != null && !request.username().isBlank()) {
+            String nextUsername = request.username().trim();
+            if (!nextUsername.equalsIgnoreCase(user.getUsername())) {
+                usernamePolicyService.validate(nextUsername);
+                if (userRepository.existsByUsernameIgnoreCase(nextUsername)) {
+                    throw new DomainException(
+                            "Username is already taken", HttpStatus.CONFLICT, "USERNAME_TAKEN");
+                }
+            }
+            user.setUsername(nextUsername);
+            user.setUpdatedAt(now);
+            userRepository.save(user);
+        }
+
+        UserProfileEntity profile =
+                userProfileRepository
+                        .findById(userId)
+                        .orElseGet(
+                                () ->
+                                        new UserProfileEntity(
+                                                userId, user.getUsername(), "python", now));
+        if (request.displayName() != null) {
+            profile.setDisplayName(request.displayName().trim());
+        }
+        if (request.preferredLanguage() != null && !request.preferredLanguage().isBlank()) {
+            profile.setPreferredLanguage(request.preferredLanguage().trim());
+        }
+        profile.setUpdatedAt(now);
+        userProfileRepository.save(profile);
+
+        return userMapper.toSummary(user);
     }
 
     @Transactional

@@ -8,6 +8,8 @@ public class AuthProperties {
     private Jwt jwt = new Jwt();
     private Cookie cookie = new Cookie();
     private EmailVerification emailVerification = new EmailVerification();
+    private PasswordReset passwordReset = new PasswordReset();
+    private OAuthGoogle google = new OAuthGoogle();
     private Mail mail = new Mail();
     private String frontendBaseUrl = "http://localhost:3000";
 
@@ -33,6 +35,22 @@ public class AuthProperties {
 
     public void setEmailVerification(EmailVerification emailVerification) {
         this.emailVerification = emailVerification;
+    }
+
+    public PasswordReset getPasswordReset() {
+        return passwordReset;
+    }
+
+    public void setPasswordReset(PasswordReset passwordReset) {
+        this.passwordReset = passwordReset;
+    }
+
+    public OAuthGoogle getGoogle() {
+        return google;
+    }
+
+    public void setGoogle(OAuthGoogle google) {
+        this.google = google;
     }
 
     public Mail getMail() {
@@ -159,6 +177,66 @@ public class AuthProperties {
 
         public void setFrom(String from) {
             this.from = from;
+        }
+    }
+
+    public static class PasswordReset {
+        private long ttlMinutes = 45;
+
+        public long getTtlMinutes() {
+            return ttlMinutes;
+        }
+
+        public void setTtlMinutes(long ttlMinutes) {
+            this.ttlMinutes = ttlMinutes;
+        }
+    }
+
+    public static class OAuthGoogle {
+        private String clientId = "";
+        private String clientSecret = "";
+        private String redirectUri = "http://localhost:3000/auth/callback/google";
+        private String tokenInfoUrl = "https://oauth2.googleapis.com/tokeninfo";
+        private String tokenExchangeUrl = "https://oauth2.googleapis.com/token";
+
+        public String getClientId() {
+            return clientId;
+        }
+
+        public void setClientId(String clientId) {
+            this.clientId = clientId;
+        }
+
+        public String getClientSecret() {
+            return clientSecret;
+        }
+
+        public void setClientSecret(String clientSecret) {
+            this.clientSecret = clientSecret;
+        }
+
+        public String getRedirectUri() {
+            return redirectUri;
+        }
+
+        public void setRedirectUri(String redirectUri) {
+            this.redirectUri = redirectUri;
+        }
+
+        public String getTokenInfoUrl() {
+            return tokenInfoUrl;
+        }
+
+        public void setTokenInfoUrl(String tokenInfoUrl) {
+            this.tokenInfoUrl = tokenInfoUrl;
+        }
+
+        public String getTokenExchangeUrl() {
+            return tokenExchangeUrl;
+        }
+
+        public void setTokenExchangeUrl(String tokenExchangeUrl) {
+            this.tokenExchangeUrl = tokenExchangeUrl;
         }
     }
 }

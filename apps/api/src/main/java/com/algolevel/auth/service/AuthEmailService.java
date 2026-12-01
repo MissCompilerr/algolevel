@@ -40,6 +40,28 @@ public class AuthEmailService {
         log.info("Dispatched verification email to recipient domain={}", extractDomain(toEmail));
     }
 
+    public void sendPasswordResetEmail(String toEmail, String username, String rawToken) {
+        String resetUrl = authProperties.getFrontendBaseUrl() + "/reset-password?token=" + rawToken;
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(authProperties.getMail().getFrom());
+        message.setTo(toEmail);
+        message.setSubject("Reset your AlgoLevel password");
+        message.setText(
+                "Hi "
+                        + username
+                        + ",\n\nUse the link below to reset your password:\n"
+                        + resetUrl
+                        + "\n\nThis link expires in "
+                        + authProperties.getPasswordReset().getTtlMinutes()
+                        + " minutes.\n\n"
+                        + "If you did not request this, you can safely ignore it.\n\n"
+                        + "— AlgoLevel");
+
+        mailSender.send(message);
+        log.info("Dispatched password reset email to recipient domain={}", extractDomain(toEmail));
+    }
+
     private String extractDomain(String email) {
         int at = email.indexOf('@');
         return at >= 0 ? email.substring(at + 1) : "unknown";
