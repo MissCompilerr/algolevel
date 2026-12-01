@@ -36,12 +36,29 @@ piston:
   read-timeout-ms: ${PISTON_READ_TIMEOUT_MS:5000}
   max-concurrent-runs: ${PISTON_MAX_CONCURRENT_RUNS:10}
 
-# Feature flags baseline
+# Feature flags & Auth baseline
 app:
   features:
     python-trace-visualizer: ${FEATURE_PYTHON_TRACE:true}
     interactive-drills: ${FEATURE_DRILLS:false}
     quiz-mode: ${FEATURE_QUIZ:false}
+  auth:
+    jwt:
+      secret: ${JWT_SECRET:algolevel-local-dev-only-jwt-signing-key-change-in-prod-min-32-bytes}
+      issuer: ${JWT_ISSUER:algolevel-api}
+      access-token-ttl-minutes: ${JWT_ACCESS_TTL_MINUTES:15}
+      refresh-token-ttl-days: ${JWT_REFRESH_TTL_DAYS:14}
+    cookie:
+      refresh-cookie-name: algolevel_refresh
+      secure: ${AUTH_COOKIE_SECURE:false}
+      same-site: ${AUTH_COOKIE_SAME_SITE:Lax}
+      domain: ${AUTH_COOKIE_DOMAIN:}
+    email-verification:
+      ttl-hours: ${EMAIL_VERIFICATION_TTL_HOURS:24}
+      resend-cooldown-seconds: ${EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS:60}
+    mail:
+      from: ${MAIL_FROM:no-reply@algolevel.dev}
+    frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
 
 ---
 # ---------------------------------------------------------
@@ -51,20 +68,28 @@ spring:
   config:
     activate:
       on-profile: local
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
-      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
-      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
-      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
-
-springdoc:
-  swagger-ui:
-    enabled: false
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:algolevel}
+    username: ${DB_USER:algolevel}
+    password: ${DB_PASSWORD:algolevel_dev_secret}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+
+springdoc:
+  swagger-ui:
+    enabled: true
 
 ---
 # ---------------------------------------------------------
@@ -74,13 +99,24 @@ spring:
   config:
     activate:
       on-profile: test
+  datasource:
+    url: jdbc:h2:mem:algolevel_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  flyway:
+    enabled: false
   autoconfigure:
     exclude:
-      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
       - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
       - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
-      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+  mail:
+    host: localhost
+    port: 1025
 
 springdoc:
   swagger-ui:
