@@ -157,6 +157,11 @@ spring:
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
 
+app:
+  auth:
+    cookie:
+      secure: ${AUTH_COOKIE_SECURE:true}
+
 logging:
   pattern:
     console: '{"time":"%d{yyyy-MM-dd HH:mm:ss.SSS}","level":"%p","traceId":"%X{X-Request-Id}","logger":"%c","message":"%m"}%n'
