@@ -1,12 +1,12 @@
 # AlgoLevel
 
-[![API CI](https://github.com/algolevel/algolevel/actions/workflows/ci-api.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-api.yml)
-[![Web CI](https://github.com/algolevel/algolevel/actions/workflows/ci-web.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-web.yml)
-[![Contract CI](https://github.com/algolevel/algolevel/actions/workflows/ci-contract.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-contract.yml)
-[![Tracer CI](https://github.com/algolevel/algolevel/actions/workflows/ci-tracer.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/ci-tracer.yml)
-[![Docker Build](https://github.com/algolevel/algolevel/actions/workflows/docker-build.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/docker-build.yml)
-[![CodeQL](https://github.com/algolevel/algolevel/actions/workflows/codeql.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/codeql.yml)
-[![Gitleaks](https://github.com/algolevel/algolevel/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/algolevel/algolevel/actions/workflows/gitleaks.yml)
+[![API CI](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-api.yml/badge.svg)](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-api.yml)
+[![Web CI](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-web.yml/badge.svg)](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-web.yml)
+[![Contract CI](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-contract.yml/badge.svg)](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-contract.yml)
+[![Tracer CI](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-tracer.yml/badge.svg)](https://github.com/MissCompilerr/algolevel/actions/workflows/ci-tracer.yml)
+[![Docker Build](https://github.com/MissCompilerr/algolevel/actions/workflows/docker-build.yml/badge.svg)](https://github.com/MissCompilerr/algolevel/actions/workflows/docker-build.yml)
+[![CodeQL](https://github.com/MissCompilerr/algolevel/actions/workflows/codeql.yml/badge.svg)](https://github.com/MissCompilerr/algolevel/actions/workflows/codeql.yml)
+[![Gitleaks](https://github.com/MissCompilerr/algolevel/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/MissCompilerr/algolevel/actions/workflows/gitleaks.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > Interactive, animated algorithm learning platform. Master Data Structures and Algorithms with step-by-step code visualization, guided drills, and safe code execution.
@@ -17,7 +17,7 @@
 
 AlgoLevel is organized as a clean, production-grade monorepo:
 
-- **`apps/web`**: Modern frontend built with Next.js 14 (App Router), TypeScript, Tailwind CSS, TanStack Query, and Framer Motion.
+- **`apps/web`**: Modern frontend built with Next.js 15 (App Router), TypeScript, Tailwind CSS, TanStack Query, and Framer Motion.
 - **`apps/api`**: Modular monolith backend built with Java 21, Spring Boot 3.3+, PostgreSQL, and Redis.
 - **`packages/api-client`**: Generated, fully typed TypeScript SDK powered by OpenAPI 3.0 specification (`openapi-typescript` + `openapi-fetch`).
 - **`packages/ui`**: Shared design tokens and primitive components.
