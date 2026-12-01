@@ -22,4 +22,3 @@ public interface PistonClient {
      */
     List<PistonRuntime> getRuntimes();
 }
-
