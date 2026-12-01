@@ -9,10 +9,6 @@ on:
       - ".github/workflows/ci-tracer.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "services/tracer/**"
-      - "docs/schemas/trace.v1.json"
-      - ".github/workflows/ci-tracer.yml"
 
 jobs:
   test:

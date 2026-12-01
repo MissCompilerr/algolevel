@@ -1,6 +1,10 @@
 package com.algolevel.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -10,19 +14,16 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.net.URI;
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(DomainException.class)
-    public ResponseEntity<ProblemDetail> handleDomainException(DomainException ex, HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleDomainException(
+            DomainException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
         problem.setTitle("Domain Business Rule Violation");
-        problem.setType(URI.create("https://algolevel.dev/errors/" + ex.getErrorCode().toLowerCase()));
+        problem.setType(
+                URI.create("https://algolevel.dev/errors/" + ex.getErrorCode().toLowerCase()));
         problem.setInstance(URI.create(request.getRequestURI()));
 
         enrichProblemDetail(problem, ex.getErrorCode());
@@ -30,8 +31,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ProblemDetail> handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed for request payload");
+    public ResponseEntity<ProblemDetail> handleValidationException(
+            MethodArgumentNotValidException ex, HttpServletRequest request) {
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(
+                        HttpStatus.BAD_REQUEST, "Validation failed for request payload");
         problem.setTitle("Invalid Request Parameters");
         problem.setType(URI.create("https://algolevel.dev/errors/validation-error"));
         problem.setInstance(URI.create(request.getRequestURI()));
@@ -47,8 +51,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ProblemDetail> handleGeneralException(Exception ex, HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected server error occurred");
+    public ResponseEntity<ProblemDetail> handleGeneralException(
+            Exception ex, HttpServletRequest request) {
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(
+                        HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected server error occurred");
         problem.setTitle("Internal Server Error");
         problem.setType(URI.create("https://algolevel.dev/errors/internal-error"));
         problem.setInstance(URI.create(request.getRequestURI()));
@@ -66,4 +73,3 @@ public class GlobalExceptionHandler {
         }
     }
 }
-

@@ -1,52 +1,77 @@
 package com.algolevel;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
-
-@AnalyzeClasses(packages = "com.algolevel", importOptions = {ImportOption.DoNotIncludeTests.class})
+@AnalyzeClasses(
+        packages = "com.algolevel",
+        importOptions = {ImportOption.DoNotIncludeTests.class})
 public class ArchitectureBoundaryTest {
 
-    // Cardinal rule: No business logic in controllers - controllers should not directly access repositories
+    // Cardinal rule: No business logic in controllers - controllers should not directly access
+    // repositories
     @ArchTest
     static final ArchRule controllers_should_not_depend_on_repositories =
-        noClasses().that().resideInAPackage("..controller..")
-            .should().dependOnClassesThat().resideInAPackage("..repository..");
+            noClasses()
+                    .that()
+                    .resideInAPackage("..controller..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("..repository..");
 
     // Controllers must be annotated with @RestController or @Controller
     @ArchTest
     static final ArchRule controllers_must_have_controller_annotation =
-        classes().that().resideInAPackage("..controller..")
-            .should().beAnnotatedWith(org.springframework.web.bind.annotation.RestController.class)
-            .orShould().beAnnotatedWith(org.springframework.stereotype.Controller.class);
+            classes()
+                    .that()
+                    .resideInAPackage("..controller..")
+                    .should()
+                    .beAnnotatedWith(org.springframework.web.bind.annotation.RestController.class)
+                    .orShould()
+                    .beAnnotatedWith(org.springframework.stereotype.Controller.class);
 
     // Module boundary enforcement: Execution domain should not access Content domain
     @ArchTest
     static final ArchRule execution_should_not_depend_on_content =
-        noClasses().that().resideInAPackage("com.algolevel.execution..")
-            .should().dependOnClassesThat().resideInAPackage("com.algolevel.content..");
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.algolevel.execution..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.algolevel.content..");
 
     // Practice module should not depend on Admin module
     @ArchTest
     static final ArchRule practice_should_not_depend_on_admin =
-        noClasses().that().resideInAPackage("com.algolevel.practice..")
-            .should().dependOnClassesThat().resideInAPackage("com.algolevel.admin..");
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.algolevel.practice..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.algolevel.admin..");
 
     // Analytics module boundary: Analytics should not depend on Execution or Auth internals,
     // and Execution should not depend on Analytics
     @ArchTest
     static final ArchRule analytics_module_boundaries =
-        noClasses().that().resideInAPackage("com.algolevel.analytics..")
-            .should().dependOnClassesThat().resideInAPackage("com.algolevel.execution..");
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.algolevel.analytics..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.algolevel.execution..");
 
     @ArchTest
     static final ArchRule execution_should_not_depend_on_analytics =
-        noClasses().that().resideInAPackage("com.algolevel.execution..")
-            .should().dependOnClassesThat().resideInAPackage("com.algolevel.analytics..");
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.algolevel.execution..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.algolevel.analytics..");
 }
-

@@ -5,6 +5,4 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableConfigurationProperties(PistonProperties.class)
-public class ExecutionConfig {
-}
-
+public class ExecutionConfig {}

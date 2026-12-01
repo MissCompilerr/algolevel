@@ -12,4 +12,3 @@ public class AlgoLevelApiApplication {
         SpringApplication.run(AlgoLevelApiApplication.class, args);
     }
 }
-

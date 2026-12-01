@@ -9,10 +9,6 @@ on:
       - ".github/workflows/ci-contract.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "packages/api-client/**"
-      - "docs/schemas/openapi.json"
-      - ".github/workflows/ci-contract.yml"
 
 jobs:
   check-contract:
