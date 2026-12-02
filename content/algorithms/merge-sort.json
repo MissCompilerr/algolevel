@@ -1,0 +1,373 @@
+{
+  "schema_version": 1,
+  "reviewed_by": "Shivani (self-reviewed; pending peer review)",
+  "identity": {
+    "slug": "merge-sort",
+    "title": "Merge Sort",
+    "world": "daa",
+    "category": "Divide and Conquer",
+    "difficulty": "intermediate",
+    "tags": ["sorting", "divide-and-conquer", "recursion", "stable-sort"],
+    "prerequisites": ["binary-search"],
+    "order": 1
+  },
+  "concept": {
+    "summary": "Merge Sort is a stable divide-and-conquer sorting algorithm that recursively splits an array in half, sorts each half, and merges the two sorted halves in linear time.",
+    "intuition": "Splitting an array down to 1-element slices makes every slice trivially sorted. Merging two already-sorted lists only ever compares their front elements, taking O(n) total work per recursion level across log n levels.",
+    "real_world_uses": [
+      "External sorting of datasets larger than RAM",
+      "Guaranteed O(n log n) worst-case stable sorting in TimSort hybrids",
+      "Counting inversions in O(n log n) time during merge steps"
+    ],
+    "complexity": {
+      "best": "O(n log n)",
+      "average": "O(n log n)",
+      "worst": "O(n log n)",
+      "space": "O(n)",
+      "recurrence": "T(n) = 2T(n/2) + n"
+    },
+    "common_mistakes": [
+      "Forgetting to copy leftover elements from left or right subarrays after one pointer finishes",
+      "Allocating full-size temporary arrays inside every recursive call unnecessarily instead of sizing to the merged slice",
+      "Using <= vs < incorrectly when merging equal keys, accidentally breaking stability"
+    ]
+  },
+  "visualization": {
+    "renderer": "recursion-tree",
+    "default_input": {
+      "nums": [38, 27, 43, 3, 9, 82, 10]
+    },
+    "input_constraints": {
+      "min_length": 0,
+      "max_length": 32,
+      "element_type": "integer"
+    },
+    "legend": [
+      { "key": "split", "label": "Divide (split slice)", "color": "#38bdf8" },
+      { "key": "compare", "label": "Merge comparison", "color": "#f59e0b" },
+      { "key": "merged", "label": "Sorted merged slice", "color": "#10b981" }
+    ]
+  },
+  "code": {
+    "python": {
+      "source": "def merge_sort(nums: list[int]) -> list[int]:\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    return _merge(left, right)\n\ndef _merge(left: list[int], right: list[int]) -> list[int]:\n    merged: list[int] = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged",
+      "line_explanations": {
+        "2": "Base case: arrays of length 0 or 1 are already sorted.",
+        "4": "Compute midpoint to split the input into two halves.",
+        "5": "Recursively sort the left half.",
+        "6": "Recursively sort the right half.",
+        "7": "Combine the two sorted halves in linear time.",
+        "13": "Use <= so ties pick from left first, preserving stability.",
+        "19": "Append any remaining elements from left.",
+        "20": "Append any remaining elements from right."
+      },
+      "line_map": {
+        "base_case": 2,
+        "split": 4,
+        "recurse_left": 5,
+        "recurse_right": 6,
+        "merge": 7,
+        "compare": 13
+      }
+    },
+    "java": {
+      "source": "import java.util.Arrays;\n\npublic class Solution {\n    public static int[] mergeSort(int[] nums) {\n        if (nums.length <= 1) {\n            return Arrays.copyOf(nums, nums.length);\n        }\n        int mid = nums.length / 2;\n        int[] left = mergeSort(Arrays.copyOfRange(nums, 0, mid));\n        int[] right = mergeSort(Arrays.copyOfRange(nums, mid, nums.length));\n        return merge(left, right);\n    }\n\n    private static int[] merge(int[] left, int[] right) {\n        int[] merged = new int[left.length + right.length];\n        int i = 0, j = 0, k = 0;\n        while (i < left.length && j < right.length) {\n            if (left[i] <= right[j]) {\n                merged[k++] = left[i++];\n            } else {\n                merged[k++] = right[j++];\n            }\n        }\n        while (i < left.length) merged[k++] = left[i++];\n        while (j < right.length) merged[k++] = right[j++];\n        return merged;\n    }\n}",
+      "line_explanations": {
+        "5": "Base case: length 0 or 1 requires no sorting.",
+        "8": "Split array at midpoint.",
+        "9": "Recursively sort left subarray.",
+        "10": "Recursively sort right subarray.",
+        "18": "Use <= to preserve stability between equal values.",
+        "24": "Drain remaining elements from left.",
+        "25": "Drain remaining elements from right."
+      },
+      "line_map": {
+        "base_case": 5,
+        "split": 8,
+        "recurse_left": 9,
+        "recurse_right": 10,
+        "merge": 11,
+        "compare": 18
+      }
+    },
+    "cpp": {
+      "source": "#include <vector>\n\nstatic std::vector<int> mergeVec(const std::vector<int>& left, const std::vector<int>& right) {\n    std::vector<int> merged;\n    merged.reserve(left.size() + right.size());\n    size_t i = 0, j = 0;\n    while (i < left.size() && j < right.size()) {\n        if (left[i] <= right[j]) {\n            merged.push_back(left[i++]);\n        } else {\n            merged.push_back(right[j++]);\n        }\n    }\n    while (i < left.size()) merged.push_back(left[i++]);\n    while (j < right.size()) merged.push_back(right[j++]);\n    return merged;\n}\n\nstd::vector<int> mergeSort(const std::vector<int>& nums) {\n    if (nums.size() <= 1) {\n        return nums;\n    }\n    size_t mid = nums.size() / 2;\n    std::vector<int> left(nums.begin(), nums.begin() + static_cast<std::ptrdiff_t>(mid));\n    std::vector<int> right(nums.begin() + static_cast<std::ptrdiff_t>(mid), nums.end());\n    return mergeVec(mergeSort(left), mergeSort(right));\n}",
+      "line_explanations": {
+        "5": "Pre-allocate exact output capacity to avoid vector reallocations during merge.",
+        "8": "Use <= to keep equal elements in their original relative order.",
+        "20": "Base case returns immediately for size <= 1.",
+        "23": "Compute midpoint index.",
+        "26": "Recursively sort left and right halves, then merge."
+      },
+      "line_map": {
+        "base_case": 20,
+        "split": 23,
+        "recurse_left": 24,
+        "recurse_right": 25,
+        "merge": 26,
+        "compare": 8
+      }
+    }
+  },
+  "reference": {
+    "language": "python",
+    "source": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged",
+    "semantic_state_vars": ["left", "right", "merged", "i", "j"],
+    "test_inputs": [
+      {
+        "label": "default-unsorted",
+        "input": { "nums": [38, 27, 43, 3, 9, 82, 10] },
+        "expected_output": [3, 9, 10, 27, 38, 43, 82]
+      },
+      {
+        "label": "already-sorted",
+        "input": { "nums": [1, 2, 3, 4, 5] },
+        "expected_output": [1, 2, 3, 4, 5]
+      },
+      {
+        "label": "reverse-sorted",
+        "input": { "nums": [5, 4, 3, 2, 1] },
+        "expected_output": [1, 2, 3, 4, 5]
+      },
+      {
+        "label": "duplicates-and-negatives",
+        "input": { "nums": [4, -1, 4, 0, -1, 2] },
+        "expected_output": [-1, -1, 0, 2, 4, 4]
+      },
+      { "label": "empty-array", "input": { "nums": [] }, "expected_output": [] }
+    ]
+  },
+  "learn_in_languages": {
+    "python": {
+      "title": "Python TimSort (sorted / list.sort)",
+      "notes": "Python's built-in TimSort combines Merge Sort with Insertion Sort on naturally occurring runs, achieving O(n) best-case and O(n log n) worst-case while remaining stable.",
+      "standard_library": "sorted(nums)",
+      "gotchas": [
+        "Slicing nums[:mid] allocates new lists; for in-place index-based merge sort, pass a shared scratch buffer.",
+        "Always copy leftover slices with extend(left[i:]) and extend(right[j:])."
+      ]
+    },
+    "java": {
+      "title": "Java Arrays.sort for Objects vs Primitives",
+      "notes": "Java uses TimSort (a stable Merge Sort hybrid) for Object[] arrays via Arrays.sort(Object[]) and Dual-Pivot Quicksort for primitive arrays like int[].",
+      "standard_library": "Arrays.sort(objects)",
+      "gotchas": [
+        "Object sorting guarantees stability; primitive Arrays.sort(int[]) does not.",
+        "Allocating a new int[] at every recursion level creates GC pressure unless reusing one auxiliary array."
+      ]
+    },
+    "cpp": {
+      "title": "C++ std::stable_sort and std::inplace_merge",
+      "notes": "C++ provides std::stable_sort (typically implemented as Merge Sort with an auxiliary buffer) and std::inplace_merge in <algorithm>.",
+      "standard_library": "std::stable_sort(nums.begin(), nums.end())",
+      "gotchas": [
+        "Call merged.reserve(left.size() + right.size()) to avoid repeated heap reallocations.",
+        "std::sort is Introsort (not stable); use std::stable_sort when relative order of equal keys matters."
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "ms-q1",
+      "prompt": "Which recurrence relation models Merge Sort's time complexity?",
+      "options": [
+        { "key": "a", "text": "T(n) = T(n/2) + O(1)" },
+        { "key": "b", "text": "T(n) = 2T(n/2) + n" },
+        { "key": "c", "text": "T(n) = T(n - 1) + n" },
+        { "key": "d", "text": "T(n) = 2T(n/2) + O(1)" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Merge Sort makes two recursive calls of size n/2 and merges the results in O(n) time.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ms-q2",
+      "prompt": "By Master Theorem Case 2, what does T(n) = 2T(n/2) + n solve to?",
+      "options": [
+        { "key": "a", "text": "O(n)" },
+        { "key": "b", "text": "O(n log n)" },
+        { "key": "c", "text": "O(n^2)" },
+        { "key": "d", "text": "O(log n)" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Here a=2, b=2, so n^(log_b a) = n^1 = f(n). Master Theorem Case 2 gives Theta(n log n).",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ms-q3",
+      "prompt": "What is the worst-case time complexity of Merge Sort on an already-sorted array?",
+      "options": [
+        { "key": "a", "text": "O(n)" },
+        { "key": "b", "text": "O(n log n)" },
+        { "key": "c", "text": "O(n^2)" },
+        { "key": "d", "text": "O(log n)" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Standard Merge Sort still splits and merges all log n levels regardless of initial order, taking Theta(n log n).",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ms-q4",
+      "prompt": "Why does standard array Merge Sort require O(n) auxiliary space?",
+      "options": [
+        { "key": "a", "text": "Because the recursion call stack has depth n" },
+        {
+          "key": "b",
+          "text": "Because merging two sorted array halves uses a temporary buffer of up to n elements"
+        },
+        { "key": "c", "text": "Because it builds a binary search tree" },
+        { "key": "d", "text": "Because pivot selection stores n indices" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "While the recursion stack uses O(log n) frames, the auxiliary merge buffer requires O(n) space.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ms-q5",
+      "prompt": "Which comparison operator during the merge step preserves stability when left[i] and right[j] are equal?",
+      "options": [
+        { "key": "a", "text": "left[i] < right[j]" },
+        { "key": "b", "text": "left[i] <= right[j]" },
+        { "key": "c", "text": "left[i] > right[j]" },
+        { "key": "d", "text": "left[i] != right[j]" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Taking from the left subarray on ties (<=) ensures earlier occurrences stay ahead of later equal elements.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ms-q6",
+      "prompt": "Why is Merge Sort well-suited for sorting linked lists?",
+      "options": [
+        { "key": "a", "text": "Linked lists support O(1) random indexing" },
+        {
+          "key": "b",
+          "text": "Merging two linked lists only relinks next pointers in O(1) extra space"
+        },
+        { "key": "c", "text": "Linked lists are always already sorted" },
+        { "key": "d", "text": "It avoids recursion completely" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Unlike arrays, linked lists can be merged in-place by updating pointers without allocating an O(n) buffer.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ms-q7",
+      "prompt": "What happens if you omit draining the remaining elements of left or right after the main while loop?",
+      "options": [
+        { "key": "a", "text": "The output becomes unstable but has all elements" },
+        {
+          "key": "b",
+          "text": "The largest elements from whichever half did not finish first are dropped"
+        },
+        { "key": "c", "text": "The algorithm runs in O(n^2) time" },
+        { "key": "d", "text": "Nothing, both halves always finish simultaneously" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "The main loop stops as soon as one pointer reaches the end, leaving tail elements in the other sorted half.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ms-q8",
+      "prompt": "Which standard-library sort in C++ is guaranteed to be stable?",
+      "options": [
+        { "key": "a", "text": "std::sort" },
+        { "key": "b", "text": "std::partial_sort" },
+        { "key": "c", "text": "std::stable_sort" },
+        { "key": "d", "text": "std::nth_element" }
+      ],
+      "correct_option_key": "c",
+      "explanation": "std::sort is typically Introsort and is not stable, whereas std::stable_sort guarantees relative order preservation.",
+      "difficulty": "medium"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "merge-sort-array",
+      "title": "Sort an Array with Merge Sort",
+      "difficulty": "medium",
+      "prompt_md": "Given an integer array `nums`, sort it in ascending order using Merge Sort in `O(n log n)` worst-case time.",
+      "starter_code": {
+        "python": "def merge_sort(nums: list[int]) -> list[int]:\n    pass\n",
+        "java": "public class Solution {\n    public static int[] mergeSort(int[] nums) {\n        return nums;\n    }\n}\n",
+        "cpp": "std::vector<int> mergeSort(const std::vector<int>& nums) {\n    return {};\n}\n"
+      },
+      "hints": [
+        "Stop recursion when len(nums) <= 1.",
+        "Merge two sorted halves with two pointers i and j."
+      ],
+      "test_cases": [
+        {
+          "label": "unsorted",
+          "input": { "nums": [5, 2, 3, 1] },
+          "expected_output": [1, 2, 3, 5],
+          "is_hidden": false
+        },
+        {
+          "label": "duplicates",
+          "input": { "nums": [5, 1, 1, 2, 0, 0] },
+          "expected_output": [0, 0, 1, 1, 2, 5],
+          "is_hidden": true
+        }
+      ]
+    },
+    {
+      "slug": "merge-sort-count-inversions",
+      "title": "Count Inversions",
+      "difficulty": "hard",
+      "prompt_md": "Given an integer array `nums`, count the number of pairs `(i, j)` with `i < j` and `nums[i] > nums[j]` in `O(n log n)` time.",
+      "starter_code": {
+        "python": "def count_inversions(nums: list[int]) -> int:\n    pass\n",
+        "java": "public class Solution {\n    public static long countInversions(int[] nums) {\n        return 0L;\n    }\n}\n",
+        "cpp": "long long countInversions(const std::vector<int>& nums) {\n    return 0;\n}\n"
+      },
+      "hints": [
+        "Whenever right[j] < left[i] during merge, all remaining elements left[i..] form inversions with right[j].",
+        "Add (len(left) - i) to the inversion count."
+      ],
+      "test_cases": [
+        {
+          "label": "sample",
+          "input": { "nums": [2, 4, 1, 3, 5] },
+          "expected_output": 3,
+          "is_hidden": false
+        },
+        {
+          "label": "reversed",
+          "input": { "nums": [5, 4, 3, 2, 1] },
+          "expected_output": 10,
+          "is_hidden": true
+        }
+      ]
+    },
+    {
+      "slug": "merge-two-sorted-lists",
+      "title": "Merge Two Sorted Arrays",
+      "difficulty": "easy",
+      "prompt_md": "Given two sorted integer arrays `left` and `right`, return a single sorted array containing all elements from both.",
+      "starter_code": {
+        "python": "def merge_sorted(left: list[int], right: list[int]) -> list[int]:\n    pass\n",
+        "java": "public class Solution {\n    public static int[] mergeSorted(int[] left, int[] right) {\n        return new int[0];\n    }\n}\n",
+        "cpp": "std::vector<int> mergeSorted(const std::vector<int>& left, const std::vector<int>& right) {\n    return {};\n}\n"
+      },
+      "hints": [
+        "Advance one pointer per comparison.",
+        "Copy the remaining tail once one array is exhausted."
+      ],
+      "test_cases": [
+        {
+          "label": "interleaved",
+          "input": { "left": [1, 3, 5], "right": [2, 4, 6] },
+          "expected_output": [1, 2, 3, 4, 5, 6],
+          "is_hidden": false
+        },
+        {
+          "label": "one-empty",
+          "input": { "left": [], "right": [7, 8] },
+          "expected_output": [7, 8],
+          "is_hidden": true
+        }
+      ]
+    }
+  ]
+}

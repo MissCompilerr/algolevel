@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "reviewed_by": "Shivani (self-reviewed; pending peer review)",
+  "identity": {
+    "slug": "bfs",
+    "title": "Breadth-First Search",
+    "world": "dsa",
+    "category": "Graphs",
+    "difficulty": "beginner",
+    "tags": ["graph", "traversal", "queue", "shortest-path"],
+    "prerequisites": [],
+    "order": 2
+  },
+  "concept": {
+    "summary": "Breadth-First Search (BFS) explores a graph level by level starting from a source vertex, visiting all neighbors at distance d before any vertex at distance d + 1 using a FIFO queue.",
+    "intuition": "Think of ripples spreading outward in water: a FIFO queue ensures every node discovered earlier finishes expanding before deeper nodes are processed, which automatically discovers unweighted shortest paths.",
+    "real_world_uses": [
+      "Finding shortest paths in unweighted road or grid maps",
+      "Computing social network degrees of separation",
+      "Level-order tree traversal and web crawler frontier scheduling"
+    ],
+    "complexity": {
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)",
+      "space": "O(V)",
+      "recurrence": "Iterative queue traversal: each vertex enqueued once, each edge inspected at most twice"
+    },
+    "common_mistakes": [
+      "Marking a node visited when popping from the queue instead of when enqueueing, which causes duplicate queue entries",
+      "Using a stack instead of a queue, turning BFS into Depth-First Search",
+      "Assuming BFS finds shortest paths on weighted graphs with unequal edge weights",
+      "Forgetting to handle disconnected components when a full-graph traversal is needed"
+    ]
+  },
+  "visualization": {
+    "renderer": "graph",
+    "default_input": {
+      "adj": {
+        "0": [1, 2],
+        "1": [0, 3, 4],
+        "2": [0, 5],
+        "3": [1],
+        "4": [1, 5],
+        "5": [2, 4]
+      },
+      "start": 0
+    },
+    "input_constraints": {
+      "min_vertices": 1,
+      "max_vertices": 20,
+      "directed": false
+    },
+    "legend": [
+      { "key": "queued", "label": "In queue (frontier)", "color": "#38bdf8" },
+      { "key": "current", "label": "Currently expanding", "color": "#f59e0b" },
+      { "key": "visited", "label": "Visited", "color": "#10b981" },
+      { "key": "unvisited", "label": "Unvisited", "color": "#64748b" }
+    ]
+  },
+  "code": {
+    "python": {
+      "source": "from collections import deque\n\ndef bfs(adj: dict[int, list[int]], start: int) -> list[int]:\n    visited = {start}\n    queue = deque([start])\n    order: list[int] = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nei in adj.get(node, []):\n            if nei not in visited:\n                visited.add(nei)\n                queue.append(nei)\n    return order",
+      "line_explanations": {
+        "1": "Import deque for O(1) popleft operations.",
+        "4": "Mark the start vertex visited immediately upon enqueueing.",
+        "5": "Initialize the FIFO queue with the start vertex.",
+        "6": "Collect vertices in the order they are popped.",
+        "7": "Loop until the frontier queue is empty.",
+        "8": "Dequeue the oldest vertex in O(1) time.",
+        "9": "Record the visited vertex.",
+        "10": "Iterate over all adjacent neighbors.",
+        "11": "Skip neighbors already discovered.",
+        "12": "Mark neighbor visited before pushing to avoid duplicate enqueues.",
+        "13": "Push newly discovered neighbor to the back of the queue.",
+        "14": "Return the BFS visitation order."
+      },
+      "line_map": {
+        "init": 4,
+        "loop": 7,
+        "dequeue": 8,
+        "visit": 9,
+        "neighbor": 10,
+        "enqueue": 13,
+        "done": 14
+      }
+    },
+    "java": {
+      "source": "import java.util.*;\n\npublic class Solution {\n    public static List<Integer> bfs(Map<Integer, List<Integer>> adj, int start) {\n        Set<Integer> visited = new HashSet<>();\n        Queue<Integer> queue = new ArrayDeque<>();\n        List<Integer> order = new ArrayList<>();\n        visited.add(start);\n        queue.add(start);\n        while (!queue.isEmpty()) {\n            int node = queue.poll();\n            order.add(node);\n            for (int nei : adj.getOrDefault(node, List.of())) {\n                if (visited.add(nei)) {\n                    queue.add(nei);\n                }\n            }\n        }\n        return order;\n    }\n}",
+      "line_explanations": {
+        "5": "Track discovered vertices in a HashSet.",
+        "6": "Use ArrayDeque as an efficient FIFO Queue.",
+        "8": "Mark start as visited before adding to queue.",
+        "10": "Process vertices while the queue is non-empty.",
+        "11": "Dequeue the front vertex.",
+        "12": "Append vertex to output traversal order.",
+        "14": "HashSet.add returns true only if nei was not previously visited.",
+        "15": "Enqueue newly discovered neighbor.",
+        "19": "Return the complete BFS traversal order."
+      },
+      "line_map": {
+        "init": 8,
+        "loop": 10,
+        "dequeue": 11,
+        "visit": 12,
+        "neighbor": 13,
+        "enqueue": 15,
+        "done": 19
+      }
+    },
+    "cpp": {
+      "source": "#include <queue>\n#include <unordered_map>\n#include <unordered_set>\n#include <vector>\n\nstd::vector<int> bfs(const std::unordered_map<int, std::vector<int>>& adj, int start) {\n    std::unordered_set<int> visited;\n    std::queue<int> q;\n    std::vector<int> order;\n    visited.insert(start);\n    q.push(start);\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        order.push_back(node);\n        auto it = adj.find(node);\n        if (it != adj.end()) {\n            for (int nei : it->second) {\n                if (visited.insert(nei).second) {\n                    q.push(nei);\n                }\n            }\n        }\n    }\n    return order;\n}",
+      "line_explanations": {
+        "7": "Track visited vertices in an unordered_set.",
+        "8": "Create a FIFO std::queue.",
+        "10": "Mark start visited as it enters the queue.",
+        "12": "Loop while frontier queue is non-empty.",
+        "13": "Read and pop the front vertex.",
+        "15": "Append vertex to result order.",
+        "19": "insert(nei).second is true only on first insertion.",
+        "20": "Push newly discovered neighbor.",
+        "25": "Return BFS traversal order."
+      },
+      "line_map": {
+        "init": 10,
+        "loop": 12,
+        "dequeue": 13,
+        "visit": 15,
+        "neighbor": 18,
+        "enqueue": 20,
+        "done": 25
+      }
+    }
+  },
+  "reference": {
+    "language": "python",
+    "source": "from collections import deque\n\ndef bfs(adj, start):\n    visited = {start}\n    queue = deque([start])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nei in adj.get(node, []):\n            if nei not in visited:\n                visited.add(nei)\n                queue.append(nei)\n    return order",
+    "semantic_state_vars": ["queue", "visited", "order"],
+    "test_inputs": [
+      {
+        "label": "default-graph",
+        "input": {
+          "adj": { "0": [1, 2], "1": [0, 3, 4], "2": [0, 5], "3": [1], "4": [1, 5], "5": [2, 4] },
+          "start": 0
+        },
+        "expected_output": [0, 1, 2, 3, 4, 5]
+      },
+      {
+        "label": "single-node",
+        "input": { "adj": { "0": [] }, "start": 0 },
+        "expected_output": [0]
+      },
+      {
+        "label": "linear-chain",
+        "input": { "adj": { "0": [1], "1": [2], "2": [3], "3": [] }, "start": 0 },
+        "expected_output": [0, 1, 2, 3]
+      },
+      {
+        "label": "cycle-graph",
+        "input": { "adj": { "0": [1, 2], "1": [0, 2], "2": [0, 1] }, "start": 0 },
+        "expected_output": [0, 1, 2]
+      },
+      {
+        "label": "disconnected",
+        "input": { "adj": { "0": [1], "1": [0], "2": [3], "3": [2] }, "start": 0 },
+        "expected_output": [0, 1]
+      }
+    ]
+  },
+  "learn_in_languages": {
+    "python": {
+      "title": "Python collections.deque vs list",
+      "notes": "Always use collections.deque.popleft() for the BFS queue. Using list.pop(0) shifts every remaining element and degrades BFS to O(V^2).",
+      "standard_library": "collections.deque",
+      "gotchas": [
+        "list.pop(0) is O(n) while deque.popleft() is O(1).",
+        "JSON object keys are strings, so convert adjacency keys carefully if deserializing external inputs."
+      ]
+    },
+    "java": {
+      "title": "Java ArrayDeque over LinkedList",
+      "notes": "Prefer new ArrayDeque<>() implementing Queue<Integer> over LinkedList because ArrayDeque has better cache locality and lower per-node allocation overhead.",
+      "standard_library": "java.util.ArrayDeque",
+      "gotchas": [
+        "ArrayDeque throws NullPointerException if you try to add null.",
+        "Use adj.getOrDefault(node, List.of()) so leaf vertices without outgoing lists do not trigger NullPointerException."
+      ]
+    },
+    "cpp": {
+      "title": "C++ std::queue and std::vector<bool>",
+      "notes": "When vertices are dense integers 0..n-1, a std::vector<uint8_t> visited array is significantly faster than std::unordered_set<int>.",
+      "standard_library": "std::queue<int>",
+      "gotchas": [
+        "std::queue::pop() returns void; call q.front() before q.pop().",
+        "Avoid operator[] on const std::unordered_map; use adj.find(node) instead."
+      ]
+    }
+  },
+  "quiz": [
+    {
+      "id": "bfs-q1",
+      "prompt": "Which data structure gives BFS its level-by-level traversal order?",
+      "options": [
+        { "key": "a", "text": "LIFO Stack" },
+        { "key": "b", "text": "FIFO Queue" },
+        { "key": "c", "text": "Min-Heap" },
+        { "key": "d", "text": "Disjoint Set Union" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "A FIFO queue processes vertices in discovery order, finishing all distance-d vertices before distance-(d+1) vertices.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "bfs-q2",
+      "prompt": "What is the time complexity of BFS on a graph with V vertices and E edges represented as an adjacency list?",
+      "options": [
+        { "key": "a", "text": "O(V)" },
+        { "key": "b", "text": "O(E)" },
+        { "key": "c", "text": "O(V + E)" },
+        { "key": "d", "text": "O(V * E)" }
+      ],
+      "correct_option_key": "c",
+      "explanation": "Every reachable vertex is enqueued and dequeued once, and each adjacency list entry is scanned once.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "bfs-q3",
+      "prompt": "Why should a vertex be marked visited when it is enqueued rather than when it is dequeued?",
+      "options": [
+        { "key": "a", "text": "To allow revisiting shorter paths later" },
+        {
+          "key": "b",
+          "text": "To prevent the same vertex from being pushed onto the queue multiple times"
+        },
+        { "key": "c", "text": "Because queues do not allow reading the front element" },
+        { "key": "d", "text": "To convert BFS into topological sort" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "If multiple neighbors share an unvisited child, marking on dequeue lets each neighbor enqueue the child repeatedly.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "bfs-q4",
+      "prompt": "For which type of graph does BFS guarantee shortest paths from the start vertex?",
+      "options": [
+        { "key": "a", "text": "Graphs with arbitrary negative edge weights" },
+        { "key": "b", "text": "Unweighted graphs (or equal positive edge weights)" },
+        { "key": "c", "text": "Weighted DAGs only" },
+        { "key": "d", "text": "Dense graphs with V^2 distinct weights" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "BFS explores vertices in non-decreasing edge count from the source, which equals shortest path when every edge has unit cost.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "bfs-q5",
+      "prompt": "In Python, what happens to BFS runtime if you use list.pop(0) instead of collections.deque.popleft()?",
+      "options": [
+        { "key": "a", "text": "No change, both are O(1)" },
+        { "key": "b", "text": "pop(0) is O(V), degrading BFS toward O(V^2)" },
+        { "key": "c", "text": "list.pop(0) raises KeyError" },
+        { "key": "d", "text": "Traversal order reverses into DFS" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Python lists are contiguous dynamic arrays, so removing index 0 shifts all remaining elements left.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "bfs-q6",
+      "prompt": "What is the auxiliary space complexity of BFS on a graph with V vertices?",
+      "options": [
+        { "key": "a", "text": "O(1)" },
+        { "key": "b", "text": "O(log V)" },
+        { "key": "c", "text": "O(V)" },
+        { "key": "d", "text": "O(V^2)" }
+      ],
+      "correct_option_key": "c",
+      "explanation": "Both the visited set and the queue can hold up to O(V) vertices simultaneously.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "bfs-q7",
+      "prompt": "How can BFS be used to detect whether an undirected graph is bipartite?",
+      "options": [
+        { "key": "a", "text": "Check whether the graph has at least one cycle" },
+        {
+          "key": "b",
+          "text": "2-color vertices by alternating colors per BFS layer and reject if an edge connects same-colored vertices"
+        },
+        { "key": "c", "text": "Sort adjacency lists in descending order" },
+        { "key": "d", "text": "Run BFS only from degree-1 vertices" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Alternating two colors across BFS levels assigns valid bipartition colors unless an odd cycle forces two adjacent nodes to share a color.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "bfs-q8",
+      "prompt": "If a graph is disconnected and you run BFS from vertex 0 only, which vertices appear in the output?",
+      "options": [
+        { "key": "a", "text": "All V vertices in numerical order" },
+        { "key": "b", "text": "Only vertices in the connected component reachable from vertex 0" },
+        { "key": "c", "text": "Only leaf vertices" },
+        { "key": "d", "text": "BFS enters an infinite loop" }
+      ],
+      "correct_option_key": "b",
+      "explanation": "Single-source BFS only reaches vertices with a path from the start vertex.",
+      "difficulty": "medium"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "bfs-level-order-traversal",
+      "title": "Graph BFS Traversal",
+      "difficulty": "easy",
+      "prompt_md": "Given an adjacency list `adj` and a `start` node, return the list of nodes visited in Breadth-First Search order.",
+      "starter_code": {
+        "python": "from collections import deque\n\ndef bfs(adj: dict[int, list[int]], start: int) -> list[int]:\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static List<Integer> bfs(Map<Integer, List<Integer>> adj, int start) {\n        return List.of();\n    }\n}\n",
+        "cpp": "std::vector<int> bfs(const std::unordered_map<int, std::vector<int>>& adj, int start) {\n    return {};\n}\n"
+      },
+      "hints": [
+        "Seed both visited and queue with start.",
+        "Always check visited before pushing neighbors."
+      ],
+      "test_cases": [
+        {
+          "label": "simple",
+          "input": { "adj": { "0": [1, 2], "1": [0], "2": [0] }, "start": 0 },
+          "expected_output": [0, 1, 2],
+          "is_hidden": false
+        },
+        {
+          "label": "disconnected",
+          "input": { "adj": { "0": [1], "1": [0], "2": [] }, "start": 0 },
+          "expected_output": [0, 1],
+          "is_hidden": true
+        }
+      ]
+    },
+    {
+      "slug": "bfs-shortest-path-unweighted",
+      "title": "Shortest Path in Unweighted Graph",
+      "difficulty": "medium",
+      "prompt_md": "Given an unweighted graph `adj`, `start`, and `target`, return the minimum number of edges between `start` and `target`, or `-1` if unreachable.",
+      "starter_code": {
+        "python": "def shortest_distance(adj: dict[int, list[int]], start: int, target: int) -> int:\n    pass\n",
+        "java": "public class Solution {\n    public static int shortestDistance(Map<Integer, List<Integer>> adj, int start, int target) {\n        return -1;\n    }\n}\n",
+        "cpp": "int shortestDistance(const std::unordered_map<int, std::vector<int>>& adj, int start, int target) {\n    return -1;\n}\n"
+      },
+      "hints": [
+        "Store (node, dist) pairs in the queue or process layer by layer using len(queue).",
+        "Return immediately when node == target."
+      ],
+      "test_cases": [
+        {
+          "label": "two-hops",
+          "input": { "adj": { "0": [1], "1": [2], "2": [] }, "start": 0, "target": 2 },
+          "expected_output": 2,
+          "is_hidden": false
+        },
+        {
+          "label": "unreachable",
+          "input": { "adj": { "0": [1], "1": [], "2": [] }, "start": 0, "target": 2 },
+          "expected_output": -1,
+          "is_hidden": true
+        }
+      ]
+    },
+    {
+      "slug": "bfs-rotting-grid",
+      "title": "Multi-Source Grid BFS",
+      "difficulty": "medium",
+      "prompt_md": "Given a 2D grid where `2` is a rotten orange, `1` is fresh, and `0` is empty, return the minimum minutes until no fresh orange remains, or `-1` if impossible.",
+      "starter_code": {
+        "python": "def oranges_rotting(grid: list[list[int]]) -> int:\n    pass\n",
+        "java": "public class Solution {\n    public static int orangesRotting(int[][] grid) {\n        return -1;\n    }\n}\n",
+        "cpp": "int orangesRotting(std::vector<std::vector<int>>& grid) {\n    return -1;\n}\n"
+      },
+      "hints": [
+        "Enqueue all initially rotten cells together at minute 0.",
+        "Track the count of remaining fresh oranges so you can stop as soon as it reaches 0."
+      ],
+      "test_cases": [
+        {
+          "label": "reachable",
+          "input": {
+            "grid": [
+              [2, 1, 1],
+              [1, 1, 0],
+              [0, 1, 1]
+            ]
+          },
+          "expected_output": 4,
+          "is_hidden": false
+        },
+        {
+          "label": "isolated-fresh",
+          "input": {
+            "grid": [
+              [2, 1, 1],
+              [0, 1, 1],
+              [1, 0, 1]
+            ]
+          },
+          "expected_output": -1,
+          "is_hidden": true
+        }
+      ]
+    }
+  ]
+}
