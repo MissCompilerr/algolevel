@@ -1,0 +1,46 @@
+name: Content Validation & Reference Tracer
+
+on:
+  pull_request:
+    paths:
+      - "content/**"
+      - "docs/schemas/algorithm.v1.json"
+      - "scripts/validate-content.mjs"
+      - "scripts/run-reference-tracer.py"
+      - ".github/workflows/ci-content.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "content/**"
+      - "docs/schemas/algorithm.v1.json"
+      - "scripts/validate-content.mjs"
+      - "scripts/run-reference-tracer.py"
+
+jobs:
+  validate-and-trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate algorithm JSON schemas & rules
+        run: pnpm validate:content -- --require-non-empty
+
+      - name: Run Python reference solutions & trace semantic state vars
+        run: python3 scripts/run-reference-tracer.py
