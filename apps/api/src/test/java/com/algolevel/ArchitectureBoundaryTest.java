@@ -96,4 +96,15 @@ public class ArchitectureBoundaryTest {
                     .dependOnClassesThat()
                     .resideInAnyPackage(
                             "com.algolevel.auth.entity..", "com.algolevel.auth.repository..");
+
+    // Only Content module may touch content entities or repositories
+    @ArchTest
+    static final ArchRule nothing_outside_content_may_touch_content_tables =
+            noClasses()
+                    .that()
+                    .resideOutsideOfPackage("com.algolevel.content..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.content.entity..", "com.algolevel.content.repository..");
 }
