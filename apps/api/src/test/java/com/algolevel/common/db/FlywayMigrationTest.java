@@ -41,7 +41,7 @@ class FlywayMigrationTest {
                         .locations("classpath:db/migration")
                         .load()
                         .migrate();
-        assertThat(result.migrationsExecuted).isEqualTo(4);
+        assertThat(result.migrationsExecuted).isEqualTo(5);
     }
 
     private Connection openConnection() throws SQLException {

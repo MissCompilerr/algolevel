@@ -1,54 +1,46 @@
 {
-  "openapi": "3.0.1",
-  "info": {
-    "title": "AlgoLevel API",
-    "description": "AlgoLevel Modular Monolith Backend Service",
-    "license": {
-      "name": "MIT"
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "AlgoLevel API",
+    "description" : "AlgoLevel Modular Monolith Backend Service",
+    "license" : {
+      "name" : "MIT"
     },
-    "version": "v1"
+    "version" : "v1"
   },
-  "servers": [
-    {
-      "url": "http://localhost",
-      "description": "Generated server url"
-    }
-  ],
-  "tags": [
-    {
-      "name": "Features",
-      "description": "Dynamic feature flag resolution"
-    },
-    {
-      "name": "Users",
-      "description": "Current user account and profile endpoints"
-    },
-    {
-      "name": "Guest Session",
-      "description": "Anonymous guest trial session and event attribution"
-    },
-    {
-      "name": "System Health",
-      "description": "System liveness, ping, and configuration verification"
-    },
-    {
-      "name": "Authentication",
-      "description": "Registration, login, token rotation, password reset, and OAuth2"
-    }
-  ],
-  "paths": {
-    "/api/v1/guest/session": {
-      "post": {
-        "tags": ["Guest Session"],
-        "summary": "Initialize or resume an anonymous guest session cookie",
-        "operationId": "startOrResumeSession",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseGuestSessionResponse"
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "tags" : [ {
+    "name" : "Features",
+    "description" : "Dynamic feature flag resolution"
+  }, {
+    "name" : "Users",
+    "description" : "Current user account and profile endpoints"
+  }, {
+    "name" : "Guest Session",
+    "description" : "Anonymous guest trial session and event attribution"
+  }, {
+    "name" : "System Health",
+    "description" : "System liveness, ping, and configuration verification"
+  }, {
+    "name" : "Authentication",
+    "description" : "Registration, login, token rotation, password reset, and OAuth2"
+  } ],
+  "paths" : {
+    "/api/v1/guest/session" : {
+      "post" : {
+        "tags" : [ "Guest Session" ],
+        "summary" : "Initialize or resume an anonymous guest session cookie",
+        "operationId" : "startOrResumeSession",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGuestSessionResponse"
                 }
               }
             }
@@ -56,28 +48,28 @@
         }
       }
     },
-    "/api/v1/auth/verify-email": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Verify user email address with a single-use token",
-        "operationId": "verifyEmail",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VerifyEmailRequest"
+    "/api/v1/auth/verify-email" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Verify user email address with a single-use token",
+        "operationId" : "verifyEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VerifyEmailRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMessageResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
                 }
               }
             }
@@ -85,28 +77,28 @@
         }
       }
     },
-    "/api/v1/auth/reset-password": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Reset password using single-use token and revoke all sessions",
-        "operationId": "resetPassword",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResetPasswordRequest"
+    "/api/v1/auth/reset-password" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Reset password using single-use token and revoke all sessions",
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResetPasswordRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMessageResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
                 }
               }
             }
@@ -114,28 +106,28 @@
         }
       }
     },
-    "/api/v1/auth/resend-verification": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Resend email verification link with cooldown",
-        "operationId": "resendVerification",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResendVerificationRequest"
+    "/api/v1/auth/resend-verification" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Resend email verification link with cooldown",
+        "operationId" : "resendVerification",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResendVerificationRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMessageResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
                 }
               }
             }
@@ -143,28 +135,28 @@
         }
       }
     },
-    "/api/v1/auth/register": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Register a new student account",
-        "operationId": "register",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterRequest"
+    "/api/v1/auth/register" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Register a new student account",
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMessageResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
                 }
               }
             }
@@ -172,18 +164,18 @@
         }
       }
     },
-    "/api/v1/auth/refresh": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Rotate refresh token and issue a fresh access token",
-        "operationId": "refresh",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseAuthTokenResponse"
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Rotate refresh token and issue a fresh access token",
+        "operationId" : "refresh",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAuthTokenResponse"
                 }
               }
             }
@@ -191,28 +183,28 @@
         }
       }
     },
-    "/api/v1/auth/oauth2/google": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Authenticate or link account via Google OAuth2 ID token or code",
-        "operationId": "googleLogin",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GoogleOAuthRequest"
+    "/api/v1/auth/oauth2/google" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Authenticate or link account via Google OAuth2 ID token or code",
+        "operationId" : "googleLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoogleOAuthRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseAuthTokenResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAuthTokenResponse"
                 }
               }
             }
@@ -220,18 +212,18 @@
         }
       }
     },
-    "/api/v1/auth/logout": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Revoke current refresh token and clear session cookie",
-        "operationId": "logout",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMessageResponse"
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Revoke current refresh token and clear session cookie",
+        "operationId" : "logout",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
                 }
               }
             }
@@ -239,52 +231,50 @@
         }
       }
     },
-    "/api/v1/auth/logout-all": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Revoke all active refresh token sessions for the current user",
-        "operationId": "logoutAll",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMessageResponse"
+    "/api/v1/auth/logout-all" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Revoke all active refresh token sessions for the current user",
+        "operationId" : "logoutAll",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     },
-    "/api/v1/auth/login": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Authenticate and issue access + refresh tokens",
-        "operationId": "login",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+    "/api/v1/auth/login" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Authenticate and issue access + refresh tokens",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseAuthTokenResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAuthTokenResponse"
                 }
               }
             }
@@ -292,28 +282,28 @@
         }
       }
     },
-    "/api/v1/auth/forgot-password": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Request a password reset email (generic response)",
-        "operationId": "forgotPassword",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ForgotPasswordRequest"
+    "/api/v1/auth/forgot-password" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Request a password reset email (generic response)",
+        "operationId" : "forgotPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ForgotPasswordRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMessageResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
                 }
               }
             }
@@ -321,75 +311,71 @@
         }
       }
     },
-    "/api/v1/users/me": {
-      "get": {
-        "tags": ["Users"],
-        "summary": "Get the currently authenticated user profile",
-        "operationId": "me",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseUserSummary"
+    "/api/v1/users/me" : {
+      "get" : {
+        "tags" : [ "Users" ],
+        "summary" : "Get the currently authenticated user profile",
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserSummary"
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       },
-      "patch": {
-        "tags": ["Users"],
-        "summary": "Update the currently authenticated user's username or preferences",
-        "operationId": "updateMe",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateProfileRequest"
+      "patch" : {
+        "tags" : [ "Users" ],
+        "summary" : "Update the currently authenticated user's username or preferences",
+        "operationId" : "updateMe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseUserSummary"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserSummary"
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     },
-    "/api/v1/ping": {
-      "get": {
-        "tags": ["System Health"],
-        "summary": "Ping backend API",
-        "description": "Lightweight ping endpoint for frontend connectivity status check",
-        "operationId": "ping",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMapStringString"
+    "/api/v1/ping" : {
+      "get" : {
+        "tags" : [ "System Health" ],
+        "summary" : "Ping backend API",
+        "description" : "Lightweight ping endpoint for frontend connectivity status check",
+        "operationId" : "ping",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMapStringString"
                 }
               }
             }
@@ -397,19 +383,19 @@
         }
       }
     },
-    "/api/v1/features": {
-      "get": {
-        "tags": ["Features"],
-        "summary": "Get all platform feature flags",
-        "description": "Returns active feature flag configurations for the current environment",
-        "operationId": "getFeatures",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseMapStringBoolean"
+    "/api/v1/features" : {
+      "get" : {
+        "tags" : [ "Features" ],
+        "summary" : "Get all platform feature flags",
+        "description" : "Returns active feature flag configurations for the current environment",
+        "operationId" : "getFeatures",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMapStringBoolean"
                 }
               }
             }
@@ -417,28 +403,26 @@
         }
       }
     },
-    "/api/v1/auth/oauth2/google/url": {
-      "get": {
-        "tags": ["Authentication"],
-        "summary": "Get Google OAuth2 authorization redirect URL",
-        "operationId": "googleAuthUrl",
-        "parameters": [
-          {
-            "name": "state",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
+    "/api/v1/auth/oauth2/google/url" : {
+      "get" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Get Google OAuth2 authorization redirect URL",
+        "operationId" : "googleAuthUrl",
+        "parameters" : [ {
+          "name" : "state",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOAuthUrlResponse"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOAuthUrlResponse"
                 }
               }
             }
@@ -446,28 +430,26 @@
         }
       }
     },
-    "/api/v1/auth/csrf": {
-      "get": {
-        "tags": ["Authentication"],
-        "summary": "Issue CSRF token cookie for cookie-authenticated endpoints",
-        "operationId": "csrf",
-        "parameters": [
-          {
-            "name": "csrfToken",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/CsrfToken"
-            }
+    "/api/v1/auth/csrf" : {
+      "get" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Issue CSRF token cookie for cookie-authenticated endpoints",
+        "operationId" : "csrf",
+        "parameters" : [ {
+          "name" : "csrfToken",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CsrfToken"
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseCsrfTokenResponse"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCsrfTokenResponse"
                 }
               }
             }
@@ -476,368 +458,368 @@
       }
     }
   },
-  "components": {
-    "schemas": {
-      "ApiResponseGuestSessionResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+  "components" : {
+    "schemas" : {
+      "ApiResponseGuestSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "$ref": "#/components/schemas/GuestSessionResponse"
+          "data" : {
+            "$ref" : "#/components/schemas/GuestSessionResponse"
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "GuestSessionResponse": {
-        "type": "object",
-        "properties": {
-          "anonymousId": {
-            "type": "string",
-            "format": "uuid"
+      "GuestSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "anonymousId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
-          "created": {
-            "type": "boolean"
+          "created" : {
+            "type" : "boolean"
           }
         }
       },
-      "VerifyEmailRequest": {
-        "required": ["token"],
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
+      "VerifyEmailRequest" : {
+        "required" : [ "token" ],
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
           }
         }
       },
-      "ApiResponseMessageResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "$ref": "#/components/schemas/MessageResponse"
+          "data" : {
+            "$ref" : "#/components/schemas/MessageResponse"
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "MessageResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
+      "MessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : "string"
           }
         }
       },
-      "ResetPasswordRequest": {
-        "required": ["newPassword", "token"],
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
+      "ResetPasswordRequest" : {
+        "required" : [ "newPassword", "token" ],
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
           },
-          "newPassword": {
-            "maxLength": 128,
-            "minLength": 10,
-            "type": "string"
+          "newPassword" : {
+            "maxLength" : 128,
+            "minLength" : 10,
+            "type" : "string"
           }
         }
       },
-      "ResendVerificationRequest": {
-        "required": ["email"],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
+      "ResendVerificationRequest" : {
+        "required" : [ "email" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
           }
         }
       },
-      "RegisterRequest": {
-        "required": ["email", "password"],
-        "type": "object",
-        "properties": {
-          "email": {
-            "maxLength": 320,
-            "minLength": 0,
-            "type": "string"
+      "RegisterRequest" : {
+        "required" : [ "email", "password" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "maxLength" : 320,
+            "minLength" : 0,
+            "type" : "string"
           },
-          "password": {
-            "maxLength": 128,
-            "minLength": 10,
-            "type": "string"
+          "password" : {
+            "maxLength" : 128,
+            "minLength" : 10,
+            "type" : "string"
           },
-          "username": {
-            "maxLength": 32,
-            "minLength": 3,
-            "pattern": "^[a-zA-Z0-9_]+$",
-            "type": "string"
+          "username" : {
+            "maxLength" : 32,
+            "minLength" : 3,
+            "pattern" : "^[a-zA-Z0-9_]+$",
+            "type" : "string"
           }
         }
       },
-      "ApiResponseAuthTokenResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseAuthTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "$ref": "#/components/schemas/AuthTokenResponse"
+          "data" : {
+            "$ref" : "#/components/schemas/AuthTokenResponse"
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "AuthTokenResponse": {
-        "type": "object",
-        "properties": {
-          "accessToken": {
-            "type": "string"
+      "AuthTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
           },
-          "tokenType": {
-            "type": "string"
+          "tokenType" : {
+            "type" : "string"
           },
-          "expiresInSeconds": {
-            "type": "integer",
-            "format": "int64"
+          "expiresInSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
           },
-          "user": {
-            "$ref": "#/components/schemas/UserSummary"
+          "user" : {
+            "$ref" : "#/components/schemas/UserSummary"
           }
         }
       },
-      "UserSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+      "UserSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
           },
-          "email": {
-            "type": "string"
+          "email" : {
+            "type" : "string"
           },
-          "username": {
-            "type": "string"
+          "username" : {
+            "type" : "string"
           },
-          "emailVerified": {
-            "type": "boolean"
+          "emailVerified" : {
+            "type" : "boolean"
           },
-          "active": {
-            "type": "boolean"
+          "active" : {
+            "type" : "boolean"
           },
-          "roles": {
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "type": "string"
+          "roles" : {
+            "uniqueItems" : true,
+            "type" : "array",
+            "items" : {
+              "type" : "string"
             }
           },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
-      "GoogleOAuthRequest": {
-        "type": "object",
-        "properties": {
-          "idToken": {
-            "type": "string"
+      "GoogleOAuthRequest" : {
+        "type" : "object",
+        "properties" : {
+          "idToken" : {
+            "type" : "string"
           },
-          "code": {
-            "type": "string"
+          "code" : {
+            "type" : "string"
           },
-          "redirectUri": {
-            "type": "string"
+          "redirectUri" : {
+            "type" : "string"
           }
         }
       },
-      "LoginRequest": {
-        "required": ["email", "password"],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
+      "LoginRequest" : {
+        "required" : [ "email", "password" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
           },
-          "password": {
-            "type": "string"
+          "password" : {
+            "type" : "string"
           }
         }
       },
-      "ForgotPasswordRequest": {
-        "required": ["email"],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
+      "ForgotPasswordRequest" : {
+        "required" : [ "email" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
           }
         }
       },
-      "UpdateProfileRequest": {
-        "type": "object",
-        "properties": {
-          "username": {
-            "maxLength": 32,
-            "minLength": 3,
-            "pattern": "^[a-zA-Z0-9_]+$",
-            "type": "string"
+      "UpdateProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "username" : {
+            "maxLength" : 32,
+            "minLength" : 3,
+            "pattern" : "^[a-zA-Z0-9_]+$",
+            "type" : "string"
           },
-          "displayName": {
-            "maxLength": 64,
-            "minLength": 0,
-            "type": "string"
+          "displayName" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
           },
-          "preferredLanguage": {
-            "pattern": "^(python|java|cpp)$",
-            "type": "string"
+          "preferredLanguage" : {
+            "pattern" : "^(python|java|cpp)$",
+            "type" : "string"
           }
         }
       },
-      "ApiResponseUserSummary": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseUserSummary" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "$ref": "#/components/schemas/UserSummary"
+          "data" : {
+            "$ref" : "#/components/schemas/UserSummary"
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "ApiResponseMapStringString": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseMapStringString" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
+          "data" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
             }
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "ApiResponseMapStringBoolean": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseMapStringBoolean" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "boolean"
+          "data" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
             }
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "ApiResponseOAuthUrlResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseOAuthUrlResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "$ref": "#/components/schemas/OAuthUrlResponse"
+          "data" : {
+            "$ref" : "#/components/schemas/OAuthUrlResponse"
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "OAuthUrlResponse": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string"
+      "OAuthUrlResponse" : {
+        "type" : "object",
+        "properties" : {
+          "url" : {
+            "type" : "string"
           }
         }
       },
-      "CsrfToken": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
+      "CsrfToken" : {
+        "type" : "object",
+        "properties" : {
+          "headerName" : {
+            "type" : "string"
           },
-          "parameterName": {
-            "type": "string"
+          "parameterName" : {
+            "type" : "string"
           },
-          "headerName": {
-            "type": "string"
+          "token" : {
+            "type" : "string"
           }
         }
       },
-      "ApiResponseCsrfTokenResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+      "ApiResponseCsrfTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
           },
-          "message": {
-            "type": "string"
+          "message" : {
+            "type" : "string"
           },
-          "data": {
-            "$ref": "#/components/schemas/CsrfTokenResponse"
+          "data" : {
+            "$ref" : "#/components/schemas/CsrfTokenResponse"
           },
-          "timestamp": {
-            "type": "string"
+          "timestamp" : {
+            "type" : "string"
           }
         }
       },
-      "CsrfTokenResponse": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
+      "CsrfTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
           },
-          "headerName": {
-            "type": "string"
+          "headerName" : {
+            "type" : "string"
           }
         }
       }
     },
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
       }
     }
   }

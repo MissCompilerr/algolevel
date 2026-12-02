@@ -2,6 +2,7 @@ package com.algolevel.common.config;
 
 import com.algolevel.common.security.JwtAuthenticationFilter;
 import com.algolevel.common.security.ProblemDetailSecurityHandlers;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -27,14 +28,20 @@ public class SecurityConfig {
     private final CorsConfigurationSource corsConfigurationSource;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final ProblemDetailSecurityHandlers securityHandlers;
+    private final boolean cookieSecure;
+    private final String cookieSameSite;
 
     public SecurityConfig(
             CorsConfigurationSource corsConfigurationSource,
             JwtAuthenticationFilter jwtAuthenticationFilter,
-            ProblemDetailSecurityHandlers securityHandlers) {
+            ProblemDetailSecurityHandlers securityHandlers,
+            @Value("${app.auth.cookie.secure:false}") boolean cookieSecure,
+            @Value("${app.auth.cookie.same-site:Lax}") String cookieSameSite) {
         this.corsConfigurationSource = corsConfigurationSource;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.securityHandlers = securityHandlers;
+        this.cookieSecure = cookieSecure;
+        this.cookieSameSite = cookieSameSite;
     }
 
     @Bean
@@ -58,10 +65,13 @@ public class SecurityConfig {
                             return auth != null && auth.startsWith("Bearer ");
                         });
 
+        CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepo.setCookieCustomizer(
+                cookie -> cookie.secure(cookieSecure).sameSite(cookieSameSite));
+
         http.csrf(
                         csrf ->
-                                csrf.csrfTokenRepository(
-                                                CookieCsrfTokenRepository.withHttpOnlyFalse())
+                                csrf.csrfTokenRepository(csrfRepo)
                                         .csrfTokenRequestHandler(csrfRequestHandler)
                                         .ignoringRequestMatchers(csrfIgnored))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
