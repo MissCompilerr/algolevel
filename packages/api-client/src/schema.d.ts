@@ -191,6 +191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/content/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate and idempotently sync content/algorithms/*.json into PostgreSQL */
+        post: operations["syncContent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -207,6 +224,40 @@ export interface paths {
         head?: never;
         /** Update the currently authenticated user's username or preferences */
         patch: operations["updateMe"];
+        trace?: never;
+    };
+    "/api/v1/worlds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published learning worlds */
+        get: operations["listWorlds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{slug}/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List ordered levels and prerequisites for a world */
+        get: operations["listWorldLevels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/ping": {
@@ -275,6 +326,74 @@ export interface paths {
         };
         /** Issue CSRF token cookie for cookie-authenticated endpoints */
         get: operations["csrf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/algorithms/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the published version of an algorithm */
+        get: operations["getAlgorithm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/algorithms/{slug}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get quiz questions for an algorithm (server-side answers omitted) */
+        get: operations["getAlgorithmQuiz"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/algorithms/{slug}/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get practice problems, hints, and sample test cases for an algorithm */
+        get: operations["getAlgorithmPractice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all algorithm content versions across statuses */
+        get: operations["listVersions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -358,6 +477,21 @@ export interface components {
         ForgotPasswordRequest: {
             email: string;
         };
+        ApiResponseContentSyncReport: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["ContentSyncReport"];
+            timestamp?: string;
+        };
+        ContentSyncReport: {
+            /** Format: int32 */
+            filesScanned?: number;
+            /** Format: int32 */
+            createdVersions?: number;
+            /** Format: int32 */
+            unchangedFiles?: number;
+            syncedSlugs?: string[];
+        };
         UpdateProfileRequest: {
             username?: string;
             displayName?: string;
@@ -368,6 +502,39 @@ export interface components {
             message?: string;
             data?: components["schemas"]["UserSummary"];
             timestamp?: string;
+        };
+        ApiResponseListWorldSummary: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["WorldSummary"][];
+            timestamp?: string;
+        };
+        WorldSummary: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            title?: string;
+            description?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        ApiResponseListLevelSummary: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["LevelSummary"][];
+            timestamp?: string;
+        };
+        LevelSummary: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            title?: string;
+            algorithmSlug?: string;
+            category?: string;
+            difficulty?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+            prerequisites?: string[];
         };
         ApiResponseMapStringString: {
             success?: boolean;
@@ -395,8 +562,8 @@ export interface components {
             url?: string;
         };
         CsrfToken: {
-            headerName?: string;
             parameterName?: string;
+            headerName?: string;
             token?: string;
         };
         ApiResponseCsrfTokenResponse: {
@@ -408,6 +575,116 @@ export interface components {
         CsrfTokenResponse: {
             token?: string;
             headerName?: string;
+        };
+        AlgorithmDetailResponse: {
+            /** Format: uuid */
+            algorithmId?: string;
+            /** Format: uuid */
+            versionId?: string;
+            /** Format: int32 */
+            versionNumber?: number;
+            slug?: string;
+            title?: string;
+            worldSlug?: string;
+            category?: string;
+            difficulty?: string;
+            contentHash?: string;
+            reviewedBy?: string;
+            identity?: components["schemas"]["JsonNode"];
+            concept?: components["schemas"]["JsonNode"];
+            visualization?: components["schemas"]["JsonNode"];
+            code?: components["schemas"]["JsonNode"];
+            learnInLanguages?: components["schemas"]["JsonNode"];
+        };
+        ApiResponseAlgorithmDetailResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["AlgorithmDetailResponse"];
+            timestamp?: string;
+        };
+        JsonNode: Record<string, never>;
+        AlgorithmQuizResponse: {
+            algorithmSlug?: string;
+            /** Format: uuid */
+            versionId?: string;
+            /** Format: int32 */
+            versionNumber?: number;
+            questions?: components["schemas"]["QuizQuestionPublicDto"][];
+        };
+        ApiResponseAlgorithmQuizResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["AlgorithmQuizResponse"];
+            timestamp?: string;
+        };
+        QuizOptionDto: {
+            key?: string;
+            text?: string;
+        };
+        QuizQuestionPublicDto: {
+            /** Format: uuid */
+            id?: string;
+            questionKey?: string;
+            prompt?: string;
+            options?: components["schemas"]["QuizOptionDto"][];
+            difficulty?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        AlgorithmPracticeResponse: {
+            algorithmSlug?: string;
+            /** Format: uuid */
+            versionId?: string;
+            /** Format: int32 */
+            versionNumber?: number;
+            problems?: components["schemas"]["PracticeProblemPublicDto"][];
+        };
+        ApiResponseAlgorithmPracticeResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["AlgorithmPracticeResponse"];
+            timestamp?: string;
+        };
+        PracticeProblemPublicDto: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            title?: string;
+            difficulty?: string;
+            promptMd?: string;
+            starterCode?: components["schemas"]["JsonNode"];
+            hints?: string[];
+            sampleTestCases?: components["schemas"]["SampleTestCaseDto"][];
+        };
+        SampleTestCaseDto: {
+            /** Format: uuid */
+            id?: string;
+            label?: string;
+            input?: components["schemas"]["JsonNode"];
+            expectedOutput?: components["schemas"]["JsonNode"];
+        };
+        ApiResponseListContentVersionSummary: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["ContentVersionSummary"][];
+            timestamp?: string;
+        };
+        ContentVersionSummary: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            algorithmId?: string;
+            algorithmSlug?: string;
+            /** Format: int32 */
+            versionNumber?: number;
+            title?: string;
+            contentHash?: string;
+            status?: string;
+            reviewedBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            publishedAt?: string;
         };
     };
     responses: never;
@@ -666,6 +943,26 @@ export interface operations {
             };
         };
     };
+    syncContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseContentSyncReport"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -706,6 +1003,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUserSummary"];
+                };
+            };
+        };
+    };
+    listWorlds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWorldSummary"];
+                };
+            };
+        };
+    };
+    listWorldLevels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLevelSummary"];
                 };
             };
         };
@@ -790,6 +1129,92 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseCsrfTokenResponse"];
+                };
+            };
+        };
+    };
+    getAlgorithm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlgorithmDetailResponse"];
+                };
+            };
+        };
+    };
+    getAlgorithmQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlgorithmQuizResponse"];
+                };
+            };
+        };
+    };
+    getAlgorithmPractice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAlgorithmPracticeResponse"];
+                };
+            };
+        };
+    };
+    listVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListContentVersionSummary"];
                 };
             };
         };

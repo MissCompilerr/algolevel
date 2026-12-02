@@ -172,8 +172,7 @@ class FlywayMigrationTest {
 
         try (Connection conn = openConnection()) {
             try (Statement stmt = conn.createStatement();
-                    ResultSet rs =
-                            stmt.executeQuery("SELECT slug FROM worlds ORDER BY sort_order")) {
+                    ResultSet rs = stmt.executeQuery("SELECT slug FROM worlds ORDER BY sort_order")) {
                 List<String> worlds = new ArrayList<>();
                 while (rs.next()) {
                     worlds.add(rs.getString("slug"));
@@ -196,8 +195,8 @@ class FlywayMigrationTest {
             try (PreparedStatement insertVer =
                     conn.prepareStatement(
                             "INSERT INTO algorithm_versions (id, algorithm_id, version_number,"
-                                + " title, content_hash, status, body) VALUES (?, ?, ?, ?, ?, ?,"
-                                + " '{}'::jsonb)")) {
+                                    + " title, content_hash, status, body) VALUES (?, ?, ?, ?, ?, ?,"
+                                    + " '{}'::jsonb)")) {
                 insertVer.setObject(1, v1Id);
                 insertVer.setObject(2, algoId);
                 insertVer.setInt(3, 1);

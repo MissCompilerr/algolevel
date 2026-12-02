@@ -22,6 +22,12 @@
     "name" : "Guest Session",
     "description" : "Anonymous guest trial session and event attribution"
   }, {
+    "name" : "Content Admin",
+    "description" : "Editor/admin content sync and version history"
+  }, {
+    "name" : "Content",
+    "description" : "Public curriculum worlds, levels, algorithms, quizzes, and practice"
+  }, {
     "name" : "System Health",
     "description" : "System liveness, ping, and configuration verification"
   }, {
@@ -311,6 +317,28 @@
         }
       }
     },
+    "/api/v1/admin/content/sync" : {
+      "post" : {
+        "tags" : [ "Content Admin" ],
+        "summary" : "Validate and idempotently sync content/algorithms/*.json into PostgreSQL",
+        "operationId" : "syncContent",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseContentSyncReport"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
     "/api/v1/users/me" : {
       "get" : {
         "tags" : [ "Users" ],
@@ -361,6 +389,52 @@
         "security" : [ {
           "bearerAuth" : [ ]
         } ]
+      }
+    },
+    "/api/v1/worlds" : {
+      "get" : {
+        "tags" : [ "Content" ],
+        "summary" : "List published learning worlds",
+        "operationId" : "listWorlds",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWorldSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{slug}/levels" : {
+      "get" : {
+        "tags" : [ "Content" ],
+        "summary" : "List ordered levels and prerequisites for a world",
+        "operationId" : "listWorldLevels",
+        "parameters" : [ {
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListLevelSummary"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/ping" : {
@@ -455,6 +529,109 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/algorithms/{slug}" : {
+      "get" : {
+        "tags" : [ "Content" ],
+        "summary" : "Get the published version of an algorithm",
+        "operationId" : "getAlgorithm",
+        "parameters" : [ {
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAlgorithmDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/algorithms/{slug}/quiz" : {
+      "get" : {
+        "tags" : [ "Content" ],
+        "summary" : "Get quiz questions for an algorithm (server-side answers omitted)",
+        "operationId" : "getAlgorithmQuiz",
+        "parameters" : [ {
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAlgorithmQuizResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/algorithms/{slug}/practice" : {
+      "get" : {
+        "tags" : [ "Content" ],
+        "summary" : "Get practice problems, hints, and sample test cases for an algorithm",
+        "operationId" : "getAlgorithmPractice",
+        "parameters" : [ {
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAlgorithmPracticeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/content/versions" : {
+      "get" : {
+        "tags" : [ "Content Admin" ],
+        "summary" : "List all algorithm content versions across statuses",
+        "operationId" : "listVersions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListContentVersionSummary"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
       }
     }
   },
@@ -670,6 +847,46 @@
           }
         }
       },
+      "ApiResponseContentSyncReport" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/ContentSyncReport"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ContentSyncReport" : {
+        "type" : "object",
+        "properties" : {
+          "filesScanned" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdVersions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchangedFiles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "syncedSlugs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "UpdateProfileRequest" : {
         "type" : "object",
         "properties" : {
@@ -704,6 +921,102 @@
           },
           "timestamp" : {
             "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListWorldSummary" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WorldSummary"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "WorldSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseListLevelSummary" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LevelSummary"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LevelSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -778,10 +1091,10 @@
           "parameterName" : {
             "type" : "string"
           },
-          "token" : {
+          "headerName" : {
             "type" : "string"
           },
-          "headerName" : {
+          "token" : {
             "type" : "string"
           }
         }
@@ -811,6 +1124,310 @@
           },
           "headerName" : {
             "type" : "string"
+          }
+        }
+      },
+      "AlgorithmDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "algorithmId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "worldSlug" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "contentHash" : {
+            "type" : "string"
+          },
+          "reviewedBy" : {
+            "type" : "string"
+          },
+          "identity" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "concept" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "visualization" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "code" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "learnInLanguages" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          }
+        }
+      },
+      "ApiResponseAlgorithmDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/AlgorithmDetailResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "JsonNode" : {
+        "type" : "object"
+      },
+      "AlgorithmQuizResponse" : {
+        "type" : "object",
+        "properties" : {
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizQuestionPublicDto"
+            }
+          }
+        }
+      },
+      "ApiResponseAlgorithmQuizResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/AlgorithmQuizResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizOptionDto" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizQuestionPublicDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "questionKey" : {
+            "type" : "string"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOptionDto"
+            }
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "AlgorithmPracticeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PracticeProblemPublicDto"
+            }
+          }
+        }
+      },
+      "ApiResponseAlgorithmPracticeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/AlgorithmPracticeResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeProblemPublicDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "promptMd" : {
+            "type" : "string"
+          },
+          "starterCode" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "hints" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sampleTestCases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SampleTestCaseDto"
+            }
+          }
+        }
+      },
+      "SampleTestCaseDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "input" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "expectedOutput" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          }
+        }
+      },
+      "ApiResponseListContentVersionSummary" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContentVersionSummary"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ContentVersionSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "algorithmId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "versionNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "contentHash" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "reviewedBy" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       }
