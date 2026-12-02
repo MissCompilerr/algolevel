@@ -1,0 +1,12 @@
+# Caddyfile for AlgoLevel Staging (Automatic HTTPS via Let's Encrypt)
+# Replace {$STAGING_DOMAIN} and {$STAGING_API_DOMAIN} in .env.staging
+
+{$STAGING_DOMAIN:staging.algolevel.dev} {
+	encode gzip zstd
+	reverse_proxy web:3000
+}
+
+{$STAGING_API_DOMAIN:api.staging.algolevel.dev} {
+	encode gzip zstd
+	reverse_proxy api:8080
+}

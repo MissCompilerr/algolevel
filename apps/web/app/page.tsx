@@ -1,27 +1,11 @@
 import Link from "next/link";
 import { Terminal, Activity, ArrowRight, ShieldCheck } from "lucide-react";
+import { AppHeader } from "@/components/layout/AppHeader";
 
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Header */}
-      <header className="border-b border-border/40 backdrop-blur-sm px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary font-bold text-lg">
-            AL
-          </div>
-          <span className="font-semibold text-lg tracking-tight">AlgoLevel</span>
-        </div>
-        <nav className="flex items-center gap-4">
-          <Link
-            href="/status"
-            className="flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"
-          >
-            <Activity className="h-4 w-4 text-emerald-400" />
-            <span>System Status</span>
-          </Link>
-        </nav>
-      </header>
+      <AppHeader />
 
       {/* Hero */}
       <main className="flex-1 flex flex-col items-center justify-center px-6 text-center max-w-4xl mx-auto py-16">

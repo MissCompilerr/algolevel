@@ -73,13 +73,22 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 6. Monorepo Map (`algolevel/`)
+## 6. Phase 2 Additions (Database & Authentication)
 
-- `apps/web/` — Next.js 15 frontend (`/`, `/status`)
+- **Database Schema & Versioning**: Full ERD (`docs/database/erd.md`), `ADR-008` (UUIDv7, `TIMESTAMPTZ`, soft-delete policy, immutable `algorithm_versions`), Flyway `V2__users_and_auth.sql`, `V3__analytics_events.sql`, `V4__seed_roles.sql`.
+- **Backend Auth & Security**: BCrypt (cost 12) + password/username policies, 15-min HS256 JWTs, `HttpOnly`/`Secure`/`SameSite` refresh cookies with SHA-256 hash rotation & family reuse revocation, Redis per-IP/per-account rate limiting (`429`), brute-force lockout, Google OAuth2 account linking, guest `algolevel_anon_id` session attribution, Micrometer auth counters, and `AUTH_AUDIT` logs (`docs/auth.md`).
+- **Frontend Auth**: `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`, `/settings`, `/auth/callback/google`, in-memory access token with silent refresh + 401 retry, `AuthProvider`, and Next.js `middleware.ts`.
+- **Staging Infra**: `ADR-009`, `infra/staging/` (Caddy automatic HTTPS + Docker Compose + daily `pg_dump` backup script), and `deploy-staging.yml`.
+
+---
+
+## 7. Monorepo Map (`algolevel/`)
+
+- `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)
 - `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests
 - `packages/api-client/` — Generated TypeScript API client (`pnpm gen:api`, `pnpm check:contract`)
 - `packages/viz/` — `@algolevel/viz` D3.js visualization package
 - `services/tracer/` — Python `sys.settrace` harness, serializer, and `divergence.py`
-- `infra/` — `Dockerfile.api`, `Dockerfile.web`, and `piston/` runtime install scripts (`Python 3.10.0`, `Java 15.0.2`, `GCC 10.2.0`)
-- `perf/` — k6 load test scripts (`ping.js`)
-- `docs/` — ADRs (`001`–`007`), `trace.v1.json`, `openapi.json`, `architecture.md`, `metrics-log.md`, `uptime-monitoring.md`
+- `infra/` — `Dockerfile.api`, `Dockerfile.web`, `piston/` runtime scripts, and `staging/` (Caddy + backup)
+- `perf/` — k6 load test scripts (`ping.js`, `auth-rate-limit.js`)
+- `docs/` — ADRs (`001`–`009`), `database/erd.md`, `auth.md`, `trace.v1.json`, `openapi.json`, `architecture.md`, `metrics-log.md`, `uptime-monitoring.md`

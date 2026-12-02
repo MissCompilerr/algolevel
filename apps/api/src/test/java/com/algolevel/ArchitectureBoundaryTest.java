@@ -74,4 +74,26 @@ public class ArchitectureBoundaryTest {
                     .should()
                     .dependOnClassesThat()
                     .resideInAPackage("com.algolevel.analytics..");
+
+    // Auth may depend on User through its public API (services/DTOs) only
+    @ArchTest
+    static final ArchRule auth_must_not_access_user_persistence_internals =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.algolevel.auth..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.user.entity..", "com.algolevel.user.repository..");
+
+    // Nothing outside Auth may touch token entities or repositories
+    @ArchTest
+    static final ArchRule nothing_outside_auth_may_touch_token_tables =
+            noClasses()
+                    .that()
+                    .resideOutsideOfPackage("com.algolevel.auth..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.auth.entity..", "com.algolevel.auth.repository..");
 }
