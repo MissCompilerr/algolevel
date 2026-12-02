@@ -183,13 +183,16 @@ spring:
   config:
     activate:
       on-profile: prod
+  main:
+    lazy-initialization: true
   datasource:
-    url: ${JDBC_DATABASE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME:algolevel}?sslmode=${DB_SSLMODE:require}}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME:neondb}?sslmode=${DB_SSLMODE:require}}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
     hikari:
-      maximum-pool-size: 20
-      minimum-idle: 5
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
   jpa:
     hibernate:
       ddl-auto: validate
@@ -199,16 +202,12 @@ spring:
     baseline-on-migrate: true
   data:
     redis:
-      host: ${REDIS_HOST}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD}
-      ssl:
-        enabled: ${REDIS_SSL:true}
+      url: ${UPSTASH_REDIS_URL}
   mail:
-    host: ${MAIL_HOST}
+    host: ${MAIL_HOST:smtp.resend.com}
     port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: ${MAIL_USERNAME:resend}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
