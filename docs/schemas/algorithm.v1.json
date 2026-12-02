@@ -1,0 +1,283 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://algolevel.dev/schemas/algorithm.v1.json",
+  "title": "AlgoLevel Algorithm Content Schema v1",
+  "description": "Canonical schema for versioned algorithm learning content, visualizations, quizzes, and practice problems.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "reviewed_by",
+    "identity",
+    "concept",
+    "visualization",
+    "code",
+    "reference",
+    "learn_in_languages",
+    "quiz",
+    "practice"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "reviewed_by": {
+      "type": ["string", "null"],
+      "description": "Name or handle of the reviewer who verified explanations, code, and quiz answers."
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "title",
+        "world",
+        "category",
+        "difficulty",
+        "tags",
+        "prerequisites",
+        "order"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": { "type": "string", "minLength": 2 },
+        "world": { "type": "string", "enum": ["dsa", "daa"] },
+        "category": { "type": "string", "minLength": 2 },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+        },
+        "order": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "concept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "intuition", "real_world_uses", "complexity", "common_mistakes"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 10 },
+        "intuition": { "type": "string", "minLength": 10 },
+        "real_world_uses": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3 },
+          "minItems": 1
+        },
+        "complexity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["best", "average", "worst", "space"],
+          "properties": {
+            "best": { "type": "string", "minLength": 2 },
+            "average": { "type": "string", "minLength": 2 },
+            "worst": { "type": "string", "minLength": 2 },
+            "space": { "type": "string", "minLength": 2 },
+            "recurrence": { "type": "string" }
+          }
+        },
+        "common_mistakes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3 },
+          "minItems": 1
+        }
+      }
+    },
+    "visualization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["renderer", "default_input", "input_constraints", "legend"],
+      "properties": {
+        "renderer": { "type": "string", "enum": ["array", "graph", "recursion-tree"] },
+        "default_input": { "type": "object" },
+        "input_constraints": { "type": "object" },
+        "legend": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "label", "color"],
+            "properties": {
+              "key": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "color": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python", "java", "cpp"],
+      "properties": {
+        "python": { "$ref": "#/definitions/codeEntry" },
+        "java": { "$ref": "#/definitions/codeEntry" },
+        "cpp": { "$ref": "#/definitions/codeEntry" }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "source", "semantic_state_vars", "test_inputs"],
+      "properties": {
+        "language": { "type": "string", "const": "python" },
+        "source": { "type": "string", "minLength": 10 },
+        "semantic_state_vars": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "test_inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "input", "expected_output"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "input": {},
+              "expected_output": {}
+            }
+          }
+        }
+      }
+    },
+    "learn_in_languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python", "java", "cpp"],
+      "properties": {
+        "python": { "$ref": "#/definitions/languageNote" },
+        "java": { "$ref": "#/definitions/languageNote" },
+        "cpp": { "$ref": "#/definitions/languageNote" }
+      }
+    },
+    "quiz": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "prompt", "options", "correct_option_key", "explanation", "difficulty"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "prompt": { "type": "string", "minLength": 5 },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["key", "text"],
+              "properties": {
+                "key": { "type": "string", "minLength": 1 },
+                "text": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "correct_option_key": { "type": "string", "minLength": 1 },
+          "explanation": { "type": "string", "minLength": 5 },
+          "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] }
+        }
+      }
+    },
+    "practice": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "title",
+          "difficulty",
+          "prompt_md",
+          "starter_code",
+          "hints",
+          "test_cases"
+        ],
+        "properties": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "title": { "type": "string", "minLength": 2 },
+          "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+          "prompt_md": { "type": "string", "minLength": 10 },
+          "starter_code": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["python", "java", "cpp"],
+            "properties": {
+              "python": { "type": "string", "minLength": 1 },
+              "java": { "type": "string", "minLength": 1 },
+              "cpp": { "type": "string", "minLength": 1 }
+            }
+          },
+          "hints": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 2 },
+            "minItems": 1
+          },
+          "test_cases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "input", "expected_output", "is_hidden"],
+              "properties": {
+                "label": { "type": "string", "minLength": 1 },
+                "input": {},
+                "expected_output": {},
+                "is_hidden": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "codeEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "line_explanations", "line_map"],
+      "properties": {
+        "source": { "type": "string", "minLength": 10 },
+        "line_explanations": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "line_map": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "languageNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "notes", "standard_library", "gotchas"],
+      "properties": {
+        "title": { "type": "string", "minLength": 2 },
+        "notes": { "type": "string", "minLength": 5 },
+        "standard_library": { "type": "string", "minLength": 1 },
+        "gotchas": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3 },
+          "minItems": 1
+        }
+      }
+    }
+  }
+}
