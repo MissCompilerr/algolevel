@@ -98,3 +98,7 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Note**: Recorded prior to Phase 8 Redis caching (`@Cacheable` / TTL invalidation).
 - **Local H2 Integration Run (`ContentPipelineIntegrationTest`)**: `0.462 s` total for full `ContentSyncService` seeding (3 algorithms: `binary-search`, `bfs`, `merge-sort`), duplicate-sync idempotency check, version increment check, immutability rejection, and `GET /api/v1/algorithms/{slug}/quiz` answer-stripping check.
 - **Production / Staging Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/algorithms/binary-search`)**: Pending live PostgreSQL/Neon measurement (`p50` / `p95` to be recorded before enabling Phase 8 Redis caching).
+- **Phase 3 Gap Closure Checks (2026-12-03)**:
+  - Playwright Chromium installed and `e2e/content.spec.ts` passed (`5/5` tests across `/map`, `/algorithms/binary-search`, `/algorithms/bfs`, `/algorithms/merge-sort`, and `404`).
+  - Docker Desktop is not running locally (`//./pipe/dockerDesktopLinuxEngine` unavailable), so the 7 Testcontainers tests (`FlywayMigrationTest` 6, `AuthFlowIntegrationTest` 1) still require Docker Desktop or CI confirmation.
+  - `content/algorithms/*.json` currently carry `"reviewed_by": "Shivani (self-reviewed; pending peer review)"` pending classmate review of the 24 quiz questions and 3 complexity tables.

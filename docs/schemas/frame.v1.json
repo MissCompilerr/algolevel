@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://algolevel.dev/schemas/frame.v1.json",
+  "title": "AlgoLevel Visualization Frame Schema v1",
+  "description": "Canonical step frame produced by pure algorithm generators and consumed by D3 renderers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["index", "codeLine", "event", "state", "narration", "highlights", "counters"],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "codeLine": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "event": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "type": "object"
+    },
+    "narration": {
+      "type": "string",
+      "minLength": 1
+    },
+    "highlights": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "indices": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "pointers": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" }
+        },
+        "discardedRanges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "integer" }
+          }
+        },
+        "activeNodes": {
+          "type": "array",
+          "items": { "type": ["string", "integer"] }
+        },
+        "activeEdges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": ["string", "integer"] }
+          }
+        },
+        "activeTreeNodeId": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "counters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comparisons", "writes", "queueOps", "recursiveCalls"],
+      "properties": {
+        "comparisons": { "type": "integer", "minimum": 0 },
+        "writes": { "type": "integer", "minimum": 0 },
+        "queueOps": { "type": "integer", "minimum": 0 },
+        "recursiveCalls": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
