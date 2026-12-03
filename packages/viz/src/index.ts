@@ -12,3 +12,4 @@ export * from "./renderers/ArrayRenderer";
 export * from "./renderers/GraphRenderer";
 export * from "./renderers/RecursionTreeRenderer";
 export * from "./renderers/VizCanvas";
+export * from "./renderers/ComplexityChartRenderer";
