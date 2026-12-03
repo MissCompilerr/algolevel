@@ -89,7 +89,11 @@ export function CodePanel({
         </div>
       </div>
 
-      <pre className="p-3 rounded-lg bg-background/85 border border-border overflow-x-auto text-xs font-mono leading-6 max-h-80">
+      <pre
+        tabIndex={0}
+        aria-label="Synchronized code listing"
+        className="p-3 rounded-lg bg-background/85 border border-border overflow-x-auto text-xs font-mono leading-6 max-h-80"
+      >
         <code>
           {lines.map((line, idx) => {
             const lineNumber = idx + 1;
@@ -104,7 +108,7 @@ export function CodePanel({
                     : "text-foreground/80"
                 }`}
               >
-                <span className="w-6 text-right select-none text-foreground/40">{lineNumber}</span>
+                <span className="w-6 text-right select-none text-foreground/60">{lineNumber}</span>
                 <span className="whitespace-pre">{line}</span>
               </div>
             );

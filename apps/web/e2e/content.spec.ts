@@ -89,6 +89,7 @@ test.describe("Content Map & Algorithm Pages", () => {
             versionNumber: 1,
             reviewedBy: algo.reviewed_by,
             concept: algo.concept,
+            visualization: algo.visualization,
             code: algo.code,
             learnInLanguages: algo.learn_in_languages,
           },
@@ -114,11 +115,11 @@ test.describe("Content Map & Algorithm Pages", () => {
       await page.goto(`/algorithms/${slug}`);
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Complexity Analysis" })).toBeVisible();
-      await page.getByRole("tab", { name: "Java" }).click();
-      await expect(page.getByRole("tab", { name: "Java" })).toHaveAttribute(
-        "aria-selected",
-        "true"
-      );
+      const javaTab = page
+        .getByRole("region", { name: `${title} Interactive Visualizer` })
+        .getByRole("tab", { name: "Java" });
+      await javaTab.click();
+      await expect(javaTab).toHaveAttribute("aria-selected", "true");
     });
   }
 

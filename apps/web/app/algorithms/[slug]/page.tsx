@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, BookOpen, Code2, Cpu, AlertTriangle, FileQuestion } from "lucide-react";
@@ -9,6 +10,16 @@ import {
   type SupportedLanguage,
   useAlgorithmDetail,
 } from "@/features/content";
+
+const DynamicVisualizer = dynamic(
+  () => import("@/features/viz/components/Visualizer").then((m) => m.Visualizer),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-72 rounded-xl border border-border bg-card/40 animate-pulse" />
+    ),
+  }
+);
 
 const LANGUAGES: { key: SupportedLanguage; label: string }[] = [
   { key: "python", label: "Python" },
@@ -85,7 +96,7 @@ export default function AlgorithmDetailPage() {
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Map</span>
         </Link>
-        <span className="text-xs font-mono text-foreground/40">
+        <span className="text-xs font-mono text-foreground/70">
           {data ? `${data.worldSlug.toUpperCase()} • v${data.versionNumber ?? 1}` : "Algorithm"}
         </span>
       </header>
@@ -142,7 +153,7 @@ export default function AlgorithmDetailPage() {
           <>
             <section className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-primary/10 text-primary uppercase">
+                <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 uppercase">
                   {data.worldSlug}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-secondary text-foreground/70">
@@ -158,6 +169,16 @@ export default function AlgorithmDetailPage() {
               <h1 className="text-3xl font-bold tracking-tight">{data.title}</h1>
               <p className="text-base text-foreground/80">{data.concept.summary}</p>
             </section>
+
+            {/* Interactive Visualizer */}
+            {data.visualization && (
+              <DynamicVisualizer
+                algorithm={data}
+                rendererType={data.visualization.renderer}
+                defaultInput={data.visualization.default_input as never}
+                legend={data.visualization.legend}
+              />
+            )}
 
             {/* Concept & Intuition */}
             <section className="p-6 rounded-xl border border-border bg-card/60 space-y-5">
@@ -257,7 +278,11 @@ export default function AlgorithmDetailPage() {
 
                 return (
                   <div className="space-y-5">
-                    <pre className="p-4 rounded-lg bg-background/80 border border-border overflow-x-auto text-xs font-mono leading-6">
+                    <pre
+                      tabIndex={0}
+                      aria-label="Reference implementation code listing"
+                      className="p-4 rounded-lg bg-background/80 border border-border overflow-x-auto text-xs font-mono leading-6"
+                    >
                       <code>
                         {lines.map((line, idx) => {
                           const lineNo = String(idx + 1);
@@ -268,7 +293,7 @@ export default function AlgorithmDetailPage() {
                               title={explanation}
                               className="flex gap-4 hover:bg-secondary/30 px-1 rounded"
                             >
-                              <span className="w-6 text-right select-none text-foreground/35">
+                              <span className="w-6 text-right select-none text-foreground/60">
                                 {lineNo}
                               </span>
                               <span className="flex-1">{highlightLine(line)}</span>

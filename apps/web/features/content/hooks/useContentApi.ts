@@ -39,6 +39,12 @@ export interface LanguageNoteData {
 
 export type SupportedLanguage = "python" | "java" | "cpp";
 
+export interface VisualizationData {
+  renderer: "array" | "graph" | "recursion-tree";
+  default_input: Record<string, unknown>;
+  legend?: Array<{ key: string; label: string; color: string }>;
+}
+
 export interface AlgorithmDetailView {
   algorithmId?: string;
   versionId?: string;
@@ -50,6 +56,7 @@ export interface AlgorithmDetailView {
   difficulty: string;
   reviewedBy?: string;
   concept: ConceptData;
+  visualization?: VisualizationData;
   code: Record<SupportedLanguage, CodeEntryData>;
   learnInLanguages: Record<SupportedLanguage, LanguageNoteData>;
 }
@@ -130,6 +137,7 @@ export function useAlgorithmDetail(slug: string) {
         difficulty: raw.difficulty ?? "beginner",
         reviewedBy: raw.reviewedBy,
         concept: raw.concept as unknown as ConceptData,
+        visualization: raw.visualization as unknown as VisualizationData | undefined,
         code: raw.code as unknown as Record<SupportedLanguage, CodeEntryData>,
         learnInLanguages: raw.learnInLanguages as unknown as Record<
           SupportedLanguage,

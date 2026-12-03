@@ -102,3 +102,12 @@ This document records empirical benchmarks, divergence debugger reliability eval
   - Playwright Chromium installed and `e2e/content.spec.ts` passed (`5/5` tests across `/map`, `/algorithms/binary-search`, `/algorithms/bfs`, `/algorithms/merge-sort`, and `404`).
   - Docker Desktop is not running locally (`//./pipe/dockerDesktopLinuxEngine` unavailable), so the 7 Testcontainers tests (`FlywayMigrationTest` 6, `AuthFlowIntegrationTest` 1) still require Docker Desktop or CI confirmation.
   - `content/algorithms/*.json` currently carry `"reviewed_by": "Shivani (self-reviewed; pending peer review)"` pending classmate review of the 24 quiz questions and 3 complexity tables.
+
+---
+
+## 6. Phase 4 Visualization Engine & Complexity Benchmark
+
+- **Date**: 2026-12-03
+- **Frame Generation & Cap**: `binarySearch`, `bfs`, and `mergeSort` default frame generation completes in `< 100 ms` (`Generators.test.ts`); 1,000-element Merge Sort caps cleanly at `MAX_FRAMES = 2,000` with `truncated: true`.
+- **Bundle Size (`next build`)**: `/algorithms/[slug]` route is `5.17 kB` (`135 kB` First Load JS) with `<Visualizer />` loaded via `next/dynamic(..., { ssr: false })`.
+- **E2E & Accessibility (`Playwright` + `@axe-core/playwright`)**: `7/7` tests passed (`e2e/content.spec.ts` + `e2e/visualizer.spec.ts`), including dark/light screenshots, `375px` mobile layout, and `0` critical/serious WCAG 2.0 A/AA violations.

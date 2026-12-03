@@ -23,7 +23,7 @@ export function StateInspector({ frame }: StateInspectorProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-foreground/50">
             Step Explanation
           </span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded bg-primary/10 text-primary">
+          <span className="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">
             {event}
           </span>
         </div>
