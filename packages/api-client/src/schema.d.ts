@@ -563,8 +563,8 @@ export interface components {
         };
         CsrfToken: {
             parameterName?: string;
-            headerName?: string;
             token?: string;
+            headerName?: string;
         };
         ApiResponseCsrfTokenResponse: {
             success?: boolean;
