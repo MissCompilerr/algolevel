@@ -82,7 +82,16 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 7. Monorepo Map (`algolevel/`)
+## 7. Phase 3 Additions (Content Engine & 3 Algorithms)
+
+- **Design & Schema (`ADR-010`–`ADR-012`)**: Client-side deterministic visualization frames (`packages/viz`), immutable `algorithm_versions` rows (`uq_algorithm_versions_one_published` + `trg_algorithm_versions_immutable`), Git-backed `content/algorithms/*.json` validated against `docs/schemas/algorithm.v1.json` (`pnpm validate:content`) and typed via `@algolevel/content-types`.
+- **Database & Backend (`V6__content.sql`, `V7__quiz_and_practice.sql`, `com.algolevel.content`)**: Worlds (`dsa`, `daa`), levels with prerequisites, SHA-256 content-hashed version sync (`ContentSyncService`, `ContentSeeder` for `local` profile), public read-only endpoints (`/api/v1/worlds`, `/api/v1/worlds/{slug}/levels`, `/api/v1/algorithms/{slug}`, `/quiz`, `/practice`) with quiz answer stripping and `ETag` headers, plus `CONTENT_EDITOR`/`ADMIN` sync endpoints and ArchUnit module boundary enforcement.
+- **3 Core Algorithms**: `binary-search.json` (`dsa`, `array`), `bfs.json` (`dsa`, `graph`), `merge-sort.json` (`daa`, `recursion-tree`), each with Python/Java/C++ implementations, line maps, Python reference solution + 5 test inputs, 8 quiz questions, and 3 practice problems.
+- **Frontend & CI Gates**: Read-only `/map` and `/algorithms/[slug]` pages via `@algolevel/api-client`, Vitest + Playwright smoke tests, `.github/workflows/ci-content.yml` (`validate:content` + `scripts/run-reference-tracer.py`), and `docs/content-guide.md`.
+
+---
+
+## 8. Monorepo Map (`algolevel/`)
 
 - `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)
 - `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests

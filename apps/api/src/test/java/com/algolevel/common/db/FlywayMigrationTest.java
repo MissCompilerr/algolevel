@@ -41,7 +41,7 @@ class FlywayMigrationTest {
                         .locations("classpath:db/migration")
                         .load()
                         .migrate();
-        assertThat(result.migrationsExecuted).isEqualTo(5);
+        assertThat(result.migrationsExecuted).isEqualTo(7);
     }
 
     private Connection openConnection() throws SQLException {
@@ -160,6 +160,82 @@ class FlywayMigrationTest {
                     .isInstanceOf(SQLException.class)
                     .satisfies(
                             ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("23514"));
+        }
+    }
+
+    @Test
+    void seededWorldsExistAndPublishedVersionConstraintsHold() throws SQLException {
+        UUID worldId = UUID.fromString("01930000-0010-7000-8000-000000000001");
+        UUID algoId = UUID.randomUUID();
+        UUID v1Id = UUID.randomUUID();
+        UUID v2Id = UUID.randomUUID();
+
+        try (Connection conn = openConnection()) {
+            try (Statement stmt = conn.createStatement();
+                    ResultSet rs =
+                            stmt.executeQuery("SELECT slug FROM worlds ORDER BY sort_order")) {
+                List<String> worlds = new ArrayList<>();
+                while (rs.next()) {
+                    worlds.add(rs.getString("slug"));
+                }
+                assertThat(worlds).containsExactly("dsa", "daa");
+            }
+
+            try (PreparedStatement insertAlgo =
+                    conn.prepareStatement(
+                            "INSERT INTO algorithms (id, world_id, slug, category, difficulty)"
+                                    + " VALUES (?, ?, ?, ?, ?)")) {
+                insertAlgo.setObject(1, algoId);
+                insertAlgo.setObject(2, worldId);
+                insertAlgo.setString(3, "test-algo-constraint");
+                insertAlgo.setString(4, "searching");
+                insertAlgo.setString(5, "beginner");
+                insertAlgo.executeUpdate();
+            }
+
+            try (PreparedStatement insertVer =
+                    conn.prepareStatement(
+                            "INSERT INTO algorithm_versions (id, algorithm_id, version_number,"
+                                + " title, content_hash, status, body) VALUES (?, ?, ?, ?, ?, ?,"
+                                + " '{}'::jsonb)")) {
+                insertVer.setObject(1, v1Id);
+                insertVer.setObject(2, algoId);
+                insertVer.setInt(3, 1);
+                insertVer.setString(4, "Test Algo v1");
+                insertVer.setString(5, "hash1");
+                insertVer.setString(6, "published");
+                insertVer.executeUpdate();
+
+                insertVer.setObject(1, v2Id);
+                insertVer.setObject(2, algoId);
+                insertVer.setInt(3, 2);
+                insertVer.setString(4, "Test Algo v2");
+                insertVer.setString(5, "hash2");
+                insertVer.setString(6, "published");
+                assertThatThrownBy(insertVer::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23505"));
+            }
+
+            try (PreparedStatement updateBody =
+                    conn.prepareStatement(
+                            "UPDATE algorithm_versions SET body = '{\"mutated\":true}'::jsonb"
+                                    + " WHERE id = ?")) {
+                updateBody.setObject(1, v1Id);
+                assertThatThrownBy(updateBody::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .hasMessageContaining("immutable");
+            }
+
+            try (PreparedStatement archive =
+                    conn.prepareStatement(
+                            "UPDATE algorithm_versions SET status = 'archived' WHERE id = ?")) {
+                archive.setObject(1, v1Id);
+                assertThat(archive.executeUpdate()).isEqualTo(1);
+            }
         }
     }
 }

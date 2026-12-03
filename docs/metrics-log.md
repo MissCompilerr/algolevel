@@ -89,3 +89,12 @@ This document records empirical benchmarks, divergence debugger reliability eval
 ## 4. User Study / Comprehension Log
 
 - **Status**: Scheduled for later phases.
+
+---
+
+## 5. Content Endpoint Latency Baseline (Phase 3 — Uncached, Pre-Redis)
+
+- **Date**: 2026-12-02
+- **Note**: Recorded prior to Phase 8 Redis caching (`@Cacheable` / TTL invalidation).
+- **Local H2 Integration Run (`ContentPipelineIntegrationTest`)**: `0.462 s` total for full `ContentSyncService` seeding (3 algorithms: `binary-search`, `bfs`, `merge-sort`), duplicate-sync idempotency check, version increment check, immutability rejection, and `GET /api/v1/algorithms/{slug}/quiz` answer-stripping check.
+- **Production / Staging Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/algorithms/binary-search`)**: Pending live PostgreSQL/Neon measurement (`p50` / `p95` to be recorded before enabling Phase 8 Redis caching).
