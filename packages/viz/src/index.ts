@@ -7,3 +7,8 @@ export * from "./generators/frameBuilder";
 export * from "./generators/binarySearchGenerator";
 export * from "./generators/bfsGenerator";
 export * from "./generators/mergeSortGenerator";
+export * from "./renderers/theme";
+export * from "./renderers/ArrayRenderer";
+export * from "./renderers/GraphRenderer";
+export * from "./renderers/RecursionTreeRenderer";
+export * from "./renderers/VizCanvas";
