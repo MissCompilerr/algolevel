@@ -36,6 +36,7 @@ jobs:
         with:
           context: .
           file: ./infra/docker/Dockerfile.web
+          load: true
           push: false
           tags: algolevel-web:scan
 
@@ -49,7 +50,7 @@ jobs:
 
       - name: Upload Web SARIF to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: hashFiles('trivy-web-results.sarif') != ''
         with:
           sarif_file: "trivy-web-results.sarif"
           category: "trivy-web"
@@ -59,6 +60,7 @@ jobs:
         with:
           context: .
           file: ./infra/docker/Dockerfile.api
+          load: true
           push: false
           tags: algolevel-api:scan
 
@@ -72,7 +74,7 @@ jobs:
 
       - name: Upload API SARIF to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: hashFiles('trivy-api-results.sarif') != ''
         with:
           sarif_file: "trivy-api-results.sarif"
           category: "trivy-api"
