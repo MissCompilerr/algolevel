@@ -31,9 +31,16 @@ export interface VisualizerProps {
   rendererType: RendererType;
   defaultInput: BinarySearchInput | BfsInput | MergeSortInput;
   legend?: LegendItem[];
+  onVisualizeComplete?: () => void;
 }
 
-export function Visualizer({ algorithm, rendererType, defaultInput, legend }: VisualizerProps) {
+export function Visualizer({
+  algorithm,
+  rendererType,
+  defaultInput,
+  legend,
+  onVisualizeComplete,
+}: VisualizerProps) {
   const [selectedLang, setSelectedLang] = useState<SupportedLanguage>("python");
   const [theme, setTheme] = useState<VizThemeMode>("dark");
   const [activeInput, setActiveInput] = useState<BinarySearchInput | BfsInput | MergeSortInput>(
@@ -74,7 +81,10 @@ export function Visualizer({ algorithm, rendererType, defaultInput, legend }: Vi
   }, [rendererType, activeInput, algorithm.code, selectedLang]);
 
   const player = usePlayer(frameResult, {
-    onComplete: () => trackVizEvent("viz_completed", { slug: algorithm.slug }),
+    onComplete: () => {
+      trackVizEvent("viz_completed", { slug: algorithm.slug });
+      onVisualizeComplete?.();
+    },
   });
 
   useEffect(() => {

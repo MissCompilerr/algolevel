@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/v1/quizzes/{algorithmSlug}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start (or resume) a quiz attempt with shuffled questions/options and zero answers */
+        post: operations["startAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quizzes/attempts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit quiz answers for idempotent server-side grading */
+        post: operations["submitAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/algorithms/{slug}/stages/{stage}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a roadmap stage (concept, visualize, code, practice) as completed */
+        post: operations["completeStage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guest/session": {
         parameters: {
             query?: never;
@@ -191,6 +242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a client visualizer or learning analytics event */
+        post: operations["recordClientEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/content/sync": {
         parameters: {
             query?: never;
@@ -252,6 +320,57 @@ export interface paths {
         };
         /** List ordered levels and prerequisites for a world */
         get: operations["listWorldLevels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get levels for a world with lock status, stars, and next stage */
+        get: operations["getMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the recommended next level for Continue where you left off */
+        get: operations["getContinue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/algorithms/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get per-algorithm roadmap stage status */
+        get: operations["getAlgorithmRoadmap"];
         put?: never;
         post?: never;
         delete?: never;
@@ -406,6 +525,112 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ApiResponseQuizAttemptStartResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["QuizAttemptStartResponse"];
+            timestamp?: string;
+        };
+        QuizAttemptOptionDto: {
+            key?: string;
+            text?: string;
+        };
+        QuizAttemptQuestionDto: {
+            /** Format: uuid */
+            questionId?: string;
+            prompt?: string;
+            difficulty?: string;
+            options?: components["schemas"]["QuizAttemptOptionDto"][];
+        };
+        QuizAttemptStartResponse: {
+            /** Format: uuid */
+            attemptId?: string;
+            algorithmSlug?: string;
+            /** Format: uuid */
+            versionId?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: int32 */
+            totalQuestions?: number;
+            questions?: components["schemas"]["QuizAttemptQuestionDto"][];
+        };
+        AnswerSubmission: {
+            /** Format: uuid */
+            questionId: string;
+            selectedOptionKey: string;
+        };
+        QuizSubmitRequest: {
+            answers: components["schemas"]["AnswerSubmission"][];
+            idempotencyKey?: string;
+        };
+        ApiResponseQuizSubmitResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["QuizSubmitResponse"];
+            timestamp?: string;
+        };
+        QuestionReview: {
+            /** Format: uuid */
+            questionId?: string;
+            prompt?: string;
+            selectedOptionKey?: string;
+            correctOptionKey?: string;
+            isCorrect?: boolean;
+            explanation?: string;
+        };
+        QuizSubmitResponse: {
+            /** Format: uuid */
+            attemptId?: string;
+            algorithmSlug?: string;
+            /** Format: int32 */
+            score?: number;
+            /** Format: int32 */
+            correctCount?: number;
+            /** Format: int32 */
+            totalQuestions?: number;
+            /** Format: int32 */
+            starsEarned?: number;
+            /** Format: int32 */
+            totalStars?: number;
+            passed?: boolean;
+            alreadySubmitted?: boolean;
+            /** Format: date-time */
+            submittedAt?: string;
+            review?: components["schemas"]["QuestionReview"][];
+            unlockedLevels?: string[];
+        };
+        ApiResponseRoadmapResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["RoadmapResponse"];
+            timestamp?: string;
+        };
+        RoadmapResponse: {
+            algorithmSlug?: string;
+            title?: string;
+            worldSlug?: string;
+            /** Format: uuid */
+            publishedVersionId?: string;
+            /** Format: uuid */
+            earnedVersionId?: string;
+            contentUpdated?: boolean;
+            status?: string;
+            /** Format: int32 */
+            stars?: number;
+            /** Format: int32 */
+            bestScore?: number;
+            stages?: components["schemas"]["StageFlags"];
+            nextStage?: string;
+        };
+        StageFlags: {
+            conceptDone?: boolean;
+            visualizeDone?: boolean;
+            codeDone?: boolean;
+            practiceDone?: boolean;
+            quizDone?: boolean;
+        };
         ApiResponseGuestSessionResponse: {
             success?: boolean;
             message?: string;
@@ -477,6 +702,19 @@ export interface components {
         ForgotPasswordRequest: {
             email: string;
         };
+        TrackEventRequest: {
+            eventName: string;
+            anonymousId?: string;
+            properties?: {
+                [key: string]: Record<string, never>;
+            };
+        };
+        ApiResponseVoid: {
+            success?: boolean;
+            message?: string;
+            data?: Record<string, never>;
+            timestamp?: string;
+        };
         ApiResponseContentSyncReport: {
             success?: boolean;
             message?: string;
@@ -535,6 +773,46 @@ export interface components {
             /** Format: int32 */
             sortOrder?: number;
             prerequisites?: string[];
+        };
+        ApiResponseListMapLevelDto: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["MapLevelDto"][];
+            timestamp?: string;
+        };
+        MapLevelDto: {
+            levelSlug?: string;
+            title?: string;
+            algorithmSlug?: string;
+            category?: string;
+            difficulty?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+            prerequisites?: string[];
+            status?: string;
+            /** Format: int32 */
+            stars?: number;
+            /** Format: int32 */
+            bestScore?: number;
+            nextStep?: string;
+            comingSoon?: boolean;
+            contentUpdated?: boolean;
+        };
+        ApiResponseContinueResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["ContinueResponse"];
+            timestamp?: string;
+        };
+        ContinueResponse: {
+            hasProgress?: boolean;
+            algorithmSlug?: string;
+            title?: string;
+            worldSlug?: string;
+            nextStage?: string;
+            /** Format: int32 */
+            stars?: number;
+            status?: string;
         };
         ApiResponseMapStringString: {
             success?: boolean;
@@ -695,6 +973,77 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    startAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                algorithmSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseQuizAttemptStartResponse"];
+                };
+            };
+        };
+    };
+    submitAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizSubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseQuizSubmitResponse"];
+                };
+            };
+        };
+    };
+    completeStage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                stage: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoadmapResponse"];
+                };
+            };
+        };
+    };
     startOrResumeSession: {
         parameters: {
             query?: never;
@@ -943,6 +1292,30 @@ export interface operations {
             };
         };
     };
+    recordClientEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackEventRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     syncContent: {
         parameters: {
             query?: never;
@@ -1045,6 +1418,70 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListLevelSummary"];
+                };
+            };
+        };
+    };
+    getMap: {
+        parameters: {
+            query?: {
+                world?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMapLevelDto"];
+                };
+            };
+        };
+    };
+    getContinue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseContinueResponse"];
+                };
+            };
+        };
+    };
+    getAlgorithmRoadmap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoadmapResponse"];
                 };
             };
         };

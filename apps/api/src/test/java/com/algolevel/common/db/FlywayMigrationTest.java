@@ -41,7 +41,7 @@ class FlywayMigrationTest {
                         .locations("classpath:db/migration")
                         .load()
                         .migrate();
-        assertThat(result.migrationsExecuted).isEqualTo(7);
+        assertThat(result.migrationsExecuted).isEqualTo(8);
     }
 
     private Connection openConnection() throws SQLException {
@@ -235,6 +235,153 @@ class FlywayMigrationTest {
                             "UPDATE algorithm_versions SET status = 'archived' WHERE id = ?")) {
                 archive.setObject(1, v1Id);
                 assertThat(archive.executeUpdate()).isEqualTo(1);
+            }
+        }
+    }
+
+    @Test
+    void progressConstraintsAndGuestMergeWork() throws SQLException {
+        UUID userId = UUID.randomUUID();
+        UUID algoId = UUID.randomUUID();
+        UUID verId = UUID.randomUUID();
+        UUID levelId = UUID.randomUUID();
+        UUID worldId;
+
+        try (Connection conn = openConnection()) {
+            try (PreparedStatement findWorld =
+                            conn.prepareStatement("SELECT id FROM worlds WHERE slug = 'dsa'");
+                    ResultSet rs = findWorld.executeQuery()) {
+                assertThat(rs.next()).isTrue();
+                worldId = (UUID) rs.getObject("id");
+            }
+
+            try (PreparedStatement insertUser =
+                    conn.prepareStatement(
+                            "INSERT INTO users (id, email, username) VALUES (?, ?, ?)")) {
+                insertUser.setObject(1, userId);
+                insertUser.setString(2, "progress@example.com");
+                insertUser.setString(3, "progress_user");
+                insertUser.executeUpdate();
+            }
+
+            try (PreparedStatement insertAlgo =
+                    conn.prepareStatement(
+                            "INSERT INTO algorithms (id, world_id, slug, category, difficulty)"
+                                    + " VALUES (?, ?, 'p5-test-algo', 'Searching', 'beginner')")) {
+                insertAlgo.setObject(1, algoId);
+                insertAlgo.setObject(2, worldId);
+                insertAlgo.executeUpdate();
+            }
+
+            try (PreparedStatement insertVer =
+                    conn.prepareStatement(
+                            "INSERT INTO algorithm_versions (id, algorithm_id, version_number,"
+                                + " title, content_hash, status, body) VALUES (?, ?, 1, 'P5 Algo',"
+                                + " 'p5hash', 'published', '{}'::jsonb)")) {
+                insertVer.setObject(1, verId);
+                insertVer.setObject(2, algoId);
+                insertVer.executeUpdate();
+            }
+
+            try (PreparedStatement insertLevel =
+                    conn.prepareStatement(
+                            "INSERT INTO levels (id, world_id, algorithm_id, slug, title,"
+                                + " sort_order) VALUES (?, ?, ?, 'p5-level', 'P5 Level', 99)")) {
+                insertLevel.setObject(1, levelId);
+                insertLevel.setObject(2, worldId);
+                insertLevel.setObject(3, algoId);
+                insertLevel.executeUpdate();
+            }
+
+            // stars must be between 0 and 3
+            try (PreparedStatement badStars =
+                    conn.prepareStatement(
+                            "INSERT INTO user_level_progress (id, user_id, level_id,"
+                                    + " algorithm_version_id, stars) VALUES (?, ?, ?, ?, 4)")) {
+                badStars.setObject(1, UUID.randomUUID());
+                badStars.setObject(2, userId);
+                badStars.setObject(3, levelId);
+                badStars.setObject(4, verId);
+                assertThatThrownBy(badStars::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23514"));
+            }
+
+            // Insert user progress (1 star, score 75) and guest progress (2 stars, score 90)
+            try (PreparedStatement insUserProg =
+                    conn.prepareStatement(
+                            "INSERT INTO user_level_progress (id, user_id, level_id,"
+                                + " algorithm_version_id, status, stars, best_score, concept_done)"
+                                + " VALUES (?, ?, ?, ?, 'COMPLETED', 1, 75, TRUE)")) {
+                insUserProg.setObject(1, UUID.randomUUID());
+                insUserProg.setObject(2, userId);
+                insUserProg.setObject(3, levelId);
+                insUserProg.setObject(4, verId);
+                insUserProg.executeUpdate();
+            }
+
+            try (PreparedStatement insGuestProg =
+                    conn.prepareStatement(
+                            "INSERT INTO user_level_progress (id, anonymous_id, level_id,"
+                                + " algorithm_version_id, status, stars, best_score,"
+                                + " visualize_done) VALUES (?, 'anon-merge-1', ?, ?, 'COMPLETED',"
+                                + " 2, 90, TRUE)")) {
+                insGuestProg.setObject(1, UUID.randomUUID());
+                insGuestProg.setObject(2, levelId);
+                insGuestProg.setObject(3, verId);
+                insGuestProg.executeUpdate();
+            }
+
+            // One active attempt per user + algorithm enforced
+            try (PreparedStatement insAttempt =
+                    conn.prepareStatement(
+                            "INSERT INTO quiz_attempts (id, user_id, algorithm_id,"
+                                    + " algorithm_version_id, question_order, option_orders,"
+                                    + " expires_at, total_questions, status) VALUES (?, ?, ?, ?,"
+                                    + " '[]'::jsonb, '{}'::jsonb, NOW() + interval '20 minutes', 8,"
+                                    + " 'ACTIVE')")) {
+                insAttempt.setObject(1, UUID.randomUUID());
+                insAttempt.setObject(2, userId);
+                insAttempt.setObject(3, algoId);
+                insAttempt.setObject(4, verId);
+                insAttempt.executeUpdate();
+
+                insAttempt.setObject(1, UUID.randomUUID());
+                assertThatThrownBy(insAttempt::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23505"));
+            }
+
+            // Merge guest progress -> keeps better stars (2), score (90), and OR-ed flags
+            try (PreparedStatement merge =
+                    conn.prepareStatement("SELECT merge_guest_progress('anon-merge-1', ?)"); ) {
+                merge.setObject(1, userId);
+                try (ResultSet rs = merge.executeQuery()) {
+                    assertThat(rs.next()).isTrue();
+                    assertThat(rs.getInt(1)).isEqualTo(1);
+                }
+            }
+
+            try (PreparedStatement check =
+                    conn.prepareStatement(
+                            "SELECT stars, best_score, concept_done, visualize_done FROM"
+                                    + " user_level_progress WHERE user_id = ? AND level_id"
+                                    + " = ?"); ) {
+                check.setObject(1, userId);
+                check.setObject(2, levelId);
+                try (ResultSet rs = check.executeQuery()) {
+                    assertThat(rs.next()).isTrue();
+                    assertThat(rs.getInt("stars")).isEqualTo(2);
+                    assertThat(rs.getInt("best_score")).isEqualTo(90);
+                    assertThat(rs.getBoolean("concept_done")).isTrue();
+                    assertThat(rs.getBoolean("visualize_done")).isTrue();
+                }
             }
         }
     }

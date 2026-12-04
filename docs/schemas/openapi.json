@@ -16,14 +16,23 @@
     "name" : "Features",
     "description" : "Dynamic feature flag resolution"
   }, {
+    "name" : "Quizzes",
+    "description" : "Server-shuffled quiz attempts and server-side grading"
+  }, {
     "name" : "Users",
     "description" : "Current user account and profile endpoints"
+  }, {
+    "name" : "Analytics",
+    "description" : "Client and server learning event ingestion"
   }, {
     "name" : "Guest Session",
     "description" : "Anonymous guest trial session and event attribution"
   }, {
     "name" : "Content Admin",
     "description" : "Editor/admin content sync and version history"
+  }, {
+    "name" : "Progress",
+    "description" : "Level map, roadmap stage progress, and unlock state"
   }, {
     "name" : "Content",
     "description" : "Public curriculum worlds, levels, algorithms, quizzes, and practice"
@@ -35,6 +44,105 @@
     "description" : "Registration, login, token rotation, password reset, and OAuth2"
   } ],
   "paths" : {
+    "/api/v1/quizzes/{algorithmSlug}/attempts" : {
+      "post" : {
+        "tags" : [ "Quizzes" ],
+        "summary" : "Start (or resume) a quiz attempt with shuffled questions/options and zero answers",
+        "operationId" : "startAttempt",
+        "parameters" : [ {
+          "name" : "algorithmSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseQuizAttemptStartResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quizzes/attempts/{id}/submit" : {
+      "post" : {
+        "tags" : [ "Quizzes" ],
+        "summary" : "Submit quiz answers for idempotent server-side grading",
+        "operationId" : "submitAttempt",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuizSubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseQuizSubmitResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress/algorithms/{slug}/stages/{stage}" : {
+      "post" : {
+        "tags" : [ "Progress" ],
+        "summary" : "Mark a roadmap stage (concept, visualize, code, practice) as completed",
+        "operationId" : "completeStage",
+        "parameters" : [ {
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "stage",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/guest/session" : {
       "post" : {
         "tags" : [ "Guest Session" ],
@@ -317,6 +425,35 @@
         }
       }
     },
+    "/api/v1/analytics/events" : {
+      "post" : {
+        "tags" : [ "Analytics" ],
+        "summary" : "Record a client visualizer or learning analytics event",
+        "operationId" : "recordClientEvent",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrackEventRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/content/sync" : {
       "post" : {
         "tags" : [ "Content Admin" ],
@@ -430,6 +567,80 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseListLevelSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress/map" : {
+      "get" : {
+        "tags" : [ "Progress" ],
+        "summary" : "Get levels for a world with lock status, stars, and next stage",
+        "operationId" : "getMap",
+        "parameters" : [ {
+          "name" : "world",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "dsa"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMapLevelDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress/continue" : {
+      "get" : {
+        "tags" : [ "Progress" ],
+        "summary" : "Get the recommended next level for Continue where you left off",
+        "operationId" : "getContinue",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseContinueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress/algorithms/{slug}" : {
+      "get" : {
+        "tags" : [ "Progress" ],
+        "summary" : "Get per-algorithm roadmap stage status",
+        "operationId" : "getAlgorithmRoadmap",
+        "parameters" : [ {
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoadmapResponse"
                 }
               }
             }
@@ -637,6 +848,291 @@
   },
   "components" : {
     "schemas" : {
+      "ApiResponseQuizAttemptStartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/QuizAttemptStartResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizAttemptOptionDto" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizAttemptQuestionDto" : {
+        "type" : "object",
+        "properties" : {
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizAttemptOptionDto"
+            }
+          }
+        }
+      },
+      "QuizAttemptStartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizAttemptQuestionDto"
+            }
+          }
+        }
+      },
+      "AnswerSubmission" : {
+        "required" : [ "questionId", "selectedOptionKey" ],
+        "type" : "object",
+        "properties" : {
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "selectedOptionKey" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizSubmitRequest" : {
+        "required" : [ "answers" ],
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AnswerSubmission"
+            }
+          },
+          "idempotencyKey" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseQuizSubmitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/QuizSubmitResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuestionReview" : {
+        "type" : "object",
+        "properties" : {
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "selectedOptionKey" : {
+            "type" : "string"
+          },
+          "correctOptionKey" : {
+            "type" : "string"
+          },
+          "isCorrect" : {
+            "type" : "boolean"
+          },
+          "explanation" : {
+            "type" : "string"
+          }
+        }
+      },
+      "QuizSubmitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "correctCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "starsEarned" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalStars" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passed" : {
+            "type" : "boolean"
+          },
+          "alreadySubmitted" : {
+            "type" : "boolean"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "review" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuestionReview"
+            }
+          },
+          "unlockedLevels" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ApiResponseRoadmapResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/RoadmapResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RoadmapResponse" : {
+        "type" : "object",
+        "properties" : {
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "worldSlug" : {
+            "type" : "string"
+          },
+          "publishedVersionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "earnedVersionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contentUpdated" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "stars" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "bestScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stages" : {
+            "$ref" : "#/components/schemas/StageFlags"
+          },
+          "nextStage" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StageFlags" : {
+        "type" : "object",
+        "properties" : {
+          "conceptDone" : {
+            "type" : "boolean"
+          },
+          "visualizeDone" : {
+            "type" : "boolean"
+          },
+          "codeDone" : {
+            "type" : "boolean"
+          },
+          "practiceDone" : {
+            "type" : "boolean"
+          },
+          "quizDone" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseGuestSessionResponse" : {
         "type" : "object",
         "properties" : {
@@ -847,6 +1343,41 @@
           }
         }
       },
+      "TrackEventRequest" : {
+        "required" : [ "eventName" ],
+        "type" : "object",
+        "properties" : {
+          "eventName" : {
+            "type" : "string"
+          },
+          "anonymousId" : {
+            "type" : "string"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          }
+        }
+      },
+      "ApiResponseVoid" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "object"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
       "ApiResponseContentSyncReport" : {
         "type" : "object",
         "properties" : {
@@ -1017,6 +1548,120 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "ApiResponseListMapLevelDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MapLevelDto"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MapLevelDto" : {
+        "type" : "object",
+        "properties" : {
+          "levelSlug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "stars" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "bestScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nextStep" : {
+            "type" : "string"
+          },
+          "comingSoon" : {
+            "type" : "boolean"
+          },
+          "contentUpdated" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseContinueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/ContinueResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ContinueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "hasProgress" : {
+            "type" : "boolean"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "worldSlug" : {
+            "type" : "string"
+          },
+          "nextStage" : {
+            "type" : "string"
+          },
+          "stars" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
           }
         }
       },

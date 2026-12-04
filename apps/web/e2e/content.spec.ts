@@ -43,24 +43,76 @@ test.describe("Content Map & Algorithm Pages", () => {
       });
     });
 
-    await page.route("**/api/v1/worlds/*/levels", async (route) => {
+    await page.route("**/api/v1/progress/map*", async (route) => {
       const url = route.request().url();
-      const worldSlug = url.includes("/worlds/daa/") ? "daa" : "dsa";
+      const worldSlug = url.includes("world=daa") ? "daa" : "dsa";
       const levels = Object.values(bySlug)
         .filter((a) => a.identity.world === worldSlug)
         .map((a) => ({
-          slug: a.identity.slug,
+          levelSlug: a.identity.slug,
           title: a.identity.title,
           algorithmSlug: a.identity.slug,
           category: a.identity.category,
           difficulty: a.identity.difficulty,
           sortOrder: a.identity.order,
           prerequisites: a.identity.prerequisites,
+          status: "UNLOCKED",
+          stars: 0,
+          bestScore: 0,
+          nextStep: "concept",
+          comingSoon: false,
+          contentUpdated: false,
         }));
       await route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({ success: true, data: levels }),
+      });
+    });
+
+    await page.route("**/api/v1/progress/continue", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            hasProgress: false,
+            algorithmSlug: "binary-search",
+            title: "Binary Search",
+            worldSlug: "dsa",
+            nextStage: "concept",
+            stars: 0,
+            status: "UNLOCKED",
+          },
+        }),
+      });
+    });
+
+    await page.route("**/api/v1/progress/algorithms/*", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            algorithmSlug: "binary-search",
+            title: "Binary Search",
+            worldSlug: "dsa",
+            contentUpdated: false,
+            status: "UNLOCKED",
+            stars: 0,
+            bestScore: 0,
+            stages: {
+              conceptDone: false,
+              visualizeDone: false,
+              codeDone: false,
+              practiceDone: false,
+              quizDone: false,
+            },
+            nextStage: "concept",
+          },
+        }),
       });
     });
 
@@ -101,9 +153,11 @@ test.describe("Content Map & Algorithm Pages", () => {
   test("renders /map with DSA and DAA worlds", async ({ page }) => {
     await page.goto("/map");
     await expect(page.getByRole("heading", { name: "Algorithm Map" })).toBeVisible();
-    await expect(page.getByText("Data Structures & Algorithms")).toBeVisible();
-    await expect(page.getByText("Design & Analysis of Algorithms")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Binary Search/i })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "DSA World" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "DAA World" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Binary Search, level 1, 0 stars, unlocked/i })
+    ).toBeVisible();
   });
 
   for (const [slug, title] of [

@@ -10,6 +10,9 @@ import {
   type SupportedLanguage,
   useAlgorithmDetail,
 } from "@/features/content";
+import { useAlgorithmRoadmap, useCompleteStage } from "@/features/progress/hooks/useProgressApi";
+import { RoadmapStepper } from "@/features/progress/components/RoadmapStepper";
+import { QuizRunner } from "@/features/quiz/components/QuizRunner";
 
 const DynamicVisualizer = dynamic(
   () => import("@/features/viz/components/Visualizer").then((m) => m.Visualizer),
@@ -82,7 +85,10 @@ export default function AlgorithmDetailPage() {
   const params = useParams<{ slug: string }>();
   const slug = typeof params?.slug === "string" ? params.slug : "";
   const [selectedLang, setSelectedLang] = useState<SupportedLanguage>("python");
+  const [showQuiz, setShowQuiz] = useState(false);
   const { data, error, isLoading, isError, refetch } = useAlgorithmDetail(slug);
+  const roadmapQuery = useAlgorithmRoadmap(slug);
+  const completeStage = useCompleteStage(slug);
 
   const isNotFound = error instanceof ContentNotFoundError;
 
@@ -170,6 +176,19 @@ export default function AlgorithmDetailPage() {
               <p className="text-base text-foreground/80">{data.concept.summary}</p>
             </section>
 
+            {/* Algorithm Roadmap Stepper */}
+            <RoadmapStepper
+              roadmap={roadmapQuery.data}
+              isLoading={roadmapQuery.isLoading}
+              onCompleteStage={(stage) => completeStage.mutate(stage)}
+              onStartQuiz={() => setShowQuiz(true)}
+            />
+
+            {/* Graded Quiz Runner */}
+            {showQuiz && (
+              <QuizRunner algorithmSlug={data.slug} onClose={() => setShowQuiz(false)} />
+            )}
+
             {/* Interactive Visualizer */}
             {data.visualization && (
               <DynamicVisualizer
@@ -177,6 +196,11 @@ export default function AlgorithmDetailPage() {
                 rendererType={data.visualization.renderer}
                 defaultInput={data.visualization.default_input as never}
                 legend={data.visualization.legend}
+                onVisualizeComplete={() => {
+                  if (!roadmapQuery.data?.stages?.visualizeDone) {
+                    completeStage.mutate("visualize");
+                  }
+                }}
               />
             )}
 

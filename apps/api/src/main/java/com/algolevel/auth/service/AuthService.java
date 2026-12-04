@@ -15,6 +15,7 @@ import com.algolevel.auth.entity.RefreshTokenEntity;
 import com.algolevel.auth.repository.EmailVerificationTokenRepository;
 import com.algolevel.auth.repository.PasswordResetTokenRepository;
 import com.algolevel.auth.repository.RefreshTokenRepository;
+import com.algolevel.common.event.GuestMergedEvent;
 import com.algolevel.common.exception.DomainException;
 import com.algolevel.common.util.UuidV7Generator;
 import com.algolevel.user.dto.UserAuthSnapshot;
@@ -25,6 +26,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -57,6 +59,7 @@ public class AuthService {
     private final AuthAuditService authAuditService;
     private final GoogleOAuthService googleOAuthService;
     private final AnalyticsEventService analyticsEventService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AuthService(
             UserAccountService userAccountService,
@@ -72,7 +75,8 @@ public class AuthService {
             AuthMetrics authMetrics,
             AuthAuditService authAuditService,
             GoogleOAuthService googleOAuthService,
-            AnalyticsEventService analyticsEventService) {
+            AnalyticsEventService analyticsEventService,
+            ApplicationEventPublisher eventPublisher) {
         this.userAccountService = userAccountService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.emailVerificationTokenRepository = emailVerificationTokenRepository;
@@ -87,6 +91,7 @@ public class AuthService {
         this.authAuditService = authAuditService;
         this.googleOAuthService = googleOAuthService;
         this.analyticsEventService = analyticsEventService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -108,6 +113,7 @@ public class AuthService {
         issueAndSendVerificationToken(created);
         if (anonId != null) {
             analyticsEventService.attachGuestEventsToUser(anonId, created.id());
+            eventPublisher.publishEvent(new GuestMergedEvent(anonId, created.id()));
         }
         authMetrics.incrementRegistration();
         authAuditService.record(
@@ -171,6 +177,7 @@ public class AuthService {
         userAccountService.resetFailedLogins(user.id());
         if (anonId != null) {
             analyticsEventService.attachGuestEventsToUser(anonId, user.id());
+            eventPublisher.publishEvent(new GuestMergedEvent(anonId, user.id()));
         }
         authMetrics.incrementLoginSuccess();
         authAuditService.record("AUTH_LOGIN", user.id(), user.email(), ipAddress, "SUCCESS");
@@ -187,6 +194,7 @@ public class AuthService {
         }
         if (anonId != null) {
             analyticsEventService.attachGuestEventsToUser(anonId, user.id());
+            eventPublisher.publishEvent(new GuestMergedEvent(anonId, user.id()));
         }
         authMetrics.incrementLoginSuccess();
         authAuditService.record("AUTH_OAUTH_GOOGLE", user.id(), user.email(), ipAddress, "SUCCESS");

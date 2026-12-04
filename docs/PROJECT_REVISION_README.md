@@ -100,7 +100,15 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 9. Monorepo Map (`algolevel/`)
+## 9. Phase 5 Additions (Level Map, Roadmap, Quizzes & Grading)
+
+- **Design & Database (`ADR-015`, `ADR-016`, `V8__progress.sql`)**: `user_level_progress`, `quiz_attempts`, `quiz_attempt_answers`, `missed_questions`, partial unique active-attempt & progress indexes, `stars BETWEEN 0 AND 3`, and `merge_guest_progress` PostgreSQL function.
+- **Backend (`com.algolevel.progress`, `com.algolevel.quiz`)**: Server-shuffled quiz attempts with zero answer leakage, 20-minute TTL, idempotent submit grading, monotonic stars (`1` >= 70%, `2` >= 85%, `3` = 100% + practice), prerequisite unlock recomputation, guest-to-user merge on auth (`GuestMergedEvent`), ArchUnit boundaries, and synced OpenAPI client.
+- **Frontend**: SVG winding-road `/map` with Framer Motion animations, accessible list view toggle, level popover, `"Continue where you left off"` banner, guest sign-up prompt, 5-stage `RoadmapStepper`, and `QuizRunner` (keyboard `1`–`4`/`Enter`, timer, retry-safe submit, results review).
+
+---
+
+## 10. Monorepo Map (`algolevel/`)
 
 - `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)
 - `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests

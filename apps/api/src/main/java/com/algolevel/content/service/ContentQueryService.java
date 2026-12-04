@@ -5,7 +5,9 @@ import com.algolevel.content.dto.AlgorithmDetailResponse;
 import com.algolevel.content.dto.AlgorithmPracticeResponse;
 import com.algolevel.content.dto.AlgorithmQuizResponse;
 import com.algolevel.content.dto.ContentVersionSummary;
+import com.algolevel.content.dto.LevelProgressMeta;
 import com.algolevel.content.dto.LevelSummary;
+import com.algolevel.content.dto.QuizGradingPayload;
 import com.algolevel.content.dto.WorldSummary;
 import com.algolevel.content.entity.AlgorithmEntity;
 import com.algolevel.content.entity.AlgorithmVersionEntity;
@@ -264,6 +266,154 @@ public class ContentQueryService {
                                         v.getReviewedBy(),
                                         v.getCreatedAt(),
                                         v.getPublishedAt()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public QuizGradingPayload getQuizGradingPayload(String algorithmSlug) {
+        AlgorithmEntity algo = findAlgorithmOrThrow(algorithmSlug);
+        AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
+        return buildQuizGradingPayload(algo, version);
+    }
+
+    @Transactional(readOnly = true)
+    public QuizGradingPayload getQuizGradingPayloadByVersion(UUID algorithmId, UUID versionId) {
+        AlgorithmEntity algo =
+                algorithmRepository
+                        .findById(algorithmId)
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "Algorithm not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "ALGORITHM_NOT_FOUND"));
+        AlgorithmVersionEntity version =
+                versionRepository
+                        .findById(versionId)
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "Algorithm version not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "ALGORITHM_VERSION_NOT_FOUND"));
+        return buildQuizGradingPayload(algo, version);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LevelProgressMeta> listWorldLevelMeta(String worldSlug) {
+        WorldEntity world =
+                worldRepository
+                        .findBySlug(worldSlug)
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "World not found: " + worldSlug,
+                                                HttpStatus.NOT_FOUND,
+                                                "WORLD_NOT_FOUND"));
+        List<LevelEntity> levels =
+                levelRepository.findAllByWorldIdOrderBySortOrderAsc(world.getId());
+        return toLevelProgressMetaList(levels, Map.of(world.getId(), world.getSlug()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<LevelProgressMeta> listAllLevelMeta() {
+        Map<UUID, String> worldSlugById =
+                worldRepository.findAllByPublishedTrueOrderBySortOrderAsc().stream()
+                        .collect(Collectors.toMap(WorldEntity::getId, WorldEntity::getSlug));
+        List<LevelEntity> levels = levelRepository.findAll();
+        return toLevelProgressMetaList(levels, worldSlugById);
+    }
+
+    @Transactional(readOnly = true)
+    public LevelProgressMeta getLevelMetaByAlgorithmSlug(String algorithmSlug) {
+        AlgorithmEntity algo = findAlgorithmOrThrow(algorithmSlug);
+        return listAllLevelMeta().stream()
+                .filter(m -> m.algorithmId().equals(algo.getId()))
+                .findFirst()
+                .orElseThrow(
+                        () ->
+                                new DomainException(
+                                        "Level not found for algorithm: " + algorithmSlug,
+                                        HttpStatus.NOT_FOUND,
+                                        "LEVEL_NOT_FOUND"));
+    }
+
+    private QuizGradingPayload buildQuizGradingPayload(
+            AlgorithmEntity algo, AlgorithmVersionEntity version) {
+        List<QuizGradingPayload.QuizQuestionKey> keys =
+                quizQuestionRepository
+                        .findAllByAlgorithmVersionIdOrderBySortOrderAsc(version.getId())
+                        .stream()
+                        .map(
+                                q -> {
+                                    try {
+                                        List<AlgorithmQuizResponse.QuizOptionDto> options =
+                                                objectMapper.readValue(
+                                                        q.getOptions(), new TypeReference<>() {});
+                                        return new QuizGradingPayload.QuizQuestionKey(
+                                                q.getId(),
+                                                q.getQuestionKey(),
+                                                q.getPrompt(),
+                                                options,
+                                                q.getCorrectOptionKey(),
+                                                q.getExplanation(),
+                                                q.getDifficulty(),
+                                                q.getSortOrder());
+                                    } catch (Exception ex) {
+                                        throw new IllegalStateException(
+                                                "Failed to deserialize quiz options", ex);
+                                    }
+                                })
+                        .toList();
+        return new QuizGradingPayload(
+                algo.getId(), algo.getSlug(), version.getId(), version.getTitle(), keys);
+    }
+
+    private List<LevelProgressMeta> toLevelProgressMetaList(
+            List<LevelEntity> levels, Map<UUID, String> worldSlugById) {
+        Map<UUID, AlgorithmEntity> algoById =
+                algorithmRepository.findAll().stream()
+                        .collect(Collectors.toMap(AlgorithmEntity::getId, a -> a));
+        Map<UUID, String> levelSlugById =
+                levelRepository.findAll().stream()
+                        .collect(Collectors.toMap(LevelEntity::getId, LevelEntity::getSlug));
+
+        return levels.stream()
+                .map(
+                        l -> {
+                            AlgorithmEntity algo = algoById.get(l.getAlgorithmId());
+                            UUID publishedVerId =
+                                    versionRepository
+                                            .findByAlgorithmIdAndStatus(
+                                                    l.getAlgorithmId(), "published")
+                                            .map(AlgorithmVersionEntity::getId)
+                                            .orElse(null);
+                            List<UUID> prereqIds =
+                                    prerequisiteRepository
+                                            .findAllByIdLevelIdIn(List.of(l.getId()))
+                                            .stream()
+                                            .map(p -> p.getId().getPrerequisiteLevelId())
+                                            .toList();
+                            List<String> prereqSlugs =
+                                    prereqIds.stream()
+                                            .map(id -> levelSlugById.getOrDefault(id, ""))
+                                            .filter(s -> !s.isEmpty())
+                                            .toList();
+                            return new LevelProgressMeta(
+                                    l.getId(),
+                                    l.getSlug(),
+                                    l.getTitle(),
+                                    l.getWorldId(),
+                                    worldSlugById.getOrDefault(l.getWorldId(), "dsa"),
+                                    l.getAlgorithmId(),
+                                    algo != null ? algo.getSlug() : l.getSlug(),
+                                    publishedVerId,
+                                    algo != null ? algo.getCategory() : "",
+                                    algo != null ? algo.getDifficulty() : "beginner",
+                                    l.getSortOrder(),
+                                    prereqIds,
+                                    prereqSlugs);
+                        })
                 .toList();
     }
 
