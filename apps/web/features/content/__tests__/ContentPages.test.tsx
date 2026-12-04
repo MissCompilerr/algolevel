@@ -106,6 +106,14 @@ describe("Content & Level Map Pages", () => {
   });
 
   it("renders /algorithms/[slug] with complexity, code tabs, and language notes", () => {
+    vi.spyOn(progressHooks, "useAlgorithmRoadmap").mockReturnValue({
+      data: undefined,
+      isLoading: false,
+    } as unknown as ReturnType<typeof progressHooks.useAlgorithmRoadmap>);
+    vi.spyOn(progressHooks, "useCompleteStage").mockReturnValue({
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof progressHooks.useCompleteStage>);
+
     vi.spyOn(contentHooks, "useAlgorithmDetail").mockReturnValue({
       data: {
         slug: "binary-search",
@@ -183,6 +191,14 @@ describe("Content & Level Map Pages", () => {
   });
 
   it("renders 404 state for unknown algorithm slug", () => {
+    vi.spyOn(progressHooks, "useAlgorithmRoadmap").mockReturnValue({
+      data: undefined,
+      isLoading: false,
+    } as unknown as ReturnType<typeof progressHooks.useAlgorithmRoadmap>);
+    vi.spyOn(progressHooks, "useCompleteStage").mockReturnValue({
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof progressHooks.useCompleteStage>);
+
     vi.spyOn(contentHooks, "useAlgorithmDetail").mockReturnValue({
       data: undefined,
       error: new contentHooks.ContentNotFoundError("unknown-algo"),
