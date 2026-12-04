@@ -107,4 +107,27 @@ public class ArchitectureBoundaryTest {
                     .dependOnClassesThat()
                     .resideInAnyPackage(
                             "com.algolevel.content.entity..", "com.algolevel.content.repository..");
+
+    // Only Progress module may touch progress entities or repositories
+    @ArchTest
+    static final ArchRule nothing_outside_progress_may_touch_progress_tables =
+            noClasses()
+                    .that()
+                    .resideOutsideOfPackage("com.algolevel.progress..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.progress.entity..",
+                            "com.algolevel.progress.repository..");
+
+    // Only Quiz module may touch quiz entities or repositories
+    @ArchTest
+    static final ArchRule nothing_outside_quiz_may_touch_quiz_tables =
+            noClasses()
+                    .that()
+                    .resideOutsideOfPackage("com.algolevel.quiz..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.quiz.entity..", "com.algolevel.quiz.repository..");
 }
