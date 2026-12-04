@@ -91,7 +91,16 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 8. Monorepo Map (`algolevel/`)
+## 8. Phase 4 Additions (D3.js Visualization Engine)
+
+- **Architecture & Contract (`ADR-013`, `ADR-014`, `frame.v1.json`)**: Pure TypeScript step generators (`generate(input) -> FrameResult` capped at `2,000` frames) decoupled from D3 SVG renderers (`render(container, frame, prevFrame, options)` + `destroy()`).
+- **Step Player & Generators (`packages/viz`)**: `usePlayer` (`requestAnimationFrame`, `0.25x`–`4x`, `prefers-reduced-motion`, keyboard shortcuts), `<PlayerControls />` (scrubber, `"Showing first N steps"`, `aria-live`), and `binarySearch`, `bfs`, `mergeSort` generators verified with `fast-check` property tests.
+- **D3 Renderers & Shell**: `ArrayRenderer`, `GraphRenderer` (`d3-force` frozen layout + drag + zoom), `RecursionTreeRenderer` (`d3.hierarchy` + `d3.tree` + per-level cost), shared `dark`/`light`/`high-contrast` theme, per-renderer input panels with `"Sort for me"` & `?input=` URL sharing, synchronized code highlighting, and Web Worker Empirical Complexity Chart (`O(log n)`, `O(V + E)`, `O(n log n)`).
+- **Integration & Quality**: Dynamically loaded `<Visualizer />` in `/algorithms/[slug]` (`5.17 kB` route), `docs/visualization-engine.md`, Playwright E2E + `@axe-core/playwright` (`0` critical/serious violations at `375px`).
+
+---
+
+## 9. Monorepo Map (`algolevel/`)
 
 - `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)
 - `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests

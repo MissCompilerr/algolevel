@@ -97,4 +97,21 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Date**: 2026-12-02
 - **Note**: Recorded prior to Phase 8 Redis caching (`@Cacheable` / TTL invalidation).
 - **Local H2 Integration Run (`ContentPipelineIntegrationTest`)**: `0.462 s` total for full `ContentSyncService` seeding (3 algorithms: `binary-search`, `bfs`, `merge-sort`), duplicate-sync idempotency check, version increment check, immutability rejection, and `GET /api/v1/algorithms/{slug}/quiz` answer-stripping check.
-- **Production / Staging Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/algorithms/binary-search`)**: Pending live PostgreSQL/Neon measurement (`p50` / `p95` to be recorded before enabling Phase 8 Redis caching).
+- **Production / Staging Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/worlds/dsa/levels`, `GET /api/v1/algorithms/binary-search`, `GET /api/v1/algorithms/binary-search/quiz`)**:
+  - k6 script added at `perf/content-baseline.js` (`k6 run -e BASE_URL=https://api.staging.algorhythm.jo3.org perf/content-baseline.js`).
+  - `p50` / `p95` pending execution on a host with `k6` installed (not installed locally on this machine) before enabling Phase 8 Redis caching.
+- **Phase 3 Gap Closure Checks (2026-12-03 / 2026-12-04)**:
+  - `ci-content.yml` on `main` (`174bbc6`, run `47097711809`) **passed** (`Validate algorithm JSON schemas & rules: success`, `Run Python reference solutions & trace semantic state vars: success`).
+  - `ci-api.yml` on `main` (`174bbc6`, run `47097711708`) **passed** (`Backend Test, Lint & Coverage: success`).
+  - Playwright Chromium installed and `e2e/content.spec.ts` + `e2e/visualizer.spec.ts` passed (`7/7` tests).
+  - Docker Desktop is not running locally (`//./pipe/dockerDesktopLinuxEngine` unavailable), so running the 7 Testcontainers tests locally still requires starting Docker Desktop.
+  - `content/algorithms/*.json` currently carry `"reviewed_by": "Shivani (self-reviewed; pending peer review)"` pending classmate review of the 24 quiz questions and 3 complexity tables.
+
+---
+
+## 6. Phase 4 Visualization Engine & Complexity Benchmark
+
+- **Date**: 2026-12-03
+- **Frame Generation & Cap**: `binarySearch`, `bfs`, and `mergeSort` default frame generation completes in `< 100 ms` (`Generators.test.ts`); 1,000-element Merge Sort caps cleanly at `MAX_FRAMES = 2,000` with `truncated: true`.
+- **Bundle Size (`next build`)**: `/algorithms/[slug]` route is `5.17 kB` (`135 kB` First Load JS) with `<Visualizer />` loaded via `next/dynamic(..., { ssr: false })`.
+- **E2E & Accessibility (`Playwright` + `@axe-core/playwright`)**: `7/7` tests passed (`e2e/content.spec.ts` + `e2e/visualizer.spec.ts`), including dark/light screenshots, `375px` mobile layout, and `0` critical/serious WCAG 2.0 A/AA violations.
