@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.algolevel.analytics.repository.AnalyticsEventRepository;
 import com.algolevel.common.event.GuestMergedEvent;
 import com.algolevel.content.dto.QuizGradingPayload;
 import com.algolevel.content.service.ContentQueryService;
@@ -40,6 +41,7 @@ class QuizAndProgressIntegrationTest {
     @Autowired private ContentSyncService contentSyncService;
     @Autowired private ContentQueryService contentQueryService;
     @Autowired private QuizAttemptRepository attemptRepository;
+    @Autowired private AnalyticsEventRepository analyticsEventRepository;
     @Autowired private ApplicationEventPublisher eventPublisher;
     @Autowired private ObjectMapper objectMapper;
 
@@ -210,5 +212,20 @@ class QuizAndProgressIntegrationTest {
         // Verify expired attempt returns 410 when submitted by owner (via userId principal?
         // Tested directly via service or header; here check status=EXPIRED on DB)
         assertThat(expiredEntity.getExpiresAt()).isBefore(Instant.now());
+
+        // 10. Verify analytics_events persisted quiz_started, quiz_submitted, level_completed, and
+        // viz_opened
+        mockMvc.perform(
+                        post("/api/v1/analytics/events")
+                                .header("X-Anon-Id", anonId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"eventName\":\"viz_opened\",\"properties\":{\"slug\":\"binary-search\"}}"))
+                .andExpect(status().isOk());
+
+        List<String> recordedEventNames =
+                analyticsEventRepository.findAll().stream().map(e -> e.getEventName()).toList();
+        assertThat(recordedEventNames)
+                .contains("quiz_started", "quiz_submitted", "level_completed", "viz_opened");
     }
 }

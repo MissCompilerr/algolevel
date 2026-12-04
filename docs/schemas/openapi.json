@@ -22,6 +22,9 @@
     "name" : "Users",
     "description" : "Current user account and profile endpoints"
   }, {
+    "name" : "Analytics",
+    "description" : "Client and server learning event ingestion"
+  }, {
     "name" : "Guest Session",
     "description" : "Anonymous guest trial session and event attribution"
   }, {
@@ -415,6 +418,35 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/events" : {
+      "post" : {
+        "tags" : [ "Analytics" ],
+        "summary" : "Record a client visualizer or learning analytics event",
+        "operationId" : "recordClientEvent",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrackEventRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
                 }
               }
             }
@@ -1307,6 +1339,41 @@
         "type" : "object",
         "properties" : {
           "email" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TrackEventRequest" : {
+        "required" : [ "eventName" ],
+        "type" : "object",
+        "properties" : {
+          "eventName" : {
+            "type" : "string"
+          },
+          "anonymousId" : {
+            "type" : "string"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          }
+        }
+      },
+      "ApiResponseVoid" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "object"
+          },
+          "timestamp" : {
             "type" : "string"
           }
         }

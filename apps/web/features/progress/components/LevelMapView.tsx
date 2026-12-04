@@ -60,7 +60,7 @@ export function LevelMapView({
       {continueInfo?.algorithmSlug && (
         <div className="p-4 rounded-xl border border-primary/40 bg-primary/10 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <span className="text-xs font-mono uppercase tracking-wider text-primary">
+            <span className="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-300 font-semibold">
               Continue Where You Left Off
             </span>
             <p className="text-sm font-semibold">

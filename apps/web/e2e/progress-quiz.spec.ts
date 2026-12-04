@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 const contentDir = path.resolve(process.cwd(), "../../content/algorithms");
 
@@ -269,5 +270,83 @@ test.describe("Phase 5 Guest Progression, Roadmap & Graded Quiz E2E", () => {
     await expect(
       page.getByRole("button", { name: "Merge Sort, level 1, 0 stars, unlocked" })
     ).toBeVisible();
+
+    // 5. Guest signs up and keeps merged progress on /map
+    await page.route("**/api/v1/auth/register", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: { message: "Check your email to verify your account." },
+        }),
+      });
+    });
+
+    await page.getByRole("tab", { name: "DSA World" }).click();
+    await page.getByRole("link", { name: "Save Progress" }).click();
+    await expect(page).toHaveURL(/\/signup/);
+    await page.goto("/map");
+    await expect(
+      page.getByRole("button", { name: "Binary Search, level 1, 2 stars, completed" })
+    ).toBeVisible();
+  });
+
+  test("map passes axe accessibility audit and works at 375px mobile width", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.route("**/api/v1/progress/map*", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: [
+            {
+              levelSlug: "binary-search",
+              title: "Binary Search",
+              algorithmSlug: "binary-search",
+              category: "Searching",
+              difficulty: "beginner",
+              sortOrder: 1,
+              prerequisites: [],
+              status: "UNLOCKED",
+              stars: 0,
+              bestScore: 0,
+              nextStep: "concept",
+              comingSoon: false,
+              contentUpdated: false,
+            },
+          ],
+        }),
+      });
+    });
+    await page.route("**/api/v1/progress/continue", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            hasProgress: false,
+            algorithmSlug: "binary-search",
+            title: "Binary Search",
+            worldSlug: "dsa",
+            nextStage: "concept",
+            stars: 0,
+            status: "UNLOCKED",
+          },
+        }),
+      });
+    });
+
+    await page.goto("/map");
+    await page.getByRole("button", { name: "Switch to list view" }).click();
+    await expect(page.getByRole("list", { name: "DSA level list" })).toBeVisible();
+
+    const axeResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    const seriousOrCritical = axeResults.violations.filter(
+      (v) => v.impact === "critical" || v.impact === "serious"
+    );
+    expect(seriousOrCritical).toEqual([]);
   });
 });

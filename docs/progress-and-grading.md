@@ -15,6 +15,8 @@
 | **2 ★★**  | Quiz score `>= 85%` (`twoStarMinScore`)                                    |
 | **3 ★★★** | Quiz score `== 100%` (`threeStarMinScore`) **and** `practice_done == true` |
 
+> **Note (Phase 5 → Phase 7)**: Because the server-graded Practice Judge is built in **Phase 7**, `practice_done` is not automatically awarded by coding submissions yet. Maximum reachable stars through quizzes alone in Phase 5 is **2 stars**; 3 stars become reachable once Phase 7 Practice Judge is complete.
+
 ### Anti-Cheat & Resilience
 
 - **Zero Answer Leakage**: `POST /api/v1/quizzes/{algorithmSlug}/attempts` shuffles both questions and options, persists the permutation in `quiz_attempts`, and omits `correctOptionKey` and `explanation`.

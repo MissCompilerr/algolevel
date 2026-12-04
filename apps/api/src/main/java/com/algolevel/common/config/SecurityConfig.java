@@ -60,6 +60,7 @@ public class SecurityConfig {
                         new AntPathRequestMatcher("/api/v1/auth/reset-password", "POST"),
                         new AntPathRequestMatcher("/api/v1/auth/oauth2/**"),
                         new AntPathRequestMatcher("/api/v1/guest/**"),
+                        new AntPathRequestMatcher("/api/v1/analytics/events"),
                         new AntPathRequestMatcher("/api/v1/progress/**"),
                         new AntPathRequestMatcher("/api/v1/quizzes/**"),
                         request -> {
@@ -111,6 +112,7 @@ public class SecurityConfig {
                                                 "/api/v1/auth/reset-password",
                                                 "/api/v1/auth/oauth2/google",
                                                 "/api/v1/guest/session",
+                                                "/api/v1/analytics/events",
                                                 "/api/v1/progress/**",
                                                 "/api/v1/quizzes/**")
                                         .permitAll()
