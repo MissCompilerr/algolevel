@@ -4,56 +4,49 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import MapPage from "@/app/map/page";
 import AlgorithmDetailPage from "@/app/algorithms/[slug]/page";
 import * as contentHooks from "../hooks/useContentApi";
+import * as progressHooks from "@/features/progress/hooks/useProgressApi";
 
 vi.mock("next/navigation", () => ({
   useParams: () => ({ slug: "binary-search" }),
 }));
 
-describe("Content Pages", () => {
+describe("Content & Level Map Pages", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("renders /map with DSA and DAA worlds and level links", () => {
-    vi.spyOn(contentHooks, "useWorldsWithLevels").mockReturnValue({
+  it("renders /map winding road, list view toggle, continue banner, and guest prompt", () => {
+    vi.spyOn(progressHooks, "useProgressMap").mockReturnValue({
       data: [
         {
-          world: {
-            slug: "dsa",
-            title: "Data Structures & Algorithms",
-            description: "Core structures",
-            sortOrder: 1,
-          },
-          levels: [
-            {
-              slug: "binary-search",
-              title: "Binary Search",
-              algorithmSlug: "binary-search",
-              category: "Searching",
-              difficulty: "beginner",
-              sortOrder: 1,
-              prerequisites: [],
-            },
-          ],
+          levelSlug: "binary-search",
+          title: "Binary Search",
+          algorithmSlug: "binary-search",
+          category: "Searching",
+          difficulty: "beginner",
+          sortOrder: 1,
+          prerequisites: [],
+          status: "COMPLETED",
+          stars: 2,
+          bestScore: 100,
+          nextStep: "completed",
+          comingSoon: false,
+          contentUpdated: false,
         },
         {
-          world: {
-            slug: "daa",
-            title: "Design & Analysis of Algorithms",
-            description: "Paradigms",
-            sortOrder: 2,
-          },
-          levels: [
-            {
-              slug: "merge-sort",
-              title: "Merge Sort",
-              algorithmSlug: "merge-sort",
-              category: "Divide and Conquer",
-              difficulty: "intermediate",
-              sortOrder: 1,
-              prerequisites: ["binary-search"],
-            },
-          ],
+          levelSlug: "bfs",
+          title: "Breadth-First Search",
+          algorithmSlug: "bfs",
+          category: "Graphs",
+          difficulty: "beginner",
+          sortOrder: 2,
+          prerequisites: [],
+          status: "UNLOCKED",
+          stars: 0,
+          bestScore: 0,
+          nextStep: "concept",
+          comingSoon: false,
+          contentUpdated: false,
         },
       ],
       error: null,
@@ -61,30 +54,50 @@ describe("Content Pages", () => {
       isError: false,
       isFetching: false,
       refetch: vi.fn(),
-    } as unknown as ReturnType<typeof contentHooks.useWorldsWithLevels>);
+    } as unknown as ReturnType<typeof progressHooks.useProgressMap>);
+
+    vi.spyOn(progressHooks, "useContinueProgress").mockReturnValue({
+      data: {
+        hasProgress: true,
+        algorithmSlug: "bfs",
+        title: "Breadth-First Search",
+        worldSlug: "dsa",
+        nextStage: "concept",
+        stars: 0,
+        status: "UNLOCKED",
+      },
+    } as unknown as ReturnType<typeof progressHooks.useContinueProgress>);
 
     render(<MapPage />);
 
     expect(screen.getByText("Algorithm Map")).toBeInTheDocument();
-    expect(screen.getByText("Data Structures & Algorithms")).toBeInTheDocument();
-    expect(screen.getByText("Design & Analysis of Algorithms")).toBeInTheDocument();
-    expect(screen.getByText("Binary Search")).toBeInTheDocument();
-    expect(screen.getByText("Merge Sort")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Binary Search/i })).toHaveAttribute(
-      "href",
-      "/algorithms/binary-search"
+    expect(screen.getByText(/Continue Where You Left Off/i)).toBeInTheDocument();
+    expect(screen.getByText(/Sign up to keep your stars/i)).toBeInTheDocument();
+
+    // Open popover for Binary Search
+    fireEvent.click(
+      screen.getByRole("button", { name: "Binary Search, level 1, 2 stars, completed" })
     );
+    expect(screen.getByRole("dialog", { name: "Binary Search details" })).toBeInTheDocument();
+
+    // Switch to accessible List View
+    fireEvent.click(screen.getByRole("button", { name: "Switch to list view" }));
+    expect(screen.getByRole("list", { name: "DSA level list" })).toBeInTheDocument();
   });
 
   it("renders /map error state when loading fails", () => {
-    vi.spyOn(contentHooks, "useWorldsWithLevels").mockReturnValue({
+    vi.spyOn(progressHooks, "useProgressMap").mockReturnValue({
       data: undefined,
-      error: new Error("Failed to load worlds (HTTP 503)"),
+      error: new Error("Failed to load map (HTTP 503)"),
       isLoading: false,
       isError: true,
       isFetching: false,
       refetch: vi.fn(),
-    } as unknown as ReturnType<typeof contentHooks.useWorldsWithLevels>);
+    } as unknown as ReturnType<typeof progressHooks.useProgressMap>);
+
+    vi.spyOn(progressHooks, "useContinueProgress").mockReturnValue({
+      data: undefined,
+    } as unknown as ReturnType<typeof progressHooks.useContinueProgress>);
 
     render(<MapPage />);
 
