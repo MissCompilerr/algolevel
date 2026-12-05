@@ -79,9 +79,13 @@ This document records empirical benchmarks, divergence debugger reliability eval
 ## 3. Uptime Monitoring Log
 
 - **Provider**: Better Stack Uptime (`t645896`, 3-minute check interval)
-- **Status**: Active (`Up` — Phase 1 placeholder monitor on `https://github.com/MissCompilerr/algolevel`)
-- **Monitoring Start Date**: `2026-12-01`
-- **Target Endpoint (Phase 29+ Cutover)**: `GET /api/v1/ping` (keyword `"UP"`) and `GET /status`
+- **First-Deploy Date**: `2026-12-05` (UTC) / `2026-12-06` (IST)
+- **Production Stack**:
+  - **API (Render)**: `https://algolevel.onrender.com` (`GET /api/v1/ping` → `200 OK`, `status: "UP"`, `GET /api/v1/worlds` → `200 OK`)
+  - **Database (Neon PostgreSQL)**: `ap-southeast-1` (`Flyway V1–V8` applied)
+  - **Cache / Rate Limit (Upstash Redis)**: `smooth-locust-198406.upstash.io:6379` (TLS `PING` → `PONG`)
+  - **Web (Vercel)**: `https://algo-level-gqurf1hs4-shivani-s05.vercel.app` (deployed; disable Preview/Deployment Protection for public `/status` checks)
+- **Target Endpoints**: `GET https://algolevel.onrender.com/api/v1/ping` (keyword `"UP"`) and `GET <vercel-prod-url>/status`
 - **Details**: See [`docs/uptime-monitoring.md`](./uptime-monitoring.md).
 
 ---
