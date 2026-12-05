@@ -97,9 +97,11 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Date**: 2026-12-02
 - **Note**: Recorded prior to Phase 8 Redis caching (`@Cacheable` / TTL invalidation).
 - **Local H2 Integration Run (`ContentPipelineIntegrationTest`)**: `0.462 s` total for full `ContentSyncService` seeding (3 algorithms: `binary-search`, `bfs`, `merge-sort`), duplicate-sync idempotency check, version increment check, immutability rejection, and `GET /api/v1/algorithms/{slug}/quiz` answer-stripping check.
-- **Production / Staging Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/worlds/dsa/levels`, `GET /api/v1/algorithms/binary-search`, `GET /api/v1/algorithms/binary-search/quiz`)**:
-  - k6 script added at `perf/content-baseline.js` (`k6 run -e BASE_URL=https://api.staging.algorhythm.jo3.org perf/content-baseline.js`).
-  - `p50` / `p95` pending execution on a host with `k6` installed (not installed locally on this machine) before enabling Phase 8 Redis caching.
+- **Local Docker PostgreSQL Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/worlds/dsa/levels`, `GET /api/v1/algorithms/binary-search`, `GET /api/v1/algorithms/binary-search/quiz`)**:
+  - **Date**: 2026-12-05 (`k6 run perf/content-baseline.js`, `5` VUs for `20s`, `175` iterations, `700` HTTP requests against local `algolevel-api` + `algolevel-postgres`).
+  - **Checks**: `875 / 875` (`100.00%` passed — `worlds 200`, `dsa levels 200`, `binary-search 200`, `quiz 200`, `quiz leaks zero answers`).
+  - **Error Rate**: `0.00%` (`0` failed out of `700`).
+  - **Latency (`http_req_duration`)**: `avg = 18.82 ms`, `min = 4.93 ms`, **`p50 (med) = 12.61 ms`**, `p90 = 26.03 ms`, **`p95 = 29.25 ms`**, `max = 331.85 ms` (`34.48 req/s`).
 - **Phase 3 Gap Closure Checks (2026-12-03 / 2026-12-04)**:
   - `ci-content.yml` on `main` (`174bbc6`, run `47097711809`) **passed** (`Validate algorithm JSON schemas & rules: success`, `Run Python reference solutions & trace semantic state vars: success`).
   - `ci-api.yml` on `main` (`174bbc6`, run `47097711708`) **passed** (`Backend Test, Lint & Coverage: success`).
