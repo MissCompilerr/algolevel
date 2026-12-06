@@ -13,13 +13,21 @@ import {
   CheckCircle2,
   Clock,
   GitCompare,
+  Share2,
+  Check,
 } from "lucide-react";
 import type { SupportedLanguage } from "@/features/content";
 import { useTraceRunner } from "../hooks/useTraceRunner";
+import {
+  decodeSnippetFromHash,
+  encodeSnippetToHash,
+  trackDebugEvent,
+} from "../lib/debug-analytics";
 import { compareTracesTwoStage, type DivergenceReport } from "../lib/divergence-engine";
 import { traceToFrames } from "../lib/trace-to-frames";
 import { DebugInspectorPanels } from "./DebugInspectorPanels";
 import { DivergenceBanner } from "./DivergenceBanner";
+import { DryRunTable } from "./DryRunTable";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -82,6 +90,7 @@ export function CodeEditorPanel({
   const [stdin, setStdin] = useState("");
   const [showStdin, setShowStdin] = useState(false);
   const [divergence, setDivergence] = useState<DivergenceReport | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const editorRef = useRef<MonacoEditorHandle | null>(null);
   const decorationsRef = useRef<{ clear: () => void } | null>(null);
@@ -114,8 +123,24 @@ export function CodeEditorPanel({
           // Ignore storage quota/privacy-mode errors
         }
       }
+      const shared = decodeSnippetFromHash(window.location.hash);
+      if (shared) {
+        next[shared.lang] = shared.code;
+        setActiveLang(shared.lang);
+      }
     }
     setCodeByLang(next);
+
+    if (typeof window === "undefined") return;
+    const onHashChange = () => {
+      const updated = decodeSnippetFromHash(window.location.hash);
+      if (updated) {
+        setCodeByLang((prev) => ({ ...prev, [updated.lang]: updated.code }));
+        setActiveLang(updated.lang);
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, [actorId, algorithmSlug, starterCode]);
 
   // Apply active, error, and changed-variable line decorations in Monaco
@@ -211,18 +236,57 @@ export function CodeEditorPanel({
 
   const handleRunTrace = async () => {
     setDivergence(null);
-    await run(codeByLang.python, stdin);
+    const res = await run(codeByLang.python, stdin);
+    void trackDebugEvent("debug_run", {
+      algorithmSlug,
+      status: res.status,
+      stepCount: res.meta.stepCount,
+    });
+    if (res.status !== "ok") {
+      void trackDebugEvent("debug_error", {
+        algorithmSlug,
+        status: res.status,
+        errorType: res.error?.type ?? res.status,
+      });
+    }
   };
 
   const handleCheckDivergence = async () => {
     if (!referenceCode) return;
     const studentRes = await run(codeByLang.python, stdin);
     const refRes = await runSilent(referenceCode, stdin);
-    setDivergence(
-      compareTracesTwoStage(studentRes, refRes, {
-        semanticVars,
-      })
-    );
+    const report = compareTracesTwoStage(studentRes, refRes, {
+      semanticVars,
+    });
+    setDivergence(report);
+    void trackDebugEvent("debug_run", {
+      algorithmSlug,
+      status: studentRes.status,
+      stepCount: studentRes.meta.stepCount,
+      mode: "divergence",
+    });
+    if (report.hasDivergence) {
+      void trackDebugEvent("divergence_shown", {
+        algorithmSlug,
+        line: report.line,
+        variable: report.variable,
+        stage: report.stage,
+      });
+    }
+  };
+
+  const handleShareSnippet = async () => {
+    if (typeof window === "undefined") return;
+    const hash = encodeSnippetToHash(activeLang, codeByLang[activeLang]);
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    window.history.replaceState(null, "", hash);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
   };
 
   const currentTab = LANGUAGE_TABS.find((t) => t.key === activeLang) ?? LANGUAGE_TABS[0]!;
@@ -260,6 +324,15 @@ export function CodeEditorPanel({
           >
             <Terminal className="h-3.5 w-3.5" />
             <span>{showStdin ? "Hide stdin" : "stdin"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleShareSnippet()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-secondary text-secondary-foreground text-xs font-medium hover:bg-secondary/80"
+          >
+            {copiedShare ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+            <span>{copiedShare ? "Copied Link" : "Share"}</span>
           </button>
 
           <button
@@ -397,7 +470,15 @@ export function CodeEditorPanel({
       )}
 
       {result && status !== "running" && (
-        <DebugInspectorPanels result={result} player={player} themeMode={vizThemeMode} />
+        <>
+          <DebugInspectorPanels result={result} player={player} themeMode={vizThemeMode} />
+          <DryRunTable
+            result={result}
+            divergence={divergence}
+            currentStepIndex={player.currentIndex}
+            onJumpToStep={(idx) => player.jump(idx)}
+          />
+        </>
       )}
     </div>
   );

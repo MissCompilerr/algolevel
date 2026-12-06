@@ -840,9 +840,9 @@ export interface components {
             url?: string;
         };
         CsrfToken: {
-            headerName?: string;
             parameterName?: string;
             token?: string;
+            headerName?: string;
         };
         ApiResponseCsrfTokenResponse: {
             success?: boolean;

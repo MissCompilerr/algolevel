@@ -108,7 +108,16 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 10. Monorepo Map (`algolevel/`)
+## 10. Phase 6 Additions (Code Editor, Animation Debug Mode & Divergence Debugger)
+
+- **Pyodide Web Worker Tracer (`ADR-017`)**: Lazy-loaded browser Pyodide `v0.27.4` worker (`sys.settrace` scoped to `/tmp/user_code.py`), `"ready"` handshake separating cold load (`7,608 ms` cold / `2,025 ms` cached) from the `5,000 ms` `worker.terminate()` kill switch (`5,018 ms` verified in Chromium), and 3-program exact parity with `services/tracer/harness.py`.
+- **Monaco Playground & Debug UI**: `next/dynamic` Monaco editor (`Python`/`Java`/`C++` tabs, `localStorage` autosave, `#snippet=` URL sharing), `useTraceRunner` sandbox hook, CSP headers (`docs/security-notes.md`), active/error/changed Monaco line decorations, D3 `ArrayRenderer`, scalar chips, `dict` tables, call stack, cumulative `stdout`, and failure-mode playback.
+- **Two-Stage Divergence Engine & 53-Case Corpus**: Stage 1 output gate + Stage 2 variable-normalized semantic checkpoint alignment (`two_stage_divergence.py` & `divergence-engine.ts`), `DivergenceBanner` (`"Jump to step"` + side-by-side `"Yours vs Reference"`), and CI corpus evaluation (`31` correct, `22` buggy → **1.00 precision / 1.00 recall**).
+- **Dry-Run Table & Analytics (`docs/debug-mode.md`)**: Per-step variable table with Markdown/CSV/Print export plus `debug_run`, `debug_error`, and `divergence_shown` analytics ingestion.
+
+---
+
+## 11. Monorepo Map (`algolevel/`)
 
 - `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)
 - `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests
