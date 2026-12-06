@@ -7,6 +7,7 @@ on:
       - "docs/schemas/algorithm.v1.json"
       - "scripts/validate-content.mjs"
       - "scripts/run-reference-tracer.py"
+      - "services/tracer/**"
       - ".github/workflows/ci-content.yml"
   push:
     branches:
@@ -42,4 +43,9 @@ jobs:
 
       - name: Run Python reference solutions & trace semantic state vars
         run: python3 scripts/run-reference-tracer.py
+
+      - name: Run Python tracer & two-stage divergence corpus evaluation
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest services/tracer -v
 

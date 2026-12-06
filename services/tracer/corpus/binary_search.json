@@ -1,0 +1,108 @@
+{
+  "slug": "binary-search",
+  "entrypoint": "binary_search",
+  "correct": [
+    {
+      "name": "canonical_iterative",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = lo + (hi - lo) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "left_right_names",
+      "code": "def binary_search(nums, target):\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "half_open_interval",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return -1\n"
+    },
+    {
+      "name": "closed_lt_with_postcheck",
+      "code": "def binary_search(nums, target):\n    if not nums:\n        return -1\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo if nums[lo] == target else -1\n"
+    },
+    {
+      "name": "recursive_helper",
+      "code": "def binary_search(nums, target):\n    def go(lo, hi):\n        if lo > hi:\n            return -1\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            return go(mid + 1, hi)\n        return go(lo, mid - 1)\n    return go(0, len(nums) - 1)\n"
+    },
+    {
+      "name": "bitwise_mid",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) >> 1\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "swapped_branch_order",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] > target:\n            hi = mid - 1\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            return mid\n    return -1\n"
+    },
+    {
+      "name": "temp_value_var",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        val = nums[mid]\n        if val == target:\n            return mid\n        elif val < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "sentinel_two_pointer",
+      "code": "def binary_search(nums, target):\n    lo, hi = -1, len(nums)\n    while lo + 1 < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] <= target:\n            lo = mid\n        else:\n            hi = mid\n    return lo if 0 <= lo < len(nums) and nums[lo] == target else -1\n"
+    },
+    {
+      "name": "step_counter_extra_var",
+      "code": "def binary_search(nums, target):\n    lo, hi, steps = 0, len(nums) - 1, 0\n    while lo <= hi:\n        steps += 1\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "bisect_left_module",
+      "code": "import bisect\ndef binary_search(nums, target):\n    idx = bisect.bisect_left(nums, target)\n    return idx if idx < len(nums) and nums[idx] == target else -1\n"
+    },
+    {
+      "name": "upper_mid_biased",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi + 1) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "early_empty_guard",
+      "code": "def binary_search(nums, target):\n    if len(nums) == 0:\n        return -1\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = lo + ((hi - lo) >> 1)\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "short_names_l_r",
+      "code": "def binary_search(nums, target):\n    l, r = 0, len(nums) - 1\n    while l <= r:\n        m = (l + r) // 2\n        if nums[m] == target:\n            return m\n        if nums[m] < target:\n            l = m + 1\n        else:\n            r = m - 1\n    return -1\n"
+    },
+    {
+      "name": "inline_match_check",
+      "code": "def binary_search(nums, target):\n    lo = 0\n    hi = len(nums) - 1\n    ans = -1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            ans = mid\n            break\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return ans\n"
+    }
+  ],
+  "buggy": [
+    {
+      "name": "missing_eq_in_while",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "forgot_plus_one_infinite_loop",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "forgot_minus_one",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return -1\n"
+    },
+    {
+      "name": "inverted_comparison",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] > target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "operator_precedence_mid",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = lo + hi // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "returns_value_instead_of_index",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return nums[mid]\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "lo_starts_at_one",
+      "code": "def binary_search(nums, target):\n    lo, hi = 1, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "hi_starts_len_minus_two",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 2\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "hi_len_with_le_index_error",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums)\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    },
+    {
+      "name": "returns_zero_when_not_found",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return 0\n"
+    }
+  ]
+}

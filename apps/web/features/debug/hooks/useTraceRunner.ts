@@ -69,6 +69,19 @@ export function useTraceRunner(options: UseTraceRunnerOptions = {}) {
     [getClient, maxStdinChars, maxSteps, timeoutMs]
   );
 
+  const runSilent = useCallback(
+    async (code: string, stdin = ""): Promise<TraceResult> => {
+      const boundedStdin = stdin.length > maxStdinChars ? stdin.slice(0, maxStdinChars) : stdin;
+      return getClient().runTrace({
+        code,
+        stdin: boundedStdin,
+        maxSteps,
+        timeoutMs,
+      });
+    },
+    [getClient, maxStdinChars, maxSteps, timeoutMs]
+  );
+
   const cancel = useCallback(() => {
     runCounterRef.current += 1;
     clientRef.current?.dispose();
@@ -83,6 +96,7 @@ export function useTraceRunner(options: UseTraceRunnerOptions = {}) {
 
   return {
     run,
+    runSilent,
     cancel,
     reset,
     status,

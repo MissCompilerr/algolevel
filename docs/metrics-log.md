@@ -74,6 +74,19 @@ This document records empirical benchmarks, divergence debugger reliability eval
 2. **Track Variable Roles, Not Hardcoded Names**: Normalize `left`/`right` ↔ `lo`/`hi` or compare array-access indices (`arr[mid]`) rather than raw `lo`/`hi` bounds.
 3. **Multi-Input Test Suite**: Bug #4 (`lo < hi` without post-check) proves divergence checks must run across edge targets (first element, last element, missing element).
 
+### 2.3 Phase 6 Two-Stage Divergence Corpus Evaluation (`services/tracer/evaluate_corpus.py`)
+
+**Date**: 2026-12-06  
+**Engine**: `services/tracer/two_stage_divergence.py` (Stage 1 output comparison on `reference.test_inputs` -> Stage 2 semantic-checkpoint alignment with variable normalization)  
+**CI Gate**: `.github/workflows/ci-content.yml` (`python3 -m pytest services/tracer -v`)
+
+| Algorithm       | Correct Variants | Buggy Variants |     TP |    FP |     TN |    FN | Precision |   Recall |
+| --------------- | ---------------: | -------------: | -----: | ----: | -----: | ----: | --------: | -------: |
+| `binary-search` |               15 |             10 |     10 |     0 |     15 |     0 |  **1.00** | **1.00** |
+| `merge-sort`    |                8 |              6 |      6 |     0 |      8 |     0 |  **1.00** | **1.00** |
+| `bfs`           |                8 |              6 |      6 |     0 |      8 |     0 |  **1.00** | **1.00** |
+| **Total**       |           **31** |         **22** | **22** | **0** | **31** | **0** |  **1.00** | **1.00** |
+
 ---
 
 ## 3. Uptime Monitoring Log

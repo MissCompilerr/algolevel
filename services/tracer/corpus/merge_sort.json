@@ -1,0 +1,64 @@
+{
+  "slug": "merge-sort",
+  "entrypoint": "merge_sort",
+  "correct": [
+    {
+      "name": "canonical_recursive",
+      "code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged\n"
+    },
+    {
+      "name": "renamed_res_list",
+      "code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    m = len(nums) // 2\n    l = merge_sort(nums[:m])\n    r = merge_sort(nums[m:])\n    res = []\n    i = j = 0\n    while i < len(l) and j < len(r):\n        if l[i] <= r[j]:\n            res.append(l[i])\n            i += 1\n        else:\n            res.append(r[j])\n            j += 1\n    return res + l[i:] + r[j:]\n"
+    },
+    {
+      "name": "strict_lt_merge",
+      "code": "def merge_sort(nums):\n    if len(nums) < 2:\n        return list(nums)\n    mid = len(nums) >> 1\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    out = []\n    i, j = 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] < right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    out.extend(left[i:])\n    out.extend(right[j:])\n    return out\n"
+    },
+    {
+      "name": "bottom_up_iterative",
+      "code": "def merge_sort(nums):\n    arr = list(nums)\n    width = 1\n    n = len(arr)\n    while width < n:\n        for start in range(0, n, 2 * width):\n            mid = min(start + width, n)\n            end = min(start + 2 * width, n)\n            left, right = arr[start:mid], arr[mid:end]\n            i = j = 0\n            k = start\n            while i < len(left) and j < len(right):\n                if left[i] <= right[j]:\n                    arr[k] = left[i]\n                    i += 1\n                else:\n                    arr[k] = right[j]\n                    j += 1\n                k += 1\n            while i < len(left):\n                arr[k] = left[i]\n                i += 1\n                k += 1\n            while j < len(right):\n                arr[k] = right[j]\n                j += 1\n                k += 1\n        width *= 2\n    return arr\n"
+    },
+    {
+      "name": "helper_function_split",
+      "code": "def _m(a, b):\n    out = []\n    i = j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i]); i += 1\n        else:\n            out.append(b[j]); j += 1\n    return out + a[i:] + b[j:]\ndef merge_sort(nums):\n    if len(nums) <= 1: return list(nums)\n    mid = len(nums) // 2\n    return _m(merge_sort(nums[:mid]), merge_sort(nums[mid:]))\n"
+    },
+    {
+      "name": "sorted_builtin_wrapper",
+      "code": "def merge_sort(nums):\n    return sorted(nums)\n"
+    },
+    {
+      "name": "empty_guard_early",
+      "code": "def merge_sort(nums):\n    if not nums or len(nums) == 1:\n        return list(nums)\n    mid = len(nums) // 2\n    l = merge_sort(nums[:mid])\n    r = merge_sort(nums[mid:])\n    merged = []\n    while l and r:\n        merged.append(l.pop(0) if l[0] <= r[0] else r.pop(0))\n    return merged + l + r\n"
+    },
+    {
+      "name": "reversed_slices_then_merge",
+      "code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    right = merge_sort(nums[mid:])\n    left = merge_sort(nums[:mid])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i]); i += 1\n        else:\n            merged.append(right[j]); j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged\n"
+    }
+  ],
+  "buggy": [
+    {
+      "name": "descending_comparison",
+      "code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] >= right[j]:\n            merged.append(left[i]); i += 1\n        else:\n            merged.append(right[j]); j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged\n"
+    },
+    {
+      "name": "forgot_remaining_tail",
+      "code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i]); i += 1\n        else:\n            merged.append(right[j]); j += 1\n    return merged\n"
+    },
+    {
+      "name": "off_by_one_slice",
+      "code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid + 1:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i]); i += 1\n        else:\n            merged.append(right[j]); j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged\n"
+    },
+    {
+      "name": "missing_base_case_recursion",
+      "code": "def merge_sort(nums):\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    return left + right\n"
+    },
+    {
+      "name": "forgot_increment_i",
+      "code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n        else:\n            merged.append(right[j]); j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged\n"
+    },
+    {
+      "name": "returns_unsorted_input",
+      "code": "def merge_sort(nums):\n    return list(nums)\n"
+    }
+  ]
+}

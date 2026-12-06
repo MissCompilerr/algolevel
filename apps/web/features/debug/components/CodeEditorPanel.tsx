@@ -4,11 +4,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { usePlayer } from "@algolevel/viz";
-import { Play, RotateCcw, Square, Terminal, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import {
+  Play,
+  RotateCcw,
+  Square,
+  Terminal,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  GitCompare,
+} from "lucide-react";
 import type { SupportedLanguage } from "@/features/content";
 import { useTraceRunner } from "../hooks/useTraceRunner";
+import { compareTracesTwoStage, type DivergenceReport } from "../lib/divergence-engine";
 import { traceToFrames } from "../lib/trace-to-frames";
 import { DebugInspectorPanels } from "./DebugInspectorPanels";
+import { DivergenceBanner } from "./DivergenceBanner";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -25,6 +36,8 @@ const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
 export interface CodeEditorPanelProps {
   algorithmSlug: string;
   starterCode: Record<SupportedLanguage, string>;
+  referenceCode?: string;
+  semanticVars?: string[];
   actorId?: string;
 }
 
@@ -59,6 +72,8 @@ interface MonacoEditorHandle {
 export function CodeEditorPanel({
   algorithmSlug,
   starterCode,
+  referenceCode,
+  semanticVars,
   actorId = "guest",
 }: CodeEditorPanelProps) {
   const { resolvedTheme } = useTheme();
@@ -66,11 +81,12 @@ export function CodeEditorPanel({
   const [codeByLang, setCodeByLang] = useState<Record<SupportedLanguage, string>>(starterCode);
   const [stdin, setStdin] = useState("");
   const [showStdin, setShowStdin] = useState(false);
+  const [divergence, setDivergence] = useState<DivergenceReport | null>(null);
 
   const editorRef = useRef<MonacoEditorHandle | null>(null);
   const decorationsRef = useRef<{ clear: () => void } | null>(null);
 
-  const { run, cancel, reset, status, isRunning, result, error } = useTraceRunner();
+  const { run, runSilent, cancel, reset, status, isRunning, result, error } = useTraceRunner();
 
   const frameResult = useMemo(
     () =>
@@ -147,12 +163,14 @@ export function CodeEditorPanel({
       });
     }
 
-    if (error?.line && error.line > 0 && error.line !== activeLine) {
+    const divLine = divergence?.hasDivergence ? divergence.line : null;
+    const redLine = error?.line ?? divLine;
+    if (redLine && redLine > 0 && redLine !== activeLine) {
       nextDecorations.push({
         range: {
-          startLineNumber: error.line,
+          startLineNumber: redLine,
           startColumn: 1,
-          endLineNumber: error.line,
+          endLineNumber: redLine,
           endColumn: 1,
         },
         options: {
@@ -163,7 +181,7 @@ export function CodeEditorPanel({
     }
 
     decorationsRef.current = editor.createDecorationsCollection(nextDecorations);
-  }, [activeLang, error?.line, player.currentFrame]);
+  }, [activeLang, divergence?.hasDivergence, divergence?.line, error?.line, player.currentFrame]);
 
   const handleCodeChange = (value: string | undefined) => {
     const updated = value ?? "";
@@ -187,7 +205,24 @@ export function CodeEditorPanel({
         // Ignore storage errors
       }
     }
+    setDivergence(null);
     reset();
+  };
+
+  const handleRunTrace = async () => {
+    setDivergence(null);
+    await run(codeByLang.python, stdin);
+  };
+
+  const handleCheckDivergence = async () => {
+    if (!referenceCode) return;
+    const studentRes = await run(codeByLang.python, stdin);
+    const refRes = await runSilent(referenceCode, stdin);
+    setDivergence(
+      compareTracesTwoStage(studentRes, refRes, {
+        semanticVars,
+      })
+    );
   };
 
   const currentTab = LANGUAGE_TABS.find((t) => t.key === activeLang) ?? LANGUAGE_TABS[0]!;
@@ -246,15 +281,28 @@ export function CodeEditorPanel({
               <span>Stop</span>
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={!isPython}
-              onClick={() => void run(codeByLang.python, stdin)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Play className="h-3.5 w-3.5" />
-              <span>Run &amp; Trace</span>
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={!isPython}
+                onClick={() => void handleRunTrace()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Play className="h-3.5 w-3.5" />
+                <span>Run &amp; Trace</span>
+              </button>
+              {referenceCode && (
+                <button
+                  type="button"
+                  disabled={!isPython}
+                  onClick={() => void handleCheckDivergence()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-secondary text-secondary-foreground text-xs font-medium hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <GitCompare className="h-3.5 w-3.5" />
+                  <span>Check Divergence</span>
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -342,6 +390,10 @@ export function CodeEditorPanel({
             </p>
           )}
         </div>
+      )}
+
+      {divergence && status !== "running" && (
+        <DivergenceBanner report={divergence} onJumpToStep={(idx) => player.jump(idx)} />
       )}
 
       {result && status !== "running" && (
