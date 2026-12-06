@@ -27,7 +27,7 @@ AlgoLevel is organized as a clean, production-grade monorepo:
 ```mermaid
 flowchart TD
     subgraph Client ["Client Layer"]
-        Web["Next.js 14 Web Frontend<br/>(apps/web :3000)"]
+        Web["Next.js 15 Web Frontend<br/>(apps/web :3000 + Pyodide Worker)"]
     end
 
     subgraph Gateway ["Public Edge & Ingress"]
@@ -59,7 +59,7 @@ For in-depth architectural design decisions and package boundaries, see [docs/ar
 
 | Service           | Port   | Description                   | Ingress / Visibility      |
 | ----------------- | ------ | ----------------------------- | ------------------------- |
-| **Web Frontend**  | `3000` | Next.js 14 Web Application    | Public / Browser          |
+| **Web Frontend**  | `3000` | Next.js 15 Web Application    | Public / Browser          |
 | **Backend API**   | `8080` | Spring Boot REST API          | Public / Browser          |
 | **API Debug**     | `5005` | JVM JDWP Remote Debugger      | Developer Localhost       |
 | **PostgreSQL**    | `5432` | Primary Database              | Monorepo / Internal       |
@@ -120,3 +120,22 @@ make reset-db      # Recreate database and rerun Flyway migrations
 
 1. **Never expose Piston directly to the browser**: All client executions must be routed through the authenticated and rate-limited Spring Boot gateway. The `piston-network` Docker network is marked `internal: true`.
 2. **No business logic in controllers**: Keep API controllers thin; orchestrate domain logic in modular services. ArchUnit tests enforce this constraint.
+
+---
+
+## 6. Release & Phase Status
+
+- **Live Web**: [https://algo-level.vercel.app](https://algo-level.vercel.app) (Vercel, same-origin `/api/*` proxy)
+- **Live API**: [https://algolevel.onrender.com](https://algolevel.onrender.com) (Render Singapore + Neon PostgreSQL `ap-southeast-1` + Upstash Redis; uptime monitored via Better Stack since `2026-12-06`)
+
+| Phase         | Scope                                                                                                                                  | Release Tag         | Status      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----------- |
+| **Phase 0–1** | Technical Spikes, Monorepo Foundation, CI/CD, Uptime Monitor                                                                           | `v0.1.0-foundation` | Complete    |
+| **Phase 2**   | PostgreSQL Flyway `V2`–`V5`, JWT + Refresh Rotation, Google OAuth2, Guest Sessions                                                     | —                   | Complete    |
+| **Phase 3**   | Content Engine (`V6`–`V7`), `binary-search`, `bfs`, `merge-sort`, `ci-content.yml`                                                     | `v0.3.0-content`    | Complete    |
+| **Phase 4**   | D3.js Visualization Engine (`Array`, `Graph`, `RecursionTree`), Step Player, Complexity Chart                                          | `v0.4.0-viz`        | Complete    |
+| **Phase 5**   | Level Map (SVG Winding Road), Roadmap Stepper, Quizzes & Star Grading (`V8`)                                                           | `v0.5.0-learning`   | Complete    |
+| **Phase 6**   | Monaco Editor, Pyodide `v0.27.4` Debug Mode (`ADR-017`), Two-Stage Divergence Engine (`1.00`/`1.00` on own test corpus), Dry-Run Table | `v0.6.0-debug`      | Complete    |
+| **Phase 7**   | Practice Problems, `ExecutionPort` Judging, `judging.enabled` Flag & Self-Verification                                                 | `v0.7.0-practice`   | In Progress |
+
+For detailed per-phase engineering notes, see [docs/PROJECT_REVISION_README.md](docs/PROJECT_REVISION_README.md).

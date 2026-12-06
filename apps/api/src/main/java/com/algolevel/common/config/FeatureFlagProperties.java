@@ -16,4 +16,8 @@ public class FeatureFlagProperties {
     public void setFeatures(Map<String, Boolean> features) {
         this.features = features;
     }
+
+    public boolean isEnabled(String key) {
+        return Boolean.TRUE.equals(features.get(key));
+    }
 }
