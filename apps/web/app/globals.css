@@ -60,3 +60,15 @@ body {
 .pulse-amber {
   animation: amberPulse 0.8s ease-in-out;
 }
+
+.algolevel-debug-active-line {
+  background: rgba(59, 130, 246, 0.22);
+}
+
+.algolevel-debug-error-line {
+  background: rgba(239, 68, 68, 0.24);
+}
+
+.algolevel-debug-changed-glyph {
+  border-left: 3px solid rgb(245, 158, 11);
+}

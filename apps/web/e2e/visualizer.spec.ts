@@ -82,6 +82,7 @@ test.describe("Visualizer E2E, Responsive & Accessibility", () => {
     await expect(
       page.getByRole("img", { name: "Breadth-First Search Graph Visualization" })
     ).toBeVisible();
+    await expect(page.getByRole("region", { name: "Interactive Code Playground" })).toBeVisible();
     await expect(page.getByTestId("complexity-fit-label")).toContainText("Looks like O(V + E)");
 
     const axeResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
