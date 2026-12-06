@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
+import { usePlayer } from "@algolevel/viz";
 import { Play, RotateCcw, Square, Terminal, AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import type { SupportedLanguage } from "@/features/content";
 import { useTraceRunner } from "../hooks/useTraceRunner";
+import { traceToFrames } from "../lib/trace-to-frames";
+import { DebugInspectorPanels } from "./DebugInspectorPanels";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -35,6 +38,24 @@ function buildStorageKey(actorId: string, slug: string, lang: SupportedLanguage)
   return `algolevel:editor:${actorId}:${slug}:${lang}`;
 }
 
+interface MonacoEditorHandle {
+  createDecorationsCollection: (
+    decorations: Array<{
+      range: {
+        startLineNumber: number;
+        startColumn: number;
+        endLineNumber: number;
+        endColumn: number;
+      };
+      options: {
+        isWholeLine?: boolean;
+        className?: string;
+        linesDecorationsClassName?: string;
+      };
+    }>
+  ) => { clear: () => void };
+}
+
 export function CodeEditorPanel({
   algorithmSlug,
   starterCode,
@@ -46,7 +67,20 @@ export function CodeEditorPanel({
   const [stdin, setStdin] = useState("");
   const [showStdin, setShowStdin] = useState(false);
 
+  const editorRef = useRef<MonacoEditorHandle | null>(null);
+  const decorationsRef = useRef<{ clear: () => void } | null>(null);
+
   const { run, cancel, reset, status, isRunning, result, error } = useTraceRunner();
+
+  const frameResult = useMemo(
+    () =>
+      result
+        ? traceToFrames(result)
+        : { frames: [], truncated: false, totalSteps: 0, maxFrames: 2000 },
+    [result]
+  );
+
+  const player = usePlayer(frameResult);
 
   // Hydrate saved code per user/algorithm/language from localStorage
   useEffect(() => {
@@ -67,6 +101,69 @@ export function CodeEditorPanel({
     }
     setCodeByLang(next);
   }, [actorId, algorithmSlug, starterCode]);
+
+  // Apply active, error, and changed-variable line decorations in Monaco
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+
+    decorationsRef.current?.clear();
+    if (activeLang !== "python") {
+      decorationsRef.current = null;
+      return;
+    }
+
+    const nextDecorations: Array<{
+      range: {
+        startLineNumber: number;
+        startColumn: number;
+        endLineNumber: number;
+        endColumn: number;
+      };
+      options: {
+        isWholeLine?: boolean;
+        className?: string;
+        linesDecorationsClassName?: string;
+      };
+    }> = [];
+
+    const activeLine = player.currentFrame?.codeLine;
+    if (activeLine && activeLine > 0) {
+      const hasChanges = (player.currentFrame?.state.changedKeys.length ?? 0) > 0;
+      nextDecorations.push({
+        range: {
+          startLineNumber: activeLine,
+          startColumn: 1,
+          endLineNumber: activeLine,
+          endColumn: 1,
+        },
+        options: {
+          isWholeLine: true,
+          className: player.currentFrame?.state.isErrorStep
+            ? "algolevel-debug-error-line"
+            : "algolevel-debug-active-line",
+          linesDecorationsClassName: hasChanges ? "algolevel-debug-changed-glyph" : undefined,
+        },
+      });
+    }
+
+    if (error?.line && error.line > 0 && error.line !== activeLine) {
+      nextDecorations.push({
+        range: {
+          startLineNumber: error.line,
+          startColumn: 1,
+          endLineNumber: error.line,
+          endColumn: 1,
+        },
+        options: {
+          isWholeLine: true,
+          className: "algolevel-debug-error-line",
+        },
+      });
+    }
+
+    decorationsRef.current = editor.createDecorationsCollection(nextDecorations);
+  }, [activeLang, error?.line, player.currentFrame]);
 
   const handleCodeChange = (value: string | undefined) => {
     const updated = value ?? "";
@@ -96,6 +193,7 @@ export function CodeEditorPanel({
   const currentTab = LANGUAGE_TABS.find((t) => t.key === activeLang) ?? LANGUAGE_TABS[0]!;
   const isPython = activeLang === "python";
   const monacoTheme = resolvedTheme === "light" ? "light" : "vs-dark";
+  const vizThemeMode = resolvedTheme === "light" ? "light" : "dark";
 
   return (
     <div className="space-y-4" data-testid="code-editor-panel">
@@ -179,6 +277,9 @@ export function CodeEditorPanel({
           theme={monacoTheme}
           value={codeByLang[activeLang]}
           onChange={handleCodeChange}
+          onMount={(editor) => {
+            editorRef.current = editor as unknown as MonacoEditorHandle;
+          }}
           options={{
             minimap: { enabled: false },
             fontSize: 13,
@@ -241,6 +342,10 @@ export function CodeEditorPanel({
             </p>
           )}
         </div>
+      )}
+
+      {result && status !== "running" && (
+        <DebugInspectorPanels result={result} player={player} themeMode={vizThemeMode} />
       )}
     </div>
   );
