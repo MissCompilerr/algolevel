@@ -69,7 +69,7 @@ export function buildDryRunTable(
 }
 
 function escapeMarkdown(cell: string): string {
-  return cell.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  return cell.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 
 function escapeCsv(cell: string): string {
