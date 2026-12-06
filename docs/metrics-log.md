@@ -78,7 +78,8 @@ This document records empirical benchmarks, divergence debugger reliability eval
 
 ## 3. Uptime Monitoring Log
 
-- **Provider**: Better Stack Uptime (`t645896`, 3-minute check interval)
+- **Provider**: Better Stack Uptime (`t645896`, **5-minute** check interval)
+- **Monitors Started**: `2026-12-06T13:34:00Z` (`2026-12-06T19:04+05:30` IST)
 - **First-Deploy Date**: `2026-12-05` (UTC) / `2026-12-06` (IST)
 - **Production Stack**:
   - **API (Render)**: `https://algolevel.onrender.com` (`GET /api/v1/ping` → `200 OK`, `status: "UP"`, `GET /api/v1/worlds` → `200 OK`)
