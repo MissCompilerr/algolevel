@@ -26,6 +26,29 @@ const nextConfig = {
       },
     ];
   },
+  async headers() {
+    const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(
+      /\/$/,
+      ""
+    );
+    const csp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
+      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+      "worker-src 'self' blob:",
+      "font-src 'self' data: https://cdn.jsdelivr.net",
+      "img-src 'self' data: blob:",
+      `connect-src 'self' ${apiOrigin} https://cdn.jsdelivr.net`,
+      "frame-ancestors 'none'",
+    ].join("; ");
+
+    return [
+      {
+        source: "/(.*)",
+        headers: [{ key: "Content-Security-Policy", value: csp }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
