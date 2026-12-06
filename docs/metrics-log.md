@@ -122,7 +122,11 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Deployed Render + Neon Uncached Baseline (`https://algolevel.onrender.com`, 2026-12-06)**:
   - **Config**: `k6 run -e BASE_URL=https://algolevel.onrender.com --vus 20 --duration 60s perf/content-baseline.js` (`249` iterations, `996` requests).
   - **Latency (`http_req_duration`)**: `avg = 1.09 s`, `min = 117.96 ms`, **`p50 (med) = 995.54 ms`**, `p90 = 1.80 s`, **`p95 = 2.11 s`**, `max = 5.22 s` (`15.99 req/s`).
-  - **Notes**: `worlds` and `dsa levels` returned `200` (`100%`), while `binary-search` and `quiz` returned `404` (`50%` error rate) because `Dockerfile.api` did not yet copy `./content` for startup sync (fixed in `Dockerfile.api` alongside same-origin `/api/*` rewrite in `next.config.mjs` and `auto-verify-when-mail-disabled` in `prod` profile). Re-run `20`-VU baseline after merging to `main`.
+  - **Notes**: `worlds` and `dsa levels` returned `200` (`100%`), while `binary-search` and `quiz` returned `404` (`50%` error rate) because `Dockerfile.api` did not yet copy `./content` for startup sync (fixed in `Dockerfile.api`).
+- **Deployed Render + Neon Uncached Baseline (Post-Fix `main`, 2026-12-06)**:
+  - **Config**: `k6 run -e BASE_URL=https://algolevel.onrender.com --vus 20 --duration 60s perf/content-baseline.js` (`189` iterations, `756` HTTP requests).
+  - **Checks**: `945 / 945` (`100.00%` passed: `worlds 200`, `dsa levels 200`, `binary-search 200`, `quiz 200`, `quiz leaks zero answers`), `0.00%` error rate (`0 / 756`).
+  - **Latency (`http_req_duration`)**: `avg = 1.49 s`, `min = 128.74 ms`, **`p50 (med) = 1.33 s`**, `p90 = 2.66 s`, **`p95 = 3.29 s`**, `max = 6.26 s` (`11.93 req/s`). (Expectedly crosses local `<250 ms` `p95` threshold on uncached Render free-tier + Neon; serves as the deployed "before" baseline for Phase 8 Redis caching.)
   - **Live Auth Rate-Limit Check (`2026-12-06`)**: `POST https://algolevel.onrender.com/api/v1/auth/login` returned `401 INVALID_CREDENTIALS` on attempts `1–10` and `429 RATE_LIMIT_EXCEEDED` on attempts `11–12`.
 - **Phase 3 Gap Closure Checks (2026-12-03 / 2026-12-04)**:
   - `ci-content.yml` on `main` (`174bbc6`, run `47097711809`) **passed** (`Validate algorithm JSON schemas & rules: success`, `Run Python reference solutions & trace semantic state vars: success`).

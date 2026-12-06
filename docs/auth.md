@@ -63,3 +63,11 @@ To rotate keys:
 1. Generate a new ≥32-byte random secret (`openssl rand -base64 48`).
 2. Update `JWT_SECRET` in the target environment (`staging` / `prod`) and restart the `api` container.
 3. Because access tokens live at most **15 minutes**, existing clients silently obtain a new access token on their next `401` via `/api/v1/auth/refresh` without losing their session.
+
+---
+
+## 5. Known Production Limits
+
+- **Email Verification Disabled Fallback (`auto-verify-when-mail-disabled: true`)**:
+  - In the `prod` profile (`application-prod.yml`), when `MAIL_PASSWORD` / SMTP is not configured, newly registered accounts are automatically marked `email_verified = true` so students can log in immediately without an SMTP provider.
+  - **Known Limit**: Anyone can register with an unverified or arbitrary email address while SMTP is disabled. Before enabling public leaderboards or running the comprehension study (where verified participant identity is required), configure an SMTP provider (`MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`) and set `app.auth.email-verification.auto-verify-when-mail-disabled: false`.
