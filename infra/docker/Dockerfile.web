@@ -1,6 +1,6 @@
 # Multi-stage Dockerfile for Next.js 14 App Router (standalone mode)
 # Stage 1: Dependencies & Builder
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /workspace
 
 # Enable pnpm
@@ -26,7 +26,7 @@ RUN pnpm --filter @algolevel/api-client run generate:api && \
     pnpm --filter @algolevel/web run build
 
 # Stage 2: Minimal production runner
-FROM node:20-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
