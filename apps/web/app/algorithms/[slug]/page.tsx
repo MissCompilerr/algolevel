@@ -367,6 +367,7 @@ export default function AlgorithmDetailPage() {
               </h2>
               <DynamicCodeEditorPanel
                 algorithmSlug={data.slug}
+                referenceCode={data.code.python.source}
                 starterCode={{
                   python: data.code.python.source,
                   java: data.code.java.source,

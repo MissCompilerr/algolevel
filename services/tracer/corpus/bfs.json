@@ -1,0 +1,64 @@
+{
+  "slug": "bfs",
+  "entrypoint": "bfs",
+  "correct": [
+    {
+      "name": "canonical_deque",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    visited = {start}\n    queue = deque([start])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nbr in adj.get(node, []):\n            if nbr not in visited:\n                visited.add(nbr)\n                queue.append(nbr)\n    return order\n"
+    },
+    {
+      "name": "list_queue_pop_zero",
+      "code": "def bfs(adj, start):\n    seen = {start}\n    q = [start]\n    order = []\n    while q:\n        u = q.pop(0)\n        order.append(u)\n        for v in adj.get(u, []):\n            if v not in seen:\n                seen.add(v)\n                q.append(v)\n    return order\n"
+    },
+    {
+      "name": "visited_list_check",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    order = []\n    visited = set()\n    queue = deque([start])\n    visited.add(start)\n    while queue:\n        cur = queue.popleft()\n        order.append(cur)\n        for nxt in adj.get(cur, []):\n            if nxt not in visited:\n                visited.add(nxt)\n                queue.append(nxt)\n    return order\n"
+    },
+    {
+      "name": "level_by_level",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    visited = {start}\n    q = deque([start])\n    order = []\n    while q:\n        for _ in range(len(q)):\n            u = q.popleft()\n            order.append(u)\n            for v in adj.get(u, []):\n                if v not in visited:\n                    visited.add(v)\n                    q.append(v)\n    return order\n"
+    },
+    {
+      "name": "mark_on_pop_with_guard",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    visited = set()\n    q = deque([start])\n    order = []\n    while q:\n        u = q.popleft()\n        if u in visited:\n            continue\n        visited.add(u)\n        order.append(u)\n        for v in adj.get(u, []):\n            if v not in visited:\n                q.append(v)\n    return order\n"
+    },
+    {
+      "name": "index_pointer_queue",
+      "code": "def bfs(adj, start):\n    visited = {start}\n    queue = [start]\n    head = 0\n    while head < len(queue):\n        u = queue[head]\n        head += 1\n        for v in adj.get(u, []):\n            if v not in visited:\n                visited.add(v)\n                queue.append(v)\n    return queue\n"
+    },
+    {
+      "name": "empty_adj_default",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    if start not in adj and not adj:\n        return [start]\n    visited = {start}\n    queue = deque([start])\n    order = []\n    while queue:\n        u = queue.popleft()\n        order.append(u)\n        for v in adj.get(u, []):\n            if v not in visited:\n                visited.add(v)\n                queue.append(v)\n    return order\n"
+    },
+    {
+      "name": "helper_bfs_inner",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    def run(s):\n        vis = {s}\n        q = deque([s])\n        res = []\n        while q:\n            x = q.popleft()\n            res.append(x)\n            for y in adj.get(x, []):\n                if y not in vis:\n                    vis.add(y)\n                    q.append(y)\n        return res\n    return run(start)\n"
+    }
+  ],
+  "buggy": [
+    {
+      "name": "dfs_pop_instead_of_popleft",
+      "code": "def bfs(adj, start):\n    visited = {start}\n    queue = [start]\n    order = []\n    while queue:\n        node = queue.pop()\n        order.append(node)\n        for nbr in adj.get(node, []):\n            if nbr not in visited:\n                visited.add(nbr)\n                queue.append(nbr)\n    return order\n"
+    },
+    {
+      "name": "forgot_visited_infinite_loop",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    queue = deque([start])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nbr in adj.get(node, []):\n            queue.append(nbr)\n    return order\n"
+    },
+    {
+      "name": "forgot_append_start",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    visited = {start}\n    queue = deque([start])\n    order = []\n    while queue:\n        node = queue.popleft()\n        for nbr in adj.get(node, []):\n            if nbr not in visited:\n                visited.add(nbr)\n                order.append(nbr)\n                queue.append(nbr)\n    return order\n"
+    },
+    {
+      "name": "reversed_neighbors",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    visited = {start}\n    queue = deque([start])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nbr in reversed(adj.get(node, [])):\n            if nbr not in visited:\n                visited.add(nbr)\n                queue.append(nbr)\n    return order\n"
+    },
+    {
+      "name": "key_error_direct_index",
+      "code": "from collections import deque\ndef bfs(adj, start):\n    visited = {start}\n    queue = deque([start])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nbr in adj[999]:\n            queue.append(nbr)\n    return order\n"
+    },
+    {
+      "name": "returns_empty_list",
+      "code": "def bfs(adj, start):\n    return []\n"
+    }
+  ]
+}
