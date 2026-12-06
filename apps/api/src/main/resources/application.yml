@@ -9,6 +9,9 @@ server:
 
 # Actuator & Probes
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -219,6 +222,11 @@ spring:
 springdoc:
   swagger-ui:
     enabled: false
+
+app:
+  auth:
+    email-verification:
+      auto-verify-when-mail-disabled: ${AUTO_VERIFY_WHEN_MAIL_DISABLED:true}
 
 logging:
   pattern:

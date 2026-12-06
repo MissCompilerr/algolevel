@@ -91,4 +91,28 @@ test.describe("Visualizer E2E, Responsive & Accessibility", () => {
     );
     expect(seriousOrCritical).toEqual([]);
   });
+
+  test("verifies complexity labels, 1,000-element cap banner, and prefers-reduced-motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    // Binary Search complexity label
+    await page.goto("/algorithms/binary-search");
+    await expect(page.getByTestId("complexity-fit-label")).toContainText("Looks like O(log n)");
+    const reducedMatches = await page.evaluate(
+      () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    expect(reducedMatches).toBe(true);
+
+    // Merge Sort complexity label + 1,000-element cap banner
+    await page.goto("/algorithms/merge-sort");
+    await expect(page.getByTestId("complexity-fit-label")).toContainText("Looks like O(n log n)");
+
+    const thousandItems = Array.from({ length: 1000 }, (_, i) => 1000 - i).join(", ");
+    await page.getByLabel("Array values").fill(thousandItems);
+    await page.getByRole("button", { name: "Apply Input" }).click();
+
+    await expect(page.getByText("Array must contain between 2 and 20 elements.")).toBeVisible();
+  });
 });

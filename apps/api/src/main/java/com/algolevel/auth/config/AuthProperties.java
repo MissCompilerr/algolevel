@@ -150,6 +150,7 @@ public class AuthProperties {
     public static class EmailVerification {
         private long ttlHours = 24;
         private long resendCooldownSeconds = 60;
+        private boolean autoVerifyWhenMailDisabled = false;
 
         public long getTtlHours() {
             return ttlHours;
@@ -165,6 +166,14 @@ public class AuthProperties {
 
         public void setResendCooldownSeconds(long resendCooldownSeconds) {
             this.resendCooldownSeconds = resendCooldownSeconds;
+        }
+
+        public boolean isAutoVerifyWhenMailDisabled() {
+            return autoVerifyWhenMailDisabled;
+        }
+
+        public void setAutoVerifyWhenMailDisabled(boolean autoVerifyWhenMailDisabled) {
+            this.autoVerifyWhenMailDisabled = autoVerifyWhenMailDisabled;
         }
     }
 
