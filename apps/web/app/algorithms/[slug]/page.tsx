@@ -24,6 +24,16 @@ const DynamicVisualizer = dynamic(
   }
 );
 
+const DynamicCodeEditorPanel = dynamic(
+  () => import("@/features/debug/components/CodeEditorPanel").then((m) => m.CodeEditorPanel),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-80 rounded-xl border border-border bg-card/40 animate-pulse" />
+    ),
+  }
+);
+
 const LANGUAGES: { key: SupportedLanguage; label: string }[] = [
   { key: "python", label: "Python" },
   { key: "java", label: "Java" },
@@ -344,6 +354,25 @@ export default function AlgorithmDetailPage() {
                   </div>
                 );
               })()}
+            </section>
+
+            {/* Interactive Code Playground & Debug Sandbox */}
+            <section
+              aria-label="Interactive Code Playground"
+              className="p-6 rounded-xl border border-border bg-card/60 space-y-4"
+            >
+              <h2 className="text-lg font-semibold flex items-center gap-2">
+                <Code2 className="h-5 w-5 text-primary" />
+                <span>Code Playground &amp; Debug Mode</span>
+              </h2>
+              <DynamicCodeEditorPanel
+                algorithmSlug={data.slug}
+                starterCode={{
+                  python: data.code.python.source,
+                  java: data.code.java.source,
+                  cpp: data.code.cpp.source,
+                }}
+              />
             </section>
           </>
         )}

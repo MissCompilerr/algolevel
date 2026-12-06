@@ -1,0 +1,247 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useTheme } from "next-themes";
+import { Play, RotateCcw, Square, Terminal, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import type { SupportedLanguage } from "@/features/content";
+import { useTraceRunner } from "../hooks/useTraceRunner";
+
+const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
+  ssr: false,
+  loading: () => (
+    <div
+      data-testid="monaco-loading"
+      className="h-80 w-full rounded-lg border border-border bg-background/60 animate-pulse flex items-center justify-center text-xs text-foreground/60"
+    >
+      Loading code editor...
+    </div>
+  ),
+});
+
+export interface CodeEditorPanelProps {
+  algorithmSlug: string;
+  starterCode: Record<SupportedLanguage, string>;
+  actorId?: string;
+}
+
+const LANGUAGE_TABS: { key: SupportedLanguage; label: string; monacoLang: string }[] = [
+  { key: "python", label: "Python", monacoLang: "python" },
+  { key: "java", label: "Java", monacoLang: "java" },
+  { key: "cpp", label: "C++", monacoLang: "cpp" },
+];
+
+function buildStorageKey(actorId: string, slug: string, lang: SupportedLanguage): string {
+  return `algolevel:editor:${actorId}:${slug}:${lang}`;
+}
+
+export function CodeEditorPanel({
+  algorithmSlug,
+  starterCode,
+  actorId = "guest",
+}: CodeEditorPanelProps) {
+  const { resolvedTheme } = useTheme();
+  const [activeLang, setActiveLang] = useState<SupportedLanguage>("python");
+  const [codeByLang, setCodeByLang] = useState<Record<SupportedLanguage, string>>(starterCode);
+  const [stdin, setStdin] = useState("");
+  const [showStdin, setShowStdin] = useState(false);
+
+  const { run, cancel, reset, status, isRunning, result, error } = useTraceRunner();
+
+  // Hydrate saved code per user/algorithm/language from localStorage
+  useEffect(() => {
+    const next: Record<SupportedLanguage, string> = { ...starterCode };
+    if (typeof window !== "undefined") {
+      for (const tab of LANGUAGE_TABS) {
+        try {
+          const saved = window.localStorage.getItem(
+            buildStorageKey(actorId, algorithmSlug, tab.key)
+          );
+          if (saved !== null) {
+            next[tab.key] = saved;
+          }
+        } catch {
+          // Ignore storage quota/privacy-mode errors
+        }
+      }
+    }
+    setCodeByLang(next);
+  }, [actorId, algorithmSlug, starterCode]);
+
+  const handleCodeChange = (value: string | undefined) => {
+    const updated = value ?? "";
+    setCodeByLang((prev) => ({ ...prev, [activeLang]: updated }));
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(buildStorageKey(actorId, algorithmSlug, activeLang), updated);
+      } catch {
+        // Ignore storage quota/privacy-mode errors
+      }
+    }
+  };
+
+  const handleReset = () => {
+    const original = starterCode[activeLang];
+    setCodeByLang((prev) => ({ ...prev, [activeLang]: original }));
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem(buildStorageKey(actorId, algorithmSlug, activeLang));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    reset();
+  };
+
+  const currentTab = LANGUAGE_TABS.find((t) => t.key === activeLang) ?? LANGUAGE_TABS[0]!;
+  const isPython = activeLang === "python";
+  const monacoTheme = resolvedTheme === "light" ? "light" : "vs-dark";
+
+  return (
+    <div className="space-y-4" data-testid="code-editor-panel">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label="Playground language" className="flex gap-2">
+          {LANGUAGE_TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={activeLang === tab.key}
+              onClick={() => setActiveLang(tab.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+                activeLang === tab.key
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-secondary text-secondary-foreground border-border hover:bg-secondary/80"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowStdin((s) => !s)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-secondary text-secondary-foreground text-xs font-medium hover:bg-secondary/80"
+          >
+            <Terminal className="h-3.5 w-3.5" />
+            <span>{showStdin ? "Hide stdin" : "stdin"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-secondary text-secondary-foreground text-xs font-medium hover:bg-secondary/80"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Reset</span>
+          </button>
+
+          {isRunning ? (
+            <button
+              type="button"
+              onClick={cancel}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-500"
+            >
+              <Square className="h-3.5 w-3.5" />
+              <span>Stop</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!isPython}
+              onClick={() => void run(codeByLang.python, stdin)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Play className="h-3.5 w-3.5" />
+              <span>Run &amp; Trace</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {!isPython && (
+        <div
+          role="note"
+          className="p-3 rounded-lg border border-amber-500/40 bg-amber-500/10 text-xs text-amber-200"
+        >
+          Animation Debug Mode runs <strong>Python</strong> in-browser via Pyodide.{" "}
+          {currentTab.label} editing and autosave are active; {currentTab.label} execution and
+          grading arrive in Phase 7.
+        </div>
+      )}
+
+      <div className="rounded-lg overflow-hidden border border-border">
+        <MonacoEditor
+          height="320px"
+          language={currentTab.monacoLang}
+          theme={monacoTheme}
+          value={codeByLang[activeLang]}
+          onChange={handleCodeChange}
+          options={{
+            minimap: { enabled: false },
+            fontSize: 13,
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+            tabSize: isPython ? 4 : 2,
+          }}
+        />
+      </div>
+
+      {showStdin && (
+        <div className="space-y-1.5">
+          <label
+            htmlFor={`stdin-${algorithmSlug}`}
+            className="text-xs font-medium text-foreground/80"
+          >
+            Standard Input (stdin)
+          </label>
+          <textarea
+            id={`stdin-${algorithmSlug}`}
+            rows={3}
+            value={stdin}
+            onChange={(e) => setStdin(e.target.value)}
+            placeholder="Optional stdin lines passed to input() / sys.stdin..."
+            className="w-full rounded-lg border border-border bg-background/80 p-2.5 text-xs font-mono"
+          />
+        </div>
+      )}
+
+      {status !== "idle" && (
+        <div
+          data-testid="trace-runner-status"
+          className="p-3 rounded-lg border border-border bg-background/60 text-xs space-y-1"
+        >
+          {status === "running" && (
+            <p className="flex items-center gap-2 text-foreground/80">
+              <Clock className="h-3.5 w-3.5 animate-spin" />
+              <span>Running Python trace in Web Worker (5s / 2,000-step limit)...</span>
+            </p>
+          )}
+          {status === "ok" && result && (
+            <p className="flex items-center gap-2 text-emerald-400">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>
+                Traced {result.meta.stepCount} steps in {result.meta.traceMs ?? 0} ms.
+              </span>
+            </p>
+          )}
+          {(status === "syntax_error" ||
+            status === "error" ||
+            status === "timeout" ||
+            status === "step_limit") && (
+            <p className="flex items-center gap-2 text-red-400">
+              <AlertCircle className="h-3.5 w-3.5" />
+              <span>
+                {status === "step_limit"
+                  ? `Step limit reached (${result?.meta.stepCount ?? 2000} steps).`
+                  : `${error?.type ?? "Error"} (line ${error?.line ?? 1}): ${error?.message ?? "Execution stopped"}`}
+              </span>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
