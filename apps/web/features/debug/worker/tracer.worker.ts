@@ -37,12 +37,19 @@ export interface TraceResult {
   };
 }
 
-export interface TraceWorkerResponse {
-  id: string;
-  ok: boolean;
-  result?: TraceResult;
-  errorMessage?: string;
-}
+export type TraceWorkerResponse =
+  | {
+      id: string;
+      type: "ready";
+      pyodideLoadMs: number;
+    }
+  | {
+      id: string;
+      type: "result";
+      ok: boolean;
+      result?: TraceResult;
+      errorMessage?: string;
+    };
 
 interface PyodideRuntime {
   FS: {
@@ -81,6 +88,7 @@ self.onmessage = async (event: MessageEvent<TraceWorkerRequest>) => {
   const { id, code, stdin = "", maxSteps = 2000 } = event.data;
   try {
     const { runtime, loadMs } = await ensurePyodide();
+    self.postMessage({ id, type: "ready", pyodideLoadMs: loadMs } satisfies TraceWorkerResponse);
     const traceStart = performance.now();
     runtime.globals.set("__algolevel_code__", code);
     runtime.globals.set("__algolevel_stdin__", stdin);
@@ -97,11 +105,12 @@ self.onmessage = async (event: MessageEvent<TraceWorkerRequest>) => {
       traceMs,
     };
 
-    const response: TraceWorkerResponse = { id, ok: true, result: parsed };
+    const response: TraceWorkerResponse = { id, type: "result", ok: true, result: parsed };
     self.postMessage(response);
   } catch (err) {
     const response: TraceWorkerResponse = {
       id,
+      type: "result",
       ok: false,
       errorMessage: err instanceof Error ? err.message : "Pyodide trace execution failed",
     };

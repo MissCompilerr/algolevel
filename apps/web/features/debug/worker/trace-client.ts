@@ -5,6 +5,7 @@ export interface TraceRunOptions {
   stdin?: string;
   maxSteps?: number;
   timeoutMs?: number;
+  initTimeoutMs?: number;
 }
 
 export interface WorkerLike {
@@ -17,6 +18,7 @@ export interface WorkerLike {
 export type WorkerFactory = () => WorkerLike;
 
 const DEFAULT_TIMEOUT_MS = 5000;
+const DEFAULT_INIT_TIMEOUT_MS = 45000;
 
 function defaultWorkerFactory(): WorkerLike {
   return new Worker(new URL("./tracer.worker.ts", import.meta.url), {
@@ -50,17 +52,52 @@ export class PyodideTraceClient {
 
   public async runTrace(options: TraceRunOptions): Promise<TraceResult> {
     const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const initTimeoutMs = options.initTimeoutMs ?? DEFAULT_INIT_TIMEOUT_MS;
     const maxSteps = options.maxSteps ?? 2000;
     const id = `trace-${++this.counter}`;
     const worker = this.getOrCreateWorker();
 
     return new Promise<TraceResult>((resolve) => {
       let settled = false;
+      let execTimer: ReturnType<typeof setTimeout> | null = null;
 
-      const timer = setTimeout(() => {
+      const clearAllTimers = () => {
+        clearTimeout(initTimer);
+        if (execTimer) {
+          clearTimeout(execTimer);
+          execTimer = null;
+        }
+      };
+
+      const startExecTimer = () => {
+        if (execTimer || settled) return;
+        execTimer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          clearAllTimers();
+          // Hard kill switch: terminate runaway worker and drop reference so next run spawns fresh.
+          this.dispose();
+          resolve({
+            version: 1,
+            status: "timeout",
+            steps: [],
+            error: {
+              type: "TimeoutError",
+              message: `Execution exceeded ${timeoutMs} ms limit and the Python worker was terminated.`,
+              line: 1,
+            },
+            meta: {
+              stepCount: 0,
+              truncated: true,
+            },
+          });
+        }, timeoutMs);
+      };
+
+      const initTimer = setTimeout(() => {
         if (settled) return;
         settled = true;
-        // Hard kill switch: terminate runaway worker and drop reference so next run spawns fresh.
+        clearAllTimers();
         this.dispose();
         resolve({
           version: 1,
@@ -68,20 +105,25 @@ export class PyodideTraceClient {
           steps: [],
           error: {
             type: "TimeoutError",
-            message: `Execution exceeded ${timeoutMs} ms limit and the Python worker was terminated.`,
+            message: `Pyodide runtime failed to initialize within ${initTimeoutMs} ms.`,
             line: 1,
           },
           meta: {
             stepCount: 0,
-            truncated: true,
+            truncated: false,
           },
         });
-      }, timeoutMs);
+      }, initTimeoutMs);
 
       worker.onmessage = (event: MessageEvent<TraceWorkerResponse>) => {
         if (settled || event.data?.id !== id) return;
+        if (event.data.type === "ready") {
+          clearTimeout(initTimer);
+          startExecTimer();
+          return;
+        }
         settled = true;
-        clearTimeout(timer);
+        clearAllTimers();
         if (event.data.ok && event.data.result) {
           resolve(event.data.result);
           return;
@@ -105,7 +147,7 @@ export class PyodideTraceClient {
       worker.onerror = (err: ErrorEvent) => {
         if (settled) return;
         settled = true;
-        clearTimeout(timer);
+        clearAllTimers();
         this.dispose();
         resolve({
           version: 1,

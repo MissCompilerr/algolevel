@@ -20,6 +20,7 @@ describe("PyodideTraceClient (Phase 6 Chunk 1 Spike)", () => {
     worker.postMessage = (req: TraceWorkerRequest) => {
       const response: TraceWorkerResponse = {
         id: req.id,
+        type: "result",
         ok: true,
         result: {
           version: 1,
@@ -39,9 +40,12 @@ describe("PyodideTraceClient (Phase 6 Chunk 1 Spike)", () => {
           meta: { stepCount: 1, truncated: false, pyodideLoadMs: 1200, traceMs: 14 },
         },
       };
-      queueMicrotask(() =>
-        worker.onmessage?.({ data: response } as MessageEvent<TraceWorkerResponse>)
-      );
+      queueMicrotask(() => {
+        worker.onmessage?.({
+          data: { id: req.id, type: "ready", pyodideLoadMs: 1200 },
+        } as unknown as MessageEvent<TraceWorkerResponse>);
+        worker.onmessage?.({ data: response } as MessageEvent<TraceWorkerResponse>);
+      });
     };
 
     const client = new PyodideTraceClient(() => worker);
@@ -55,12 +59,23 @@ describe("PyodideTraceClient (Phase 6 Chunk 1 Spike)", () => {
 
   it("terminates runaway worker on timeout and spawns a fresh worker on next run", async () => {
     const first = createMockWorker();
+    first.worker.postMessage = (req: TraceWorkerRequest) => {
+      queueMicrotask(() =>
+        first.worker.onmessage?.({
+          data: { id: req.id, type: "ready", pyodideLoadMs: 10 },
+        } as unknown as MessageEvent<TraceWorkerResponse>)
+      );
+    };
     const second = createMockWorker();
     second.worker.postMessage = (req: TraceWorkerRequest) => {
-      queueMicrotask(() =>
+      queueMicrotask(() => {
+        second.worker.onmessage?.({
+          data: { id: req.id, type: "ready", pyodideLoadMs: 10 },
+        } as unknown as MessageEvent<TraceWorkerResponse>);
         second.worker.onmessage?.({
           data: {
             id: req.id,
+            type: "result",
             ok: true,
             result: {
               version: 1,
@@ -70,8 +85,8 @@ describe("PyodideTraceClient (Phase 6 Chunk 1 Spike)", () => {
               meta: { stepCount: 0, truncated: false },
             },
           },
-        } as unknown as MessageEvent<TraceWorkerResponse>)
-      );
+        } as unknown as MessageEvent<TraceWorkerResponse>);
+      });
     };
 
     const factory = vi

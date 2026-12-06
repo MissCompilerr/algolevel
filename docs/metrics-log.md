@@ -84,8 +84,8 @@ This document records empirical benchmarks, divergence debugger reliability eval
   - **API (Render)**: `https://algolevel.onrender.com` (`GET /api/v1/ping` → `200 OK`, `status: "UP"`, `GET /api/v1/worlds` → `200 OK`)
   - **Database (Neon PostgreSQL)**: `ap-southeast-1` (`Flyway V1–V8` applied)
   - **Cache / Rate Limit (Upstash Redis)**: `smooth-locust-198406.upstash.io:6379` (TLS `PING` → `PONG`)
-  - **Web (Vercel)**: `https://algo-level-gqurf1hs4-shivani-s05.vercel.app` (deployed; disable Preview/Deployment Protection for public `/status` checks)
-- **Target Endpoints**: `GET https://algolevel.onrender.com/api/v1/ping` (keyword `"UP"`) and `GET <vercel-prod-url>/status`
+  - **Web (Vercel)**: `https://algo-level.vercel.app` (`GET /status` → `200 OK`)
+- **Target Endpoints**: `GET https://algolevel.onrender.com/api/v1/ping` (keyword `"UP"`) and `GET https://algo-level.vercel.app/status`
 - **Details**: See [`docs/uptime-monitoring.md`](./uptime-monitoring.md).
 
 ---
@@ -101,9 +101,15 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Date**: 2026-12-02
 - **Note**: Recorded prior to Phase 8 Redis caching (`@Cacheable` / TTL invalidation).
 - **Local H2 Integration Run (`ContentPipelineIntegrationTest`)**: `0.462 s` total for full `ContentSyncService` seeding (3 algorithms: `binary-search`, `bfs`, `merge-sort`), duplicate-sync idempotency check, version increment check, immutability rejection, and `GET /api/v1/algorithms/{slug}/quiz` answer-stripping check.
-- **Production / Staging Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/worlds/dsa/levels`, `GET /api/v1/algorithms/binary-search`, `GET /api/v1/algorithms/binary-search/quiz`)**:
-  - k6 script added at `perf/content-baseline.js` (`k6 run -e BASE_URL=https://api.staging.algorhythm.jo3.org perf/content-baseline.js`).
-  - `p50` / `p95` pending execution on a host with `k6` installed (not installed locally on this machine) before enabling Phase 8 Redis caching.
+- **Local Docker PostgreSQL Uncached Baseline (`GET /api/v1/worlds`, `GET /api/v1/worlds/dsa/levels`, `GET /api/v1/algorithms/binary-search`, `GET /api/v1/algorithms/binary-search/quiz`)**:
+  - **Date**: 2026-12-05 (`k6 run perf/content-baseline.js`, `5` VUs for `20s`, `175` iterations, `700` HTTP requests).
+  - **Checks**: `875 / 875` (`100.00%` passed), `0.00%` error rate (`0 / 700`).
+  - **Latency (`http_req_duration`)**: `avg = 18.82 ms`, `min = 4.93 ms`, **`p50 (med) = 12.61 ms`**, `p90 = 26.03 ms`, **`p95 = 29.25 ms`**, `max = 331.85 ms` (`34.48 req/s`).
+- **Deployed Render + Neon Uncached Baseline (`https://algolevel.onrender.com`, 2026-12-06)**:
+  - **Config**: `k6 run -e BASE_URL=https://algolevel.onrender.com --vus 20 --duration 60s perf/content-baseline.js` (`249` iterations, `996` requests).
+  - **Latency (`http_req_duration`)**: `avg = 1.09 s`, `min = 117.96 ms`, **`p50 (med) = 995.54 ms`**, `p90 = 1.80 s`, **`p95 = 2.11 s`**, `max = 5.22 s` (`15.99 req/s`).
+  - **Notes**: `worlds` and `dsa levels` returned `200` (`100%`), while `binary-search` and `quiz` returned `404` (`50%` error rate) because `Dockerfile.api` did not yet copy `./content` for startup sync (fixed in `Dockerfile.api` alongside same-origin `/api/*` rewrite in `next.config.mjs` and `auto-verify-when-mail-disabled` in `prod` profile). Re-run `20`-VU baseline after merging to `main`.
+  - **Live Auth Rate-Limit Check (`2026-12-06`)**: `POST https://algolevel.onrender.com/api/v1/auth/login` returned `401 INVALID_CREDENTIALS` on attempts `1–10` and `429 RATE_LIMIT_EXCEEDED` on attempts `11–12`.
 - **Phase 3 Gap Closure Checks (2026-12-03 / 2026-12-04)**:
   - `ci-content.yml` on `main` (`174bbc6`, run `47097711809`) **passed** (`Validate algorithm JSON schemas & rules: success`, `Run Python reference solutions & trace semantic state vars: success`).
   - `ci-api.yml` on `main` (`174bbc6`, run `47097711708`) **passed** (`Backend Test, Lint & Coverage: success`).

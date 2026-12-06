@@ -1,5 +1,4 @@
-import { ApiError, type ProblemDetail } from "./api-client";
-import { env } from "./env";
+import { ApiError, resolveApiUrl, type ProblemDetail } from "./api-client";
 
 export interface UserSummary {
   id: string;
@@ -64,7 +63,7 @@ export async function ensureCsrfToken(): Promise<string | null> {
     return existing;
   }
   try {
-    const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1/auth/csrf`, {
+    const res = await fetch(resolveApiUrl("/api/v1/auth/csrf"), {
       method: "GET",
       credentials: "include",
       headers: { Accept: "application/json" },
@@ -94,7 +93,7 @@ export async function silentRefresh(): Promise<AuthTokenResponse | null> {
         headers.set("X-XSRF-TOKEN", csrfToken);
       }
 
-      const response = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1/auth/refresh`, {
+      const response = await fetch(resolveApiUrl("/api/v1/auth/refresh"), {
         method: "POST",
         credentials: "include",
         headers,
@@ -153,7 +152,7 @@ export async function authFetch<T>(
     headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
   }
 
-  const url = `${env.NEXT_PUBLIC_API_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const url = resolveApiUrl(endpoint);
   const response = await fetch(url, {
     ...options,
     credentials: "include",

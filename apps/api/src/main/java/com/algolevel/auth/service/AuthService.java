@@ -105,19 +105,28 @@ public class AuthService {
             return new MessageResponse(GENERIC_REGISTER_MSG);
         }
 
+        boolean autoVerify =
+                authProperties.getEmailVerification().isAutoVerifyWhenMailDisabled()
+                        && !authEmailService.isMailConfigured();
         String passwordHash = passwordEncoder.encode(request.password());
         UserAuthSnapshot created =
                 userAccountService.createStudentUser(
-                        request.email(), request.username(), passwordHash, false);
+                        request.email(), request.username(), passwordHash, autoVerify);
 
-        issueAndSendVerificationToken(created);
+        if (!autoVerify) {
+            issueAndSendVerificationToken(created);
+        }
         if (anonId != null) {
             analyticsEventService.attachGuestEventsToUser(anonId, created.id());
             eventPublisher.publishEvent(new GuestMergedEvent(anonId, created.id()));
         }
         authMetrics.incrementRegistration();
         authAuditService.record(
-                "AUTH_REGISTER", created.id(), created.email(), ipAddress, "SUCCESS");
+                "AUTH_REGISTER",
+                created.id(),
+                created.email(),
+                ipAddress,
+                autoVerify ? "SUCCESS_AUTO_VERIFIED" : "SUCCESS");
         return new MessageResponse(GENERIC_REGISTER_MSG);
     }
 

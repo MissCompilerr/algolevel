@@ -21,6 +21,15 @@ export class ApiError extends Error {
   }
 }
 
+export function resolveApiUrl(endpoint: string): string {
+  const normalized = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app")) {
+    // Use same-origin /api/* rewrite on Vercel so HttpOnly refresh cookies stay first-party.
+    return normalized;
+  }
+  return `${env.NEXT_PUBLIC_API_URL}${normalized}`;
+}
+
 export async function apiClient<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const requestId =
     typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}`;
@@ -34,7 +43,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   }
   headers.set("X-Request-Id", requestId);
 
-  const url = `${env.NEXT_PUBLIC_API_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const url = resolveApiUrl(endpoint);
 
   const response = await fetch(url, {
     ...options,

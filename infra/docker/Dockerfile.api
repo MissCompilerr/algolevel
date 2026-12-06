@@ -26,6 +26,7 @@ COPY --from=builder --chown=appuser:appgroup /workspace/apps/api/target/extracte
 COPY --from=builder --chown=appuser:appgroup /workspace/apps/api/target/extracted/spring-boot-loader/ ./
 COPY --from=builder --chown=appuser:appgroup /workspace/apps/api/target/extracted/snapshot-dependencies/ ./
 COPY --from=builder --chown=appuser:appgroup /workspace/apps/api/target/extracted/application/ ./
+COPY --chown=appuser:appgroup content ./content
 
 USER appuser
 

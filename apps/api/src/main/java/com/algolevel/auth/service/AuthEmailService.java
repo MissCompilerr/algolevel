@@ -3,6 +3,7 @@ package com.algolevel.auth.service;
 import com.algolevel.auth.config.AuthProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -14,10 +15,19 @@ public class AuthEmailService {
 
     private final JavaMailSender mailSender;
     private final AuthProperties authProperties;
+    private final String mailPassword;
 
-    public AuthEmailService(JavaMailSender mailSender, AuthProperties authProperties) {
+    public AuthEmailService(
+            JavaMailSender mailSender,
+            AuthProperties authProperties,
+            @Value("${spring.mail.password:}") String mailPassword) {
         this.mailSender = mailSender;
         this.authProperties = authProperties;
+        this.mailPassword = mailPassword;
+    }
+
+    public boolean isMailConfigured() {
+        return mailPassword != null && !mailPassword.isBlank();
     }
 
     public void sendVerificationEmail(String toEmail, String username, String rawToken) {
