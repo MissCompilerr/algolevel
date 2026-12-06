@@ -31,7 +31,10 @@ public class AnalyticsEventController {
                     "viz_played",
                     "viz_completed",
                     "input_customized",
-                    "step_scrubbed");
+                    "step_scrubbed",
+                    "debug_run",
+                    "debug_error",
+                    "divergence_shown");
 
     private final AnalyticsEventService analyticsEventService;
     private final ProgressActorResolver actorResolver;
