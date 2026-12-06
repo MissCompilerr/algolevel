@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("local")
+@Profile({"local", "staging", "prod"})
 public class ContentSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(ContentSeeder.class);
