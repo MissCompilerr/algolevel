@@ -129,6 +129,8 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 - **Chunk 3 — Content Schema, 9 Practice Problems & 3-Language CI Judge**:
   - Extended `algorithm.v1.json`, `@algolevel/content-types`, and `validate-content.mjs` with `input_format`, `output_format`, `constraints`, `reference_solution` (`python`/`java`/`cpp`), `3+` hints, `2+` sample tests, and `8–12` hidden tests (`is_hidden: true`).
   - Expanded all 9 practice problems (`binary-search`, `bfs`, `merge-sort`) and added `scripts/run-practice-judge.mjs` to `.github/workflows/ci-content.yml` to compile and verify all 9 reference solutions in Python, Java, and C++.
+- **Chunk 4 — Execution Port, Adapters & Judge Service (`com.algolevel.execution`)**:
+  - Defined `ExecutionPort` (`port/`) with `PistonAdapter` (`judging.enabled=true`) and `NoopAdapter` (`judging.enabled=false`) in `adapter/`, `PracticeHarnessBuilder` (Python/Java/C++), `PracticeJudgeService` (64 KB cap, allowlist, compile-error fast fail, sample failure detail), `ExecutionProtection` (concurrency semaphore + 3-failure circuit breaker), and ArchUnit boundary enforcement.
 
 ---
 
