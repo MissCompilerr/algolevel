@@ -29,10 +29,15 @@ import com.algolevel.content.repository.WorldRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,7 +55,9 @@ public class ContentQueryService {
     private final ProblemTestCaseRepository testCaseRepository;
     private final ProblemHintRepository hintRepository;
     private final ObjectMapper objectMapper;
+    private final MeterRegistry meterRegistry;
 
+    @Autowired
     public ContentQueryService(
             WorldRepository worldRepository,
             AlgorithmRepository algorithmRepository,
@@ -61,7 +68,8 @@ public class ContentQueryService {
             PracticeProblemRepository practiceProblemRepository,
             ProblemTestCaseRepository testCaseRepository,
             ProblemHintRepository hintRepository,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            ObjectProvider<MeterRegistry> meterRegistryProvider) {
         this.worldRepository = worldRepository;
         this.algorithmRepository = algorithmRepository;
         this.versionRepository = versionRepository;
@@ -72,109 +80,150 @@ public class ContentQueryService {
         this.testCaseRepository = testCaseRepository;
         this.hintRepository = hintRepository;
         this.objectMapper = objectMapper;
+        this.meterRegistry =
+                meterRegistryProvider != null ? meterRegistryProvider.getIfAvailable() : null;
     }
 
     @Transactional(readOnly = true)
     public List<WorldSummary> listWorlds() {
-        return worldRepository.findAllByPublishedTrueOrderBySortOrderAsc().stream()
-                .map(
-                        w ->
-                                new WorldSummary(
-                                        w.getId(),
-                                        w.getSlug(),
-                                        w.getTitle(),
-                                        w.getDescription(),
-                                        w.getSortOrder()))
-                .toList();
+        return timeDbQuery(
+                "worlds",
+                () ->
+                        worldRepository.findAllByPublishedTrueOrderBySortOrderAsc().stream()
+                                .map(
+                                        w ->
+                                                new WorldSummary(
+                                                        w.getId(),
+                                                        w.getSlug(),
+                                                        w.getTitle(),
+                                                        w.getDescription(),
+                                                        w.getSortOrder()))
+                                .toList());
     }
 
     @Transactional(readOnly = true)
     public List<LevelSummary> listWorldLevels(String worldSlug) {
-        WorldEntity world =
-                worldRepository
-                        .findBySlugAndPublishedTrue(worldSlug)
-                        .orElseThrow(
-                                () ->
-                                        new DomainException(
-                                                "World not found: " + worldSlug,
-                                                HttpStatus.NOT_FOUND,
-                                                "WORLD_NOT_FOUND"));
+        return timeDbQuery(
+                "levels",
+                () -> {
+                    WorldEntity world =
+                            worldRepository
+                                    .findBySlugAndPublishedTrue(worldSlug)
+                                    .orElseThrow(
+                                            () ->
+                                                    new DomainException(
+                                                            "World not found: " + worldSlug,
+                                                            HttpStatus.NOT_FOUND,
+                                                            "WORLD_NOT_FOUND"));
 
-        List<LevelEntity> levels =
-                levelRepository.findAllByWorldIdOrderBySortOrderAsc(world.getId());
-        if (levels.isEmpty()) {
-            return List.of();
-        }
+                    List<LevelEntity> levels =
+                            levelRepository.findAllByWorldIdOrderBySortOrderAsc(world.getId());
+                    if (levels.isEmpty()) {
+                        return List.of();
+                    }
 
-        List<UUID> levelIds = levels.stream().map(LevelEntity::getId).toList();
-        Map<UUID, String> levelSlugById =
-                levels.stream().collect(Collectors.toMap(LevelEntity::getId, LevelEntity::getSlug));
-        Map<UUID, List<String>> prereqsByLevelId =
-                prerequisiteRepository.findAllByIdLevelIdIn(levelIds).stream()
-                        .collect(
-                                Collectors.groupingBy(
-                                        p -> p.getId().getLevelId(),
-                                        Collectors.mapping(
-                                                p ->
-                                                        levelSlugById.getOrDefault(
-                                                                p.getId().getPrerequisiteLevelId(),
-                                                                ""),
-                                                Collectors.filtering(
-                                                        s -> !s.isBlank(), Collectors.toList()))));
+                    List<UUID> levelIds = levels.stream().map(LevelEntity::getId).toList();
+                    Map<UUID, String> levelSlugById =
+                            levels.stream()
+                                    .collect(
+                                            Collectors.toMap(
+                                                    LevelEntity::getId, LevelEntity::getSlug));
+                    Map<UUID, List<String>> prereqsByLevelId =
+                            prerequisiteRepository.findAllByIdLevelIdIn(levelIds).stream()
+                                    .collect(
+                                            Collectors.groupingBy(
+                                                    p -> p.getId().getLevelId(),
+                                                    Collectors.mapping(
+                                                            p ->
+                                                                    levelSlugById.getOrDefault(
+                                                                            p.getId()
+                                                                                    .getPrerequisiteLevelId(),
+                                                                            ""),
+                                                            Collectors.filtering(
+                                                                    s -> !s.isBlank(),
+                                                                    Collectors.toList()))));
 
-        Map<UUID, AlgorithmEntity> algosById =
-                algorithmRepository
-                        .findAllById(levels.stream().map(LevelEntity::getAlgorithmId).toList())
-                        .stream()
-                        .collect(Collectors.toMap(AlgorithmEntity::getId, a -> a));
+                    Map<UUID, AlgorithmEntity> algosById =
+                            algorithmRepository
+                                    .findAllById(
+                                            levels.stream()
+                                                    .map(LevelEntity::getAlgorithmId)
+                                                    .toList())
+                                    .stream()
+                                    .collect(Collectors.toMap(AlgorithmEntity::getId, a -> a));
 
-        return levels.stream()
-                .map(
-                        l -> {
-                            AlgorithmEntity algo = algosById.get(l.getAlgorithmId());
-                            return new LevelSummary(
-                                    l.getId(),
-                                    l.getSlug(),
-                                    l.getTitle(),
-                                    algo != null ? algo.getSlug() : l.getSlug(),
-                                    algo != null ? algo.getCategory() : "",
-                                    algo != null ? algo.getDifficulty() : "",
-                                    l.getSortOrder(),
-                                    prereqsByLevelId.getOrDefault(l.getId(), List.of()));
-                        })
-                .toList();
+                    return levels.stream()
+                            .map(
+                                    l -> {
+                                        AlgorithmEntity algo = algosById.get(l.getAlgorithmId());
+                                        return new LevelSummary(
+                                                l.getId(),
+                                                l.getSlug(),
+                                                l.getTitle(),
+                                                algo != null ? algo.getSlug() : l.getSlug(),
+                                                algo != null ? algo.getCategory() : "",
+                                                algo != null ? algo.getDifficulty() : "",
+                                                l.getSortOrder(),
+                                                prereqsByLevelId.getOrDefault(
+                                                        l.getId(), List.of()));
+                                    })
+                            .toList();
+                });
     }
 
     @Transactional(readOnly = true)
     public AlgorithmDetailResponse getPublishedAlgorithm(String slug) {
-        AlgorithmEntity algo = findAlgorithmOrThrow(slug);
-        AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
-        WorldEntity world =
-                worldRepository
-                        .findById(algo.getWorldId())
-                        .orElseThrow(
-                                () ->
-                                        new DomainException(
-                                                "World not found",
-                                                HttpStatus.NOT_FOUND,
-                                                "WORLD_NOT_FOUND"));
-        JsonNode body = parseJson(version.getBody());
-        return new AlgorithmDetailResponse(
-                algo.getId(),
-                version.getId(),
-                version.getVersionNumber(),
-                algo.getSlug(),
-                version.getTitle(),
-                world.getSlug(),
-                algo.getCategory(),
-                algo.getDifficulty(),
-                version.getContentHash(),
-                version.getReviewedBy(),
-                body.get("identity"),
-                body.get("concept"),
-                body.get("visualization"),
-                body.get("code"),
-                body.get("learn_in_languages"));
+        return timeDbQuery(
+                "algorithm",
+                () -> {
+                    AlgorithmEntity algo = findAlgorithmOrThrow(slug);
+                    AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
+                    WorldEntity world =
+                            worldRepository
+                                    .findById(algo.getWorldId())
+                                    .orElseThrow(
+                                            () ->
+                                                    new DomainException(
+                                                            "World not found",
+                                                            HttpStatus.NOT_FOUND,
+                                                            "WORLD_NOT_FOUND"));
+                    JsonNode body = parseJson(version.getBody());
+                    return new AlgorithmDetailResponse(
+                            algo.getId(),
+                            version.getId(),
+                            version.getVersionNumber(),
+                            algo.getSlug(),
+                            version.getTitle(),
+                            world.getSlug(),
+                            algo.getCategory(),
+                            algo.getDifficulty(),
+                            version.getContentHash(),
+                            version.getReviewedBy(),
+                            body.get("identity"),
+                            body.get("concept"),
+                            body.get("visualization"),
+                            body.get("code"),
+                            body.get("learn_in_languages"));
+                });
+    }
+
+    private <T> T timeDbQuery(String queryName, Supplier<T> supplier) {
+        if (meterRegistry == null) {
+            return supplier.get();
+        }
+        Timer.Sample sample = Timer.start(meterRegistry);
+        try {
+            return supplier.get();
+        } finally {
+            sample.stop(
+                    Timer.builder("algolevel.content.query.duration")
+                            .description(
+                                    "Database query and mapping duration for public content"
+                                            + " endpoints")
+                            .tag("query", queryName)
+                            .publishPercentileHistogram()
+                            .register(meterRegistry));
+        }
     }
 
     @Transactional(readOnly = true)
