@@ -12,6 +12,9 @@ public class CacheProperties {
     private long practiceTtlMinutes = 15;
     private int circuitFailureThreshold = 3;
     private long circuitOpenSeconds = 15;
+    private boolean edgeHeadersEnabled = false;
+    private long edgeSMaxAgeSeconds = 300;
+    private long edgeStaleWhileRevalidateSeconds = 60;
 
     public String getKeyPrefix() {
         return keyPrefix;
@@ -67,5 +70,29 @@ public class CacheProperties {
 
     public void setCircuitOpenSeconds(long circuitOpenSeconds) {
         this.circuitOpenSeconds = circuitOpenSeconds;
+    }
+
+    public boolean isEdgeHeadersEnabled() {
+        return edgeHeadersEnabled;
+    }
+
+    public void setEdgeHeadersEnabled(boolean edgeHeadersEnabled) {
+        this.edgeHeadersEnabled = edgeHeadersEnabled;
+    }
+
+    public long getEdgeSMaxAgeSeconds() {
+        return edgeSMaxAgeSeconds;
+    }
+
+    public void setEdgeSMaxAgeSeconds(long edgeSMaxAgeSeconds) {
+        this.edgeSMaxAgeSeconds = edgeSMaxAgeSeconds;
+    }
+
+    public long getEdgeStaleWhileRevalidateSeconds() {
+        return edgeStaleWhileRevalidateSeconds;
+    }
+
+    public void setEdgeStaleWhileRevalidateSeconds(long edgeStaleWhileRevalidateSeconds) {
+        this.edgeStaleWhileRevalidateSeconds = edgeStaleWhileRevalidateSeconds;
     }
 }

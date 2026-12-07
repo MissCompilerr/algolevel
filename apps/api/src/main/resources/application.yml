@@ -55,6 +55,9 @@ app:
     practice-ttl-minutes: ${CACHE_PRACTICE_TTL_MINUTES:15}
     circuit-failure-threshold: 3
     circuit-open-seconds: 15
+    edge-headers-enabled: ${CACHE_EDGE_HEADERS_ENABLED:false}
+    edge-s-max-age-seconds: 300
+    edge-stale-while-revalidate-seconds: 60
   auth:
     jwt:
       secret: ${JWT_SECRET:algolevel-local-dev-only-jwt-signing-key-change-in-prod-min-32-bytes}

@@ -156,4 +156,15 @@ public class ArchitectureBoundaryTest {
                     .resideInAnyPackage(
                             "com.algolevel.execution.adapter..",
                             "com.algolevel.execution.client..");
+
+    // Only Content and Common modules may use Spring Cache or RedisCacheConfig directly
+    @ArchTest
+    static final ArchRule only_content_and_common_may_use_cache_abstraction =
+            noClasses()
+                    .that()
+                    .resideOutsideOfPackages("com.algolevel.content..", "com.algolevel.common..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.common.cache..", "org.springframework.cache..");
 }
