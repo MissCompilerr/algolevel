@@ -117,7 +117,30 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 11. Monorepo Map (`algolevel/`)
+## 11. Phase 7 Additions (Practice Problems & Judging)
+
+- **Chunk 1 — Design ADRs & Feature Flag (`ADR-018`–`020`, `ADR-016`)**:
+  - `ADR-018`: Browser-only sample `Run` (Pyodide for Python) + backend `Submit` via `ExecutionPort` (`PistonAdapter` local/demo, `NoopAdapter` production default).
+  - `ADR-019`: Canonical verdicts (`ACCEPTED`, `WRONG_ANSWER`, `TIME_LIMIT`, `RUNTIME_ERROR`, `COMPILE_ERROR`, `JUDGE_UNAVAILABLE`) with zero hidden test leakage.
+  - `ADR-020` & `ADR-016` update: `SERVER_VERIFIED` (hidden tests passed; counts for XP, leaderboard, and 3-star mastery) vs `SELF_VERIFIED` (browser sample tests passed; completes roadmap `Practice` stage only, zero XP/3-star).
+  - `judging.enabled` feature flag exposed via `/api/v1/features` (`false` in `prod`, `true` in default/local config).
+- **Chunk 2 — Database Migration (`V9__submissions.sql`)**:
+  - Added `submissions` (64 KB code size `CHECK`, history indexes, unique `(user_id, idempotency_key)` / `(anonymous_id, idempotency_key)`), `submission_test_results`, `hint_unlocks`, and `problem_status`, plus PostgreSQL 16 Testcontainers constraint tests in `FlywayMigrationTest`.
+- **Chunk 3 — Content Schema, 9 Practice Problems & 3-Language CI Judge**:
+  - Extended `algorithm.v1.json`, `@algolevel/content-types`, and `validate-content.mjs` with `input_format`, `output_format`, `constraints`, `reference_solution` (`python`/`java`/`cpp`), `3+` hints, `2+` sample tests, and `8–12` hidden tests (`is_hidden: true`).
+  - Expanded all 9 practice problems (`binary-search`, `bfs`, `merge-sort`) and added `scripts/run-practice-judge.mjs` to `.github/workflows/ci-content.yml` to compile and verify all 9 reference solutions in Python, Java, and C++.
+- **Chunk 4 — Execution Port, Adapters & Judge Service (`com.algolevel.execution`)**:
+  - Defined `ExecutionPort` (`port/`) with `PistonAdapter` (`judging.enabled=true`) and `NoopAdapter` (`judging.enabled=false`) in `adapter/`, `PracticeHarnessBuilder` (Python/Java/C++), `PracticeJudgeService` (64 KB cap, allowlist, compile-error fast fail, sample failure detail), `ExecutionProtection` (concurrency semaphore + 3-failure circuit breaker), and ArchUnit boundary enforcement.
+- **Chunk 5 — Practice API, Hints, Progress & Secrecy (`com.algolevel.practice`)**:
+  - Added `/api/v1/practice/problems` (`GET` list/detail/history/hints/solution, `POST .../submissions`, `POST .../self-verify`), Redis rate limit (`429`), idempotency, server-enforced hint (`0`/`2`/`4`) & solution (`solved`/`5`) unlock rules, `SERVER_VERIFIED` 3-star rule (`PracticeVerificationService`), analytics (`problem_opened`, `problem_run`, `problem_submitted`, `problem_solved`, `hint_unlocked`), raw-JSON hidden-test secrecy tests (`45/45` Maven tests), and synced `@algolevel/api-client`.
+- **Chunk 6 — Frontend Practice UI (`features/practice/`)**:
+  - Built `PracticeSidebar` (difficulty & status filters, status icons, `"Next problem"` CTA), `PracticeWorkspace` (responsive split layout, Monaco editor with Python/Java/C++ tabs + `localStorage` autosave + `Ctrl+Enter`, Pyodide sample runner, `"Judging unavailable here, run samples to check your code"` fallback, `"Mark as solved (self-verified)"` vs `Submit` verdict breakdown, Description/Hints/Solution/Submissions tabs), and wired into `RoadmapStepper` + `/algorithms/[slug]`.
+- **Chunk 7 — Tests, Docs & Release (`docs/practice-and-judging.md`)**:
+  - Added `PracticeWorkspace.test.tsx` (`57/57` Vitest), `e2e/practice-mode.spec.ts` (`375px` `@axe-core/playwright` with `0` critical/serious violations), `docs/practice-and-judging.md`, and `docs/metrics-log.md` Phase 7 evidence.
+
+---
+
+## 12. Monorepo Map (`algolevel/`)
 
 - `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)
 - `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests

@@ -45,6 +45,7 @@ app:
     python-trace-visualizer: ${FEATURE_PYTHON_TRACE:true}
     interactive-drills: ${FEATURE_DRILLS:false}
     quiz-mode: ${FEATURE_QUIZ:false}
+    "[judging.enabled]": ${FEATURE_JUDGING_ENABLED:true}
   auth:
     jwt:
       secret: ${JWT_SECRET:algolevel-local-dev-only-jwt-signing-key-change-in-prod-min-32-bytes}
@@ -170,6 +171,8 @@ spring:
             required: true
 
 app:
+  features:
+    "[judging.enabled]": ${FEATURE_JUDGING_ENABLED:false}
   auth:
     cookie:
       secure: ${AUTH_COOKIE_SECURE:true}
@@ -224,6 +227,8 @@ springdoc:
     enabled: false
 
 app:
+  features:
+    "[judging.enabled]": ${FEATURE_JUDGING_ENABLED:false}
   auth:
     email-verification:
       auto-verify-when-mail-disabled: ${AUTO_VERIFY_WHEN_MAIL_DISABLED:true}

@@ -111,7 +111,15 @@ export interface PracticeProblem {
   title: string;
   difficulty: QuizDifficulty;
   prompt_md: string;
+  input_format: string;
+  output_format: string;
+  constraints: string[];
   starter_code: {
+    python: string;
+    java: string;
+    cpp: string;
+  };
+  reference_solution: {
     python: string;
     java: string;
     cpp: string;

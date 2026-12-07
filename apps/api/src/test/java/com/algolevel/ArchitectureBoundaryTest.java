@@ -130,4 +130,30 @@ public class ArchitectureBoundaryTest {
                     .dependOnClassesThat()
                     .resideInAnyPackage(
                             "com.algolevel.quiz.entity..", "com.algolevel.quiz.repository..");
+
+    // Only Practice module may touch practice submission/status entities or repositories
+    @ArchTest
+    static final ArchRule nothing_outside_practice_may_touch_practice_tables =
+            noClasses()
+                    .that()
+                    .resideOutsideOfPackage("com.algolevel.practice..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.practice.entity..",
+                            "com.algolevel.practice.repository..");
+
+    // Execution & Practice domain services must depend only on ExecutionPort, never
+    // adapters/clients
+    @ArchTest
+    static final ArchRule domain_must_not_import_execution_adapters_or_clients =
+            noClasses()
+                    .that()
+                    .resideInAnyPackage(
+                            "com.algolevel.execution.service..", "com.algolevel.practice..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.execution.adapter..",
+                            "com.algolevel.execution.client..");
 }

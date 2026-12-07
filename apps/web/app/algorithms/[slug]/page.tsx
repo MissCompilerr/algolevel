@@ -14,6 +14,11 @@ import { useAlgorithmRoadmap, useCompleteStage } from "@/features/progress/hooks
 import { RoadmapStepper } from "@/features/progress/components/RoadmapStepper";
 import { QuizRunner } from "@/features/quiz/components/QuizRunner";
 
+const DynamicPracticeWorkspace = dynamic(
+  () => import("@/features/practice/components/PracticeWorkspace").then((m) => m.PracticeWorkspace),
+  { ssr: false }
+);
+
 const DynamicVisualizer = dynamic(
   () => import("@/features/viz/components/Visualizer").then((m) => m.Visualizer),
   {
@@ -192,6 +197,11 @@ export default function AlgorithmDetailPage() {
               isLoading={roadmapQuery.isLoading}
               onCompleteStage={(stage) => completeStage.mutate(stage)}
               onStartQuiz={() => setShowQuiz(true)}
+              onOpenPractice={() => {
+                document
+                  .getElementById("practice-workspace")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
             />
 
             {/* Graded Quiz Runner */}
@@ -375,6 +385,9 @@ export default function AlgorithmDetailPage() {
                 }}
               />
             </section>
+
+            {/* GfG-Style Practice Problems Workspace */}
+            <DynamicPracticeWorkspace algorithmSlug={data.slug} />
           </>
         )}
       </main>

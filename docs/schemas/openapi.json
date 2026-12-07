@@ -16,6 +16,9 @@
     "name" : "Features",
     "description" : "Dynamic feature flag resolution"
   }, {
+    "name" : "Practice",
+    "description" : "Practice problems, judging, self-verification, hints, and solutions"
+  }, {
     "name" : "Quizzes",
     "description" : "Server-shuffled quiz attempts and server-side grading"
   }, {
@@ -136,6 +139,108 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseRoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/problems/{id}/submissions" : {
+      "get" : {
+        "tags" : [ "Practice" ],
+        "summary" : "Get submission history for a practice problem",
+        "operationId" : "getSubmissions",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPracticeSubmissionHistoryItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Practice" ],
+        "summary" : "Submit solution for server-side hidden-test judging",
+        "operationId" : "submit",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PracticeSubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePracticeSubmissionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/problems/{id}/self-verify" : {
+      "post" : {
+        "tags" : [ "Practice" ],
+        "summary" : "Record browser sample-test verification when judging.enabled is false",
+        "operationId" : "selfVerify",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PracticeSelfVerifyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePracticeSubmissionResponse"
                 }
               }
             }
@@ -648,6 +753,125 @@
         }
       }
     },
+    "/api/v1/practice/problems" : {
+      "get" : {
+        "tags" : [ "Practice" ],
+        "summary" : "List practice problems for an algorithm with the user's solve status",
+        "operationId" : "listProblems",
+        "parameters" : [ {
+          "name" : "algorithm",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPracticeProblemSummaryDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/problems/{id}" : {
+      "get" : {
+        "tags" : [ "Practice" ],
+        "summary" : "Get a practice problem statement, sample tests, and starter code (no hidden tests)",
+        "operationId" : "getProblem",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePracticeProblemDetailDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/problems/{id}/solution" : {
+      "get" : {
+        "tags" : [ "Practice" ],
+        "summary" : "Get reference solutions once unlocked (solved or 5 failed attempts)",
+        "operationId" : "getSolution",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePracticeSolutionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/problems/{id}/hints/{level}" : {
+      "get" : {
+        "tags" : [ "Practice" ],
+        "summary" : "Get an unlocked hint by level (1..3)",
+        "operationId" : "getHint",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "level",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePracticeHintResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ping" : {
       "get" : {
         "tags" : [ "System Health" ],
@@ -1130,6 +1354,149 @@
           },
           "quizDone" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "PracticeSubmitRequest" : {
+        "required" : [ "code", "language" ],
+        "type" : "object",
+        "properties" : {
+          "language" : {
+            "type" : "string"
+          },
+          "code" : {
+            "maxLength" : 65536,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "idempotencyKey" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponsePracticeSubmissionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/PracticeSubmissionResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeSubmissionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "problemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "verdict" : {
+            "type" : "string"
+          },
+          "verificationLevel" : {
+            "type" : "string"
+          },
+          "countsForXp" : {
+            "type" : "boolean"
+          },
+          "runtimeMs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "errorDetail" : {
+            "type" : "string"
+          },
+          "firstFailingSample" : {
+            "$ref" : "#/components/schemas/SampleFailureDto"
+          },
+          "testResults" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestVerdictDto"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "SampleFailureDto" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "input" : {
+            "type" : "string"
+          },
+          "expectedOutput" : {
+            "type" : "string"
+          },
+          "actualOutput" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TestVerdictDto" : {
+        "type" : "object",
+        "properties" : {
+          "testIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "isSample" : {
+            "type" : "boolean"
+          },
+          "verdict" : {
+            "type" : "string"
+          },
+          "runtimeMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PracticeSelfVerifyRequest" : {
+        "required" : [ "code", "language" ],
+        "type" : "object",
+        "properties" : {
+          "language" : {
+            "type" : "string"
+          },
+          "code" : {
+            "maxLength" : 65536,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "passed" : {
+            "type" : "boolean"
+          },
+          "idempotencyKey" : {
+            "type" : "string"
           }
         }
       },
@@ -1665,6 +2032,296 @@
           }
         }
       },
+      "ApiResponseListPracticeProblemSummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PracticeProblemSummaryDto"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeProblemSummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "attempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "failedAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "verificationLevel" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponsePracticeProblemDetailDto" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/PracticeProblemDetailDto"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeProblemDetailDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "promptMd" : {
+            "type" : "string"
+          },
+          "inputFormat" : {
+            "type" : "string"
+          },
+          "outputFormat" : {
+            "type" : "string"
+          },
+          "constraints" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "starterCode" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "sampleTests" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SampleTestDto"
+            }
+          },
+          "hintCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unlockedHints" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "solutionUnlocked" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "attempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "failedAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "verificationLevel" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SampleTestDto" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "input" : {
+            "type" : "object"
+          },
+          "expectedOutput" : {
+            "type" : "object"
+          }
+        }
+      },
+      "ApiResponseListPracticeSubmissionHistoryItem" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PracticeSubmissionHistoryItem"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeSubmissionHistoryItem" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "verdict" : {
+            "type" : "string"
+          },
+          "verificationLevel" : {
+            "type" : "string"
+          },
+          "countsForXp" : {
+            "type" : "boolean"
+          },
+          "runtimeMs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ApiResponsePracticeSolutionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/PracticeSolutionResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeSolutionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "problemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "solutions" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ApiResponsePracticeHintResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/PracticeHintResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeHintResponse" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hintText" : {
+            "type" : "string"
+          },
+          "unlocked" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseMapStringString" : {
         "type" : "object",
         "properties" : {
@@ -1736,10 +2393,10 @@
           "parameterName" : {
             "type" : "string"
           },
-          "token" : {
+          "headerName" : {
             "type" : "string"
           },
-          "headerName" : {
+          "token" : {
             "type" : "string"
           }
         }

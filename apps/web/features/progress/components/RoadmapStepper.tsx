@@ -9,6 +9,7 @@ export interface RoadmapStepperProps {
   isLoading?: boolean;
   onCompleteStage: (stage: "concept" | "visualize" | "code" | "practice") => void;
   onStartQuiz: () => void;
+  onOpenPractice?: () => void;
 }
 
 export function RoadmapStepper({
@@ -16,6 +17,7 @@ export function RoadmapStepper({
   isLoading = false,
   onCompleteStage,
   onStartQuiz,
+  onOpenPractice,
 }: RoadmapStepperProps) {
   if (isLoading) {
     return <div className="h-24 rounded-xl border border-border bg-card/40 animate-pulse" />;
@@ -128,6 +130,14 @@ export function RoadmapStepper({
                 className="w-full px-2 py-1 rounded bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-40"
               >
                 {item.locked ? "Finish Visualize" : item.done ? "Retake Quiz" : "Start Quiz"}
+              </button>
+            ) : item.key === "practice" && onOpenPractice ? (
+              <button
+                type="button"
+                onClick={onOpenPractice}
+                className="w-full px-2 py-1 rounded border border-border text-xs font-medium hover:bg-secondary"
+              >
+                {item.done ? "Solved (Review)" : "Open Practice"}
               </button>
             ) : (
               <button

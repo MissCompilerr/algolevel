@@ -41,7 +41,7 @@ class FlywayMigrationTest {
                         .locations("classpath:db/migration")
                         .load()
                         .migrate();
-        assertThat(result.migrationsExecuted).isEqualTo(8);
+        assertThat(result.migrationsExecuted).isEqualTo(9);
     }
 
     private Connection openConnection() throws SQLException {
@@ -382,6 +382,167 @@ class FlywayMigrationTest {
                     assertThat(rs.getBoolean("concept_done")).isTrue();
                     assertThat(rs.getBoolean("visualize_done")).isTrue();
                 }
+            }
+        }
+    }
+
+    @Test
+    void submissionsConstraintsAndIdempotencyEnforced() throws SQLException {
+        UUID userId = UUID.randomUUID();
+        UUID worldId = UUID.randomUUID();
+        UUID algoId = UUID.randomUUID();
+        UUID verId = UUID.randomUUID();
+        UUID problemId = UUID.randomUUID();
+        UUID subId = UUID.randomUUID();
+
+        try (Connection conn = openConnection()) {
+            try (PreparedStatement insUser =
+                    conn.prepareStatement(
+                            "INSERT INTO users (id, email, username) VALUES (?, ?, ?)")) {
+                insUser.setObject(1, userId);
+                insUser.setString(2, "subtest@example.com");
+                insUser.setString(3, "subtest_user");
+                insUser.executeUpdate();
+            }
+            try (PreparedStatement insWorld =
+                    conn.prepareStatement(
+                            "INSERT INTO worlds (id, slug, title, description, sort_order)"
+                                    + " VALUES (?, 'w-sub', 'WSub', 'desc', 9)")) {
+                insWorld.setObject(1, worldId);
+                insWorld.executeUpdate();
+            }
+            try (PreparedStatement insAlgo =
+                    conn.prepareStatement(
+                            "INSERT INTO algorithms (id, world_id, slug, title, category,"
+                                    + " difficulty, sort_order) VALUES (?, ?, 'algo-sub',"
+                                    + " 'AlgoSub', 'Searching', 'beginner', 1)")) {
+                insAlgo.setObject(1, algoId);
+                insAlgo.setObject(2, worldId);
+                insAlgo.executeUpdate();
+            }
+            try (PreparedStatement insVer =
+                    conn.prepareStatement(
+                            "INSERT INTO algorithm_versions (id, algorithm_id, version_number,"
+                                    + " schema_version, content_hash, concept_md, complexity_json,"
+                                    + " pseudocode_json, viz_spec_json, is_published, reviewed_by)"
+                                    + " VALUES (?, ?, 1, 'v1', 'hash-sub', '# c', '{}'::jsonb,"
+                                    + " '{}'::jsonb, '{}'::jsonb, TRUE, 'peer')")) {
+                insVer.setObject(1, verId);
+                insVer.setObject(2, algoId);
+                insVer.executeUpdate();
+            }
+            try (PreparedStatement insProb =
+                    conn.prepareStatement(
+                            "INSERT INTO practice_problems (id, algorithm_version_id, slug, title,"
+                                    + " difficulty, prompt_md, starter_code, sort_order) VALUES"
+                                    + " (?, ?, 'prob-sub', 'ProbSub', 'easy', 'prompt',"
+                                    + " '{}'::jsonb, 1)")) {
+                insProb.setObject(1, problemId);
+                insProb.setObject(2, verId);
+                insProb.executeUpdate();
+            }
+
+            // Code size > 65536 rejected
+            try (PreparedStatement insSub =
+                    conn.prepareStatement(
+                            "INSERT INTO submissions (id, user_id, problem_id, language, code,"
+                                    + " verdict, verification_level, counts_for_xp, runtime_ms,"
+                                    + " passed_count, total_count, idempotency_key) VALUES (?, ?,"
+                                    + " ?, 'python', ?, 'ACCEPTED', 'SERVER_VERIFIED', TRUE, 12,"
+                                    + " 10, 10, ?)")) {
+                insSub.setObject(1, UUID.randomUUID());
+                insSub.setObject(2, userId);
+                insSub.setObject(3, problemId);
+                insSub.setString(4, "a".repeat(65537));
+                insSub.setString(5, "idem-too-big");
+                assertThatThrownBy(insSub::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23514"));
+
+                // Valid insert succeeds
+                insSub.setObject(1, subId);
+                insSub.setString(4, "print(1)");
+                insSub.setString(5, "idem-1");
+                insSub.executeUpdate();
+
+                // Duplicate (user_id, idempotency_key) rejected
+                insSub.setObject(1, UUID.randomUUID());
+                assertThatThrownBy(insSub::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23505"));
+            }
+
+            // submission_test_results unique (submission_id, test_index) enforced
+            try (PreparedStatement insRes =
+                    conn.prepareStatement(
+                            "INSERT INTO submission_test_results (id, submission_id, test_index,"
+                                    + " is_sample, verdict, runtime_ms) VALUES (?, ?, 0, FALSE,"
+                                    + " 'ACCEPTED', 5)")) {
+                insRes.setObject(1, UUID.randomUUID());
+                insRes.setObject(2, subId);
+                insRes.executeUpdate();
+
+                insRes.setObject(1, UUID.randomUUID());
+                assertThatThrownBy(insRes::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23505"));
+            }
+
+            // hint_unlocks level check (1..3) and uniqueness enforced
+            try (PreparedStatement insHint =
+                    conn.prepareStatement(
+                            "INSERT INTO hint_unlocks (id, user_id, problem_id, hint_level)"
+                                    + " VALUES (?, ?, ?, ?)")) {
+                insHint.setObject(1, UUID.randomUUID());
+                insHint.setObject(2, userId);
+                insHint.setObject(3, problemId);
+                insHint.setInt(4, 4);
+                assertThatThrownBy(insHint::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23514"));
+
+                insHint.setInt(4, 1);
+                insHint.executeUpdate();
+
+                insHint.setObject(1, UUID.randomUUID());
+                assertThatThrownBy(insHint::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23505"));
+            }
+
+            // problem_status uniqueness enforced
+            try (PreparedStatement insStatus =
+                    conn.prepareStatement(
+                            "INSERT INTO problem_status (id, user_id, problem_id, status,"
+                                    + " attempts, failed_attempts, verification_level) VALUES"
+                                    + " (?, ?, ?, 'SOLVED', 1, 0, 'SERVER_VERIFIED')")) {
+                insStatus.setObject(1, UUID.randomUUID());
+                insStatus.setObject(2, userId);
+                insStatus.setObject(3, problemId);
+                insStatus.executeUpdate();
+
+                insStatus.setObject(1, UUID.randomUUID());
+                assertThatThrownBy(insStatus::executeUpdate)
+                        .isInstanceOf(SQLException.class)
+                        .satisfies(
+                                ex ->
+                                        assertThat(((SQLException) ex).getSQLState())
+                                                .isEqualTo("23505"));
             }
         }
     }

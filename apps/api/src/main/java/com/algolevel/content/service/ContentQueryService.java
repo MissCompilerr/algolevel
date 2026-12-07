@@ -7,6 +7,7 @@ import com.algolevel.content.dto.AlgorithmQuizResponse;
 import com.algolevel.content.dto.ContentVersionSummary;
 import com.algolevel.content.dto.LevelProgressMeta;
 import com.algolevel.content.dto.LevelSummary;
+import com.algolevel.content.dto.PracticeProblemSpec;
 import com.algolevel.content.dto.QuizGradingPayload;
 import com.algolevel.content.dto.WorldSummary;
 import com.algolevel.content.entity.AlgorithmEntity;
@@ -244,6 +245,164 @@ public class ContentQueryService {
 
         return new AlgorithmPracticeResponse(
                 algo.getSlug(), version.getId(), version.getVersionNumber(), dtos);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PracticeProblemSpec> getPracticeProblemsForAlgorithm(String algorithmSlug) {
+        AlgorithmEntity algo = findAlgorithmOrThrow(algorithmSlug);
+        AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
+        return practiceProblemRepository
+                .findAllByAlgorithmVersionIdOrderBySortOrderAsc(version.getId())
+                .stream()
+                .map(p -> toProblemSpec(algo.getId(), algo.getSlug(), p))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PracticeProblemSpec getPracticeProblemById(UUID problemId) {
+        PracticeProblemEntity problem =
+                practiceProblemRepository
+                        .findById(problemId)
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "Practice problem not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "PROBLEM_NOT_FOUND"));
+        AlgorithmVersionEntity version =
+                versionRepository
+                        .findById(problem.getAlgorithmVersionId())
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "Algorithm version not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "VERSION_NOT_FOUND"));
+        AlgorithmEntity algo =
+                algorithmRepository
+                        .findById(version.getAlgorithmId())
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "Algorithm not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "ALGORITHM_NOT_FOUND"));
+        return toProblemSpec(algo.getId(), algo.getSlug(), problem);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UUID> getPracticeProblemIdsForAlgorithm(UUID algorithmId) {
+        return versionRepository
+                .findByAlgorithmIdAndStatus(algorithmId, "PUBLISHED")
+                .map(
+                        v ->
+                                practiceProblemRepository
+                                        .findAllByAlgorithmVersionIdOrderBySortOrderAsc(v.getId())
+                                        .stream()
+                                        .map(PracticeProblemEntity::getId)
+                                        .toList())
+                .orElse(List.of());
+    }
+
+    private PracticeProblemSpec toProblemSpec(
+            UUID algorithmId, String algorithmSlug, PracticeProblemEntity p) {
+        List<String> hints =
+                hintRepository.findAllByPracticeProblemIdOrderBySortOrderAsc(p.getId()).stream()
+                        .map(ProblemHintEntity::getHintText)
+                        .toList();
+        List<PracticeProblemSpec.PracticeTestCaseSpec> testCases =
+                testCaseRepository.findAllByPracticeProblemIdOrderBySortOrderAsc(p.getId()).stream()
+                        .map(
+                                tc ->
+                                        new PracticeProblemSpec.PracticeTestCaseSpec(
+                                                tc.getId(),
+                                                tc.getLabel(),
+                                                parseJsonNode(tc.getInputPayload()),
+                                                parseJsonNode(tc.getExpectedOutput()),
+                                                tc.isHidden(),
+                                                tc.getSortOrder()))
+                        .toList();
+        Map<String, String> starterCode = parseStringMap(p.getStarterCode());
+        RichPracticeMeta rich = loadRichMeta(algorithmSlug, p.getSlug());
+        return new PracticeProblemSpec(
+                p.getId(),
+                algorithmId,
+                algorithmSlug,
+                p.getSlug(),
+                p.getTitle(),
+                p.getDifficulty(),
+                p.getPromptMd(),
+                rich.inputFormat(),
+                rich.outputFormat(),
+                rich.constraints(),
+                starterCode,
+                rich.referenceSolution(),
+                p.getSortOrder(),
+                hints,
+                testCases);
+    }
+
+    private JsonNode parseJsonNode(String json) {
+        try {
+            return objectMapper.readTree(json);
+        } catch (Exception ex) {
+            return objectMapper.nullNode();
+        }
+    }
+
+    private Map<String, String> parseStringMap(String json) {
+        try {
+            return objectMapper.readValue(json, new TypeReference<>() {});
+        } catch (Exception ex) {
+            return Map.of();
+        }
+    }
+
+    private record RichPracticeMeta(
+            String inputFormat,
+            String outputFormat,
+            List<String> constraints,
+            Map<String, String> referenceSolution) {}
+
+    private RichPracticeMeta loadRichMeta(String algorithmSlug, String problemSlug) {
+        java.nio.file.Path[] candidates = {
+            java.nio.file.Path.of("content/algorithms", algorithmSlug + ".json"),
+            java.nio.file.Path.of("../../content/algorithms", algorithmSlug + ".json"),
+            java.nio.file.Path.of("/app/content/algorithms", algorithmSlug + ".json")
+        };
+        for (java.nio.file.Path candidate : candidates) {
+            if (java.nio.file.Files.isRegularFile(candidate)) {
+                try {
+                    JsonNode root = objectMapper.readTree(candidate.toFile());
+                    JsonNode practiceArr = root.get("practice");
+                    if (practiceArr != null && practiceArr.isArray()) {
+                        for (JsonNode node : practiceArr) {
+                            if (problemSlug.equals(node.path("slug").asText())) {
+                                String inFmt = node.path("input_format").asText("");
+                                String outFmt = node.path("output_format").asText("");
+                                List<String> constraints =
+                                        node.has("constraints") && node.get("constraints").isArray()
+                                                ? objectMapper.convertValue(
+                                                        node.get("constraints"),
+                                                        new TypeReference<>() {})
+                                                : List.of();
+                                Map<String, String> refSol =
+                                        node.has("reference_solution")
+                                                        && node.get("reference_solution").isObject()
+                                                ? objectMapper.convertValue(
+                                                        node.get("reference_solution"),
+                                                        new TypeReference<>() {})
+                                                : Map.of();
+                                return new RichPracticeMeta(inFmt, outFmt, constraints, refSol);
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                    // Fall back to empty metadata if file cannot be read
+                }
+            }
+        }
+        return new RichPracticeMeta("", "", List.of(), Map.of());
     }
 
     @Transactional(readOnly = true)

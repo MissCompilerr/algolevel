@@ -55,6 +55,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/practice/problems/{id}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get submission history for a practice problem */
+        get: operations["getSubmissions"];
+        put?: never;
+        /** Submit solution for server-side hidden-test judging */
+        post: operations["submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/problems/{id}/self-verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record browser sample-test verification when judging.enabled is false */
+        post: operations["selfVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guest/session": {
         parameters: {
             query?: never;
@@ -379,6 +414,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/practice/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List practice problems for an algorithm with the user's solve status */
+        get: operations["listProblems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/problems/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a practice problem statement, sample tests, and starter code (no hidden tests) */
+        get: operations["getProblem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/problems/{id}/solution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get reference solutions once unlocked (solved or 5 failed attempts) */
+        get: operations["getSolution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/problems/{id}/hints/{level}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an unlocked hint by level (1..3) */
+        get: operations["getHint"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ping": {
         parameters: {
             query?: never;
@@ -631,6 +734,58 @@ export interface components {
             practiceDone?: boolean;
             quizDone?: boolean;
         };
+        PracticeSubmitRequest: {
+            language: string;
+            code: string;
+            idempotencyKey?: string;
+        };
+        ApiResponsePracticeSubmissionResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PracticeSubmissionResponse"];
+            timestamp?: string;
+        };
+        PracticeSubmissionResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            problemId?: string;
+            language?: string;
+            verdict?: string;
+            verificationLevel?: string;
+            countsForXp?: boolean;
+            /** Format: int32 */
+            runtimeMs?: number;
+            /** Format: int32 */
+            passedCount?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            errorDetail?: string;
+            firstFailingSample?: components["schemas"]["SampleFailureDto"];
+            testResults?: components["schemas"]["TestVerdictDto"][];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        SampleFailureDto: {
+            label?: string;
+            input?: string;
+            expectedOutput?: string;
+            actualOutput?: string;
+        };
+        TestVerdictDto: {
+            /** Format: int32 */
+            testIndex?: number;
+            isSample?: boolean;
+            verdict?: string;
+            /** Format: int64 */
+            runtimeMs?: number;
+        };
+        PracticeSelfVerifyRequest: {
+            language: string;
+            code: string;
+            passed?: boolean;
+            idempotencyKey?: string;
+        };
         ApiResponseGuestSessionResponse: {
             success?: boolean;
             message?: string;
@@ -814,6 +969,113 @@ export interface components {
             stars?: number;
             status?: string;
         };
+        ApiResponseListPracticeProblemSummaryDto: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PracticeProblemSummaryDto"][];
+            timestamp?: string;
+        };
+        PracticeProblemSummaryDto: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            title?: string;
+            difficulty?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+            status?: string;
+            /** Format: int32 */
+            attempts?: number;
+            /** Format: int32 */
+            failedAttempts?: number;
+            verificationLevel?: string;
+        };
+        ApiResponsePracticeProblemDetailDto: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PracticeProblemDetailDto"];
+            timestamp?: string;
+        };
+        PracticeProblemDetailDto: {
+            /** Format: uuid */
+            id?: string;
+            algorithmSlug?: string;
+            slug?: string;
+            title?: string;
+            difficulty?: string;
+            promptMd?: string;
+            inputFormat?: string;
+            outputFormat?: string;
+            constraints?: string[];
+            starterCode?: {
+                [key: string]: string;
+            };
+            sampleTests?: components["schemas"]["SampleTestDto"][];
+            /** Format: int32 */
+            hintCount?: number;
+            unlockedHints?: number[];
+            solutionUnlocked?: boolean;
+            status?: string;
+            /** Format: int32 */
+            attempts?: number;
+            /** Format: int32 */
+            failedAttempts?: number;
+            verificationLevel?: string;
+        };
+        SampleTestDto: {
+            label?: string;
+            input?: Record<string, never>;
+            expectedOutput?: Record<string, never>;
+        };
+        ApiResponseListPracticeSubmissionHistoryItem: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PracticeSubmissionHistoryItem"][];
+            timestamp?: string;
+        };
+        PracticeSubmissionHistoryItem: {
+            /** Format: uuid */
+            id?: string;
+            language?: string;
+            code?: string;
+            verdict?: string;
+            verificationLevel?: string;
+            countsForXp?: boolean;
+            /** Format: int32 */
+            runtimeMs?: number;
+            /** Format: int32 */
+            passedCount?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ApiResponsePracticeSolutionResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PracticeSolutionResponse"];
+            timestamp?: string;
+        };
+        PracticeSolutionResponse: {
+            /** Format: uuid */
+            problemId?: string;
+            slug?: string;
+            solutions?: {
+                [key: string]: string;
+            };
+        };
+        ApiResponsePracticeHintResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PracticeHintResponse"];
+            timestamp?: string;
+        };
+        PracticeHintResponse: {
+            /** Format: int32 */
+            level?: number;
+            hintText?: string;
+            unlocked?: boolean;
+        };
         ApiResponseMapStringString: {
             success?: boolean;
             message?: string;
@@ -841,8 +1103,8 @@ export interface components {
         };
         CsrfToken: {
             parameterName?: string;
-            token?: string;
             headerName?: string;
+            token?: string;
         };
         ApiResponseCsrfTokenResponse: {
             success?: boolean;
@@ -1040,6 +1302,80 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseRoadmapResponse"];
+                };
+            };
+        };
+    };
+    getSubmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPracticeSubmissionHistoryItem"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeSubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePracticeSubmissionResponse"];
+                };
+            };
+        };
+    };
+    selfVerify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeSelfVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePracticeSubmissionResponse"];
                 };
             };
         };
@@ -1482,6 +1818,95 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseRoadmapResponse"];
+                };
+            };
+        };
+    };
+    listProblems: {
+        parameters: {
+            query: {
+                algorithm: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPracticeProblemSummaryDto"];
+                };
+            };
+        };
+    };
+    getProblem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePracticeProblemDetailDto"];
+                };
+            };
+        };
+    };
+    getSolution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePracticeSolutionResponse"];
+                };
+            };
+        };
+    };
+    getHint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                level: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePracticeHintResponse"];
                 };
             };
         };

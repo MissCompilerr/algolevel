@@ -46,6 +46,14 @@ jobs:
 
       - name: Run Python tracer & two-stage divergence corpus evaluation
         run: |
-          python3 -m pip install --quiet pytest
+          python3 -m pip install --quiet pytest jsonschema
           python3 -m pytest services/tracer -v
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Run all 9 practice reference solutions in Python, Java & C++
+        run: node scripts/run-practice-judge.mjs
 

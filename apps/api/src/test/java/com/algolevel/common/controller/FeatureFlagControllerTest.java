@@ -27,12 +27,20 @@ class FeatureFlagControllerTest {
     @DisplayName("GET /api/v1/features returns 200 with active feature flags")
     void getFeaturesReturnsOk() throws Exception {
         given(featureFlagProperties.getFeatures())
-                .willReturn(Map.of("python-trace-visualizer", true, "quiz-mode", false));
+                .willReturn(
+                        Map.of(
+                                "python-trace-visualizer",
+                                true,
+                                "quiz-mode",
+                                false,
+                                "judging.enabled",
+                                false));
 
         mockMvc.perform(get("/api/v1/features"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.python-trace-visualizer").value(true))
-                .andExpect(jsonPath("$.data.quiz-mode").value(false));
+                .andExpect(jsonPath("$.data.quiz-mode").value(false))
+                .andExpect(jsonPath("$.data['judging.enabled']").value(false));
     }
 }
