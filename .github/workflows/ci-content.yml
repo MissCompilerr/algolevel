@@ -46,7 +46,7 @@ jobs:
 
       - name: Run Python tracer & two-stage divergence corpus evaluation
         run: |
-          python3 -m pip install --quiet pytest
+          python3 -m pip install --quiet pytest jsonschema
           python3 -m pytest services/tracer -v
 
       - uses: actions/setup-java@v4
