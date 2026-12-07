@@ -26,9 +26,7 @@ public class PracticeRateLimitService {
 
     public void checkSubmitLimit(ProgressActor actor) {
         String actorKey =
-                actor.isAuthenticated()
-                        ? "user:" + actor.userId()
-                        : "anon:" + actor.anonymousId();
+                actor.isAuthenticated() ? "user:" + actor.userId() : "anon:" + actor.anonymousId();
         String key = "rl:practice:submit:" + actorKey;
         if (!tryConsume(key, MAX_SUBMITS_PER_MINUTE)) {
             throw new DomainException(

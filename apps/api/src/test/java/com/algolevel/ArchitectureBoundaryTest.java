@@ -140,16 +140,17 @@ public class ArchitectureBoundaryTest {
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage(
-                            "com.algolevel.practice.entity..", "com.algolevel.practice.repository..");
+                            "com.algolevel.practice.entity..",
+                            "com.algolevel.practice.repository..");
 
-    // Execution & Practice domain services must depend only on ExecutionPort, never adapters/clients
+    // Execution & Practice domain services must depend only on ExecutionPort, never
+    // adapters/clients
     @ArchTest
     static final ArchRule domain_must_not_import_execution_adapters_or_clients =
             noClasses()
                     .that()
                     .resideInAnyPackage(
-                            "com.algolevel.execution.service..",
-                            "com.algolevel.practice..")
+                            "com.algolevel.execution.service..", "com.algolevel.practice..")
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage(

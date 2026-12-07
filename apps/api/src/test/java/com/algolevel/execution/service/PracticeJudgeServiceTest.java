@@ -98,7 +98,8 @@ class PracticeJudgeServiceTest {
 
         ExecutionPort tlePort =
                 (lang, src, stdin, limits) ->
-                        new ExecutionResult(ExecutionStatus.TIME_LIMIT, "", "Killed", "", -1, 3000L);
+                        new ExecutionResult(
+                                ExecutionStatus.TIME_LIMIT, "", "Killed", "", -1, 3000L);
         PracticeJudgeService tleSvc = new PracticeJudgeService(new ExecutionProtection(tlePort));
         assertThat(
                         tleSvc.judge(
@@ -143,8 +144,7 @@ class PracticeJudgeServiceTest {
         ExecutionPort downPort =
                 (lang, src, stdin, limits) -> {
                     portCalls.incrementAndGet();
-                    return new ExecutionResult(
-                            ExecutionStatus.UNAVAILABLE, "", "down", "", -1, 0L);
+                    return new ExecutionResult(ExecutionStatus.UNAVAILABLE, "", "down", "", -1, 0L);
                 };
         ExecutionProtection protection =
                 new ExecutionProtection(

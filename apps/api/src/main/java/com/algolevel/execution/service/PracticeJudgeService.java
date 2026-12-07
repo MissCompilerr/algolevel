@@ -4,7 +4,6 @@ import com.algolevel.common.exception.DomainException;
 import com.algolevel.execution.port.ExecutionLanguage;
 import com.algolevel.execution.port.ExecutionLimits;
 import com.algolevel.execution.port.ExecutionResult;
-import com.algolevel.execution.port.ExecutionStatus;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,7 +64,8 @@ public class PracticeJudgeService {
                             language, wrappedSource, tc.stdin(), effectiveLimits);
             totalRuntimeMs += exec.runtimeMs();
 
-            SubmissionVerdict testVerdict = mapExecutionToVerdict(exec, tc.expectedOutput(), customChecker);
+            SubmissionVerdict testVerdict =
+                    mapExecutionToVerdict(exec, tc.expectedOutput(), customChecker);
             results.add(new TestVerdictItem(i, tc.isSample(), testVerdict, exec.runtimeMs()));
 
             if (testVerdict == SubmissionVerdict.ACCEPTED) {

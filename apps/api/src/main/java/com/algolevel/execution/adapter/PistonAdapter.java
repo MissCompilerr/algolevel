@@ -12,6 +12,7 @@ import com.algolevel.execution.port.ExecutionPort;
 import com.algolevel.execution.port.ExecutionResult;
 import com.algolevel.execution.port.ExecutionStatus;
 import java.util.List;
+
 public class PistonAdapter implements ExecutionPort {
 
     private final PistonClient pistonClient;
@@ -50,7 +51,12 @@ public class PistonAdapter implements ExecutionPort {
             PistonExecuteResponse response, int maxOutputBytes, long elapsedMs) {
         if (response == null) {
             return new ExecutionResult(
-                    ExecutionStatus.UNAVAILABLE, "", "Empty response from Piston", "", -1, elapsedMs);
+                    ExecutionStatus.UNAVAILABLE,
+                    "",
+                    "Empty response from Piston",
+                    "",
+                    -1,
+                    elapsedMs);
         }
         PistonStageResult compile = response.compile();
         if (compile != null && !compile.isSuccess()) {

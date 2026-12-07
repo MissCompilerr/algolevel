@@ -137,7 +137,9 @@ class PracticeServiceAndSecrecyTest {
         MvcResult detailRes =
                 mockMvc.perform(
                                 get("/api/v1/practice/problems/" + problemId)
-                                        .cookie(new Cookie("algolevel_anon_id", "anon-secret-check")))
+                                        .cookie(
+                                                new Cookie(
+                                                        "algolevel_anon_id", "anon-secret-check")))
                         .andExpect(status().isOk())
                         .andReturn();
         String detailJson = detailRes.getResponse().getContentAsString();
@@ -150,7 +152,9 @@ class PracticeServiceAndSecrecyTest {
         MvcResult submitRes =
                 mockMvc.perform(
                                 post("/api/v1/practice/problems/" + problemId + "/submissions")
-                                        .cookie(new Cookie("algolevel_anon_id", "anon-secret-check"))
+                                        .cookie(
+                                                new Cookie(
+                                                        "algolevel_anon_id", "anon-secret-check"))
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(body))
                         .andExpect(status().isOk())
@@ -278,7 +282,9 @@ class PracticeServiceAndSecrecyTest {
                                 .cookie(new Cookie("algolevel_anon_id", anonId))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(
-                                        "{\"language\":\"python\",\"code\":\"def binary_search(nums, target): return 1\",\"passed\":true,\"idempotencyKey\":\"sv-1\"}"))
+                                        "{\"language\":\"python\",\"code\":\"def"
+                                            + " binary_search(nums, target): return"
+                                            + " 1\",\"passed\":true,\"idempotencyKey\":\"sv-1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.verificationLevel").value("SELF_VERIFIED"))
                 .andExpect(jsonPath("$.data.countsForXp").value(false));
@@ -297,7 +303,10 @@ class PracticeServiceAndSecrecyTest {
                 .willAnswer(
                         inv -> {
                             String stdin = inv.getArgument(2);
-                            String out = stdin.contains(HIDDEN_SENTINEL_INPUT) ? HIDDEN_SENTINEL_EXPECTED : "1";
+                            String out =
+                                    stdin.contains(HIDDEN_SENTINEL_INPUT)
+                                            ? HIDDEN_SENTINEL_EXPECTED
+                                            : "1";
                             return new ExecutionResult(
                                     ExecutionStatus.OK, out + "\n", "", "", 0, 3L);
                         });
@@ -307,7 +316,9 @@ class PracticeServiceAndSecrecyTest {
                                 .cookie(new Cookie("algolevel_anon_id", anonId))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(
-                                        "{\"language\":\"python\",\"code\":\"def binary_search(nums, target): return 1\",\"idempotencyKey\":\"srv-1\"}"))
+                                        "{\"language\":\"python\",\"code\":\"def"
+                                                + " binary_search(nums, target): return"
+                                                + " 1\",\"idempotencyKey\":\"srv-1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.verdict").value("ACCEPTED"))
                 .andExpect(jsonPath("$.data.verificationLevel").value("SERVER_VERIFIED"))

@@ -22,6 +22,5 @@ public record PracticeSubmissionResponse(
     public record SampleFailureDto(
             String label, String input, String expectedOutput, String actualOutput) {}
 
-    public record TestVerdictDto(
-            int testIndex, boolean isSample, String verdict, long runtimeMs) {}
+    public record TestVerdictDto(int testIndex, boolean isSample, String verdict, long runtimeMs) {}
 }

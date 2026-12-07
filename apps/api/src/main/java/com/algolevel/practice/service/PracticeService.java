@@ -86,8 +86,7 @@ public class PracticeService {
     }
 
     @Transactional(readOnly = true)
-    public List<PracticeProblemSummaryDto> listProblems(
-            String algorithmSlug, ProgressActor actor) {
+    public List<PracticeProblemSummaryDto> listProblems(String algorithmSlug, ProgressActor actor) {
         List<PracticeProblemSpec> specs =
                 contentQueryService.getPracticeProblemsForAlgorithm(algorithmSlug);
         List<UUID> ids = specs.stream().map(PracticeProblemSpec::problemId).toList();
@@ -180,7 +179,8 @@ public class PracticeService {
         rateLimitService.checkSubmitLimit(actor);
 
         if (request.idempotencyKey() != null && !request.idempotencyKey().isBlank()) {
-            Optional<SubmissionEntity> existing = findByIdempotency(actor, request.idempotencyKey());
+            Optional<SubmissionEntity> existing =
+                    findByIdempotency(actor, request.idempotencyKey());
             if (existing.isPresent()) {
                 return toResponse(existing.get(), null, null);
             }
@@ -331,7 +331,8 @@ public class PracticeService {
         PracticeProblemSpec spec = contentQueryService.getPracticeProblemById(problemId);
 
         if (request.idempotencyKey() != null && !request.idempotencyKey().isBlank()) {
-            Optional<SubmissionEntity> existing = findByIdempotency(actor, request.idempotencyKey());
+            Optional<SubmissionEntity> existing =
+                    findByIdempotency(actor, request.idempotencyKey());
             if (existing.isPresent()) {
                 return toResponse(existing.get(), null, null);
             }
@@ -406,9 +407,8 @@ public class PracticeService {
                 actor.isAuthenticated()
                         ? submissionRepository.findAllByUserIdAndProblemIdOrderByCreatedAtDesc(
                                 actor.userId(), problemId)
-                        : submissionRepository
-                                .findAllByAnonymousIdAndProblemIdOrderByCreatedAtDesc(
-                                        actor.anonymousId(), problemId);
+                        : submissionRepository.findAllByAnonymousIdAndProblemIdOrderByCreatedAtDesc(
+                                actor.anonymousId(), problemId);
         return rows.stream()
                 .map(
                         s ->
@@ -463,9 +463,7 @@ public class PracticeService {
                             level,
                             Instant.now()));
             recordEvent(
-                    actor,
-                    "hint_unlocked",
-                    Map.of("problemSlug", spec.slug(), "hintLevel", level));
+                    actor, "hint_unlocked", Map.of("problemSlug", spec.slug(), "hintLevel", level));
         }
         return new PracticeHintResponse(level, spec.hints().get(level - 1), true);
     }
@@ -580,15 +578,13 @@ public class PracticeService {
                                 actor.userId(), problemIds)
                         : problemStatusRepository.findAllByAnonymousIdAndProblemIdIn(
                                 actor.anonymousId(), problemIds);
-        return list.stream()
-                .collect(Collectors.toMap(ProblemStatusEntity::getProblemId, s -> s));
+        return list.stream().collect(Collectors.toMap(ProblemStatusEntity::getProblemId, s -> s));
     }
 
     private Optional<SubmissionEntity> findByIdempotency(
             ProgressActor actor, String idempotencyKey) {
         return actor.isAuthenticated()
-                ? submissionRepository.findByUserIdAndIdempotencyKey(
-                        actor.userId(), idempotencyKey)
+                ? submissionRepository.findByUserIdAndIdempotencyKey(actor.userId(), idempotencyKey)
                 : submissionRepository.findByAnonymousIdAndIdempotencyKey(
                         actor.anonymousId(), idempotencyKey);
     }
@@ -630,7 +626,9 @@ public class PracticeService {
             try {
                 anonUuid = UUID.fromString(actor.anonymousId());
             } catch (IllegalArgumentException ignored) {
-                anonUuid = UUID.nameUUIDFromBytes(actor.anonymousId().getBytes(StandardCharsets.UTF_8));
+                anonUuid =
+                        UUID.nameUUIDFromBytes(
+                                actor.anonymousId().getBytes(StandardCharsets.UTF_8));
             }
         }
         String propsJson = "{}";

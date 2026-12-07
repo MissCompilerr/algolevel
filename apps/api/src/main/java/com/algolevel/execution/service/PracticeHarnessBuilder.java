@@ -20,9 +20,7 @@ public final class PracticeHarnessBuilder {
                 sb.append(nums.size()).append(' ').append(input.get("target").asInt()).append('\n');
                 appendArray(sb, nums);
             }
-            case "binary-search-rotated-min",
-                    "merge-sort-array",
-                    "merge-sort-count-inversions" -> {
+            case "binary-search-rotated-min", "merge-sort-array", "merge-sort-count-inversions" -> {
                 JsonNode nums = input.get("nums");
                 sb.append(nums.size()).append('\n');
                 appendArray(sb, nums);
@@ -58,7 +56,8 @@ public final class PracticeHarnessBuilder {
                     appendArray(sb, row);
                 }
             }
-            default -> throw new IllegalArgumentException("Unsupported problem slug: " + problemSlug);
+            default ->
+                    throw new IllegalArgumentException("Unsupported problem slug: " + problemSlug);
         }
         return sb.toString();
     }
@@ -133,13 +132,14 @@ public final class PracticeHarnessBuilder {
                                     + "print(','.join(map(str, bfs(adj, start))))\n";
                     case "bfs-shortest-path-unweighted" ->
                             "tokens = list(map(int, sys.stdin.read().split()))\n"
-                                    + "idx = 0\n"
-                                    + "n, start, target = tokens[idx], tokens[idx + 1], tokens[idx + 2]; idx += 3\n"
-                                    + "adj = {}\n"
-                                    + "for _ in range(n):\n"
-                                    + "    k, deg = tokens[idx], tokens[idx + 1]; idx += 2\n"
-                                    + "    adj[k] = tokens[idx:idx + deg]; idx += deg\n"
-                                    + "print(shortest_distance(adj, start, target))\n";
+                                + "idx = 0\n"
+                                + "n, start, target = tokens[idx], tokens[idx + 1], tokens[idx +"
+                                + " 2]; idx += 3\n"
+                                + "adj = {}\n"
+                                + "for _ in range(n):\n"
+                                + "    k, deg = tokens[idx], tokens[idx + 1]; idx += 2\n"
+                                + "    adj[k] = tokens[idx:idx + deg]; idx += deg\n"
+                                + "print(shortest_distance(adj, start, target))\n";
                     case "bfs-rotting-grid" ->
                             "tokens = list(map(int, sys.stdin.read().split()))\n"
                                     + "r, c = tokens[0], tokens[1]\n"
@@ -174,32 +174,41 @@ public final class PracticeHarnessBuilder {
                                     + " for (int i=0;i<n;i++) nums[i]=sc.nextInt();"
                                     + " System.out.println(Solution.countInversions(nums));";
                     case "merge-two-sorted-lists" ->
-                            "int n = sc.nextInt(), m = sc.nextInt(); int[] l = new int[n], r = new int[m];"
-                                    + " for (int i=0;i<n;i++) l[i]=sc.nextInt();"
-                                    + " for (int i=0;i<m;i++) r[i]=sc.nextInt();"
+                            "int n = sc.nextInt(), m = sc.nextInt(); int[] l = new int[n], r = new"
+                                    + " int[m]; for (int i=0;i<n;i++) l[i]=sc.nextInt(); for (int"
+                                    + " i=0;i<m;i++) r[i]=sc.nextInt();"
                                     + " System.out.println(fmtArr(Solution.mergeSorted(l, r)));";
                     case "bfs-level-order-traversal" ->
-                            "int n = sc.nextInt(), start = sc.nextInt(); Map<Integer, List<Integer>> adj = new HashMap<>();"
-                                    + " for (int i=0;i<n;i++) { int k=sc.nextInt(), deg=sc.nextInt();"
-                                    + " List<Integer> nb = new ArrayList<>(); for (int j=0;j<deg;j++) nb.add(sc.nextInt()); adj.put(k, nb); }"
-                                    + " System.out.println(fmtList(Solution.bfs(adj, start)));";
+                            "int n = sc.nextInt(), start = sc.nextInt(); Map<Integer,"
+                                + " List<Integer>> adj = new HashMap<>(); for (int i=0;i<n;i++) {"
+                                + " int k=sc.nextInt(), deg=sc.nextInt(); List<Integer> nb = new"
+                                + " ArrayList<>(); for (int j=0;j<deg;j++) nb.add(sc.nextInt());"
+                                + " adj.put(k, nb); } System.out.println(fmtList(Solution.bfs(adj,"
+                                + " start)));";
                     case "bfs-shortest-path-unweighted" ->
-                            "int n = sc.nextInt(), start = sc.nextInt(), target = sc.nextInt(); Map<Integer, List<Integer>> adj = new HashMap<>();"
-                                    + " for (int i=0;i<n;i++) { int k=sc.nextInt(), deg=sc.nextInt();"
-                                    + " List<Integer> nb = new ArrayList<>(); for (int j=0;j<deg;j++) nb.add(sc.nextInt()); adj.put(k, nb); }"
-                                    + " System.out.println(Solution.shortestDistance(adj, start, target));";
+                            "int n = sc.nextInt(), start = sc.nextInt(), target = sc.nextInt();"
+                                + " Map<Integer, List<Integer>> adj = new HashMap<>(); for (int"
+                                + " i=0;i<n;i++) { int k=sc.nextInt(), deg=sc.nextInt();"
+                                + " List<Integer> nb = new ArrayList<>(); for (int j=0;j<deg;j++)"
+                                + " nb.add(sc.nextInt()); adj.put(k, nb); }"
+                                + " System.out.println(Solution.shortestDistance(adj, start,"
+                                + " target));";
                     case "bfs-rotting-grid" ->
-                            "int r = sc.nextInt(), c = sc.nextInt(); int[][] g = new int[r][c];"
-                                    + " for (int i=0;i<r;i++) for (int j=0;j<c;j++) g[i][j]=sc.nextInt();"
-                                    + " System.out.println(Solution.orangesRotting(g));";
+                            "int r = sc.nextInt(), c = sc.nextInt(); int[][] g = new int[r][c]; for"
+                                + " (int i=0;i<r;i++) for (int j=0;j<c;j++) g[i][j]=sc.nextInt();"
+                                + " System.out.println(Solution.orangesRotting(g));";
                     default -> throw new IllegalArgumentException("Unsupported slug: " + slug);
                 };
 
         String sanitizedUser = userSource.replace("public class Solution", "class Solution");
         return "import java.util.*;\n\n"
                 + "public class Main {\n"
-                + "  static String fmtArr(int[] a) { StringBuilder sb = new StringBuilder(); for (int i=0;i<a.length;i++){ if(i>0) sb.append(\",\"); sb.append(a[i]); } return sb.toString(); }\n"
-                + "  static String fmtList(List<Integer> a) { StringBuilder sb = new StringBuilder(); for (int i=0;i<a.size();i++){ if(i>0) sb.append(\",\"); sb.append(a.get(i)); } return sb.toString(); }\n"
+                + "  static String fmtArr(int[] a) { StringBuilder sb = new StringBuilder(); for"
+                + " (int i=0;i<a.length;i++){ if(i>0) sb.append(\",\"); sb.append(a[i]); }"
+                + " return sb.toString(); }\n"
+                + "  static String fmtList(List<Integer> a) { StringBuilder sb = new"
+                + " StringBuilder(); for (int i=0;i<a.size();i++){ if(i>0) sb.append(\",\");"
+                + " sb.append(a.get(i)); } return sb.toString(); }\n"
                 + "  public static void main(String[] args) {\n"
                 + "    Scanner sc = new Scanner(System.in);\n"
                 + "    "
@@ -237,27 +246,44 @@ public final class PracticeHarnessBuilder {
                                     + " for (int i=0;i<m;i++) std::cin >> r[i];"
                                     + " printVec(mergeSorted(l, r));";
                     case "bfs-level-order-traversal" ->
-                            "int n, start; std::cin >> n >> start; std::unordered_map<int, std::vector<int>> adj;"
-                                    + " for (int i=0;i<n;i++){ int k, deg; std::cin >> k >> deg;"
-                                    + " std::vector<int> nb(deg); for (int j=0;j<deg;j++) std::cin >> nb[j]; adj[k]=std::move(nb); }"
+                            "int n, start; std::cin >> n >> start; std::unordered_map<int,"
+                                    + " std::vector<int>> adj; for (int i=0;i<n;i++){ int k, deg;"
+                                    + " std::cin >> k >> deg; std::vector<int> nb(deg); for (int"
+                                    + " j=0;j<deg;j++) std::cin >> nb[j]; adj[k]=std::move(nb); }"
                                     + " printVec(bfs(adj, start));";
                     case "bfs-shortest-path-unweighted" ->
-                            "int n, start, target; std::cin >> n >> start >> target; std::unordered_map<int, std::vector<int>> adj;"
-                                    + " for (int i=0;i<n;i++){ int k, deg; std::cin >> k >> deg;"
-                                    + " std::vector<int> nb(deg); for (int j=0;j<deg;j++) std::cin >> nb[j]; adj[k]=std::move(nb); }"
-                                    + " std::cout << shortestDistance(adj, start, target) << \"\\n\";";
+                            "int n, start, target; std::cin >> n >> start >> target;"
+                                + " std::unordered_map<int, std::vector<int>> adj; for (int"
+                                + " i=0;i<n;i++){ int k, deg; std::cin >> k >> deg;"
+                                + " std::vector<int> nb(deg); for (int j=0;j<deg;j++) std::cin >>"
+                                + " nb[j]; adj[k]=std::move(nb); } std::cout <<"
+                                + " shortestDistance(adj, start, target) << \"\\n"
+                                + "\";";
                     case "bfs-rotting-grid" ->
-                            "int r, c; std::cin >> r >> c; std::vector<std::vector<int>> g(r, std::vector<int>(c));"
-                                    + " for (int i=0;i<r;i++) for (int j=0;j<c;j++) std::cin >> g[i][j];"
-                                    + " std::cout << orangesRotting(g) << \"\\n\";";
+                            "int r, c; std::cin >> r >> c; std::vector<std::vector<int>> g(r,"
+                                    + " std::vector<int>(c)); for (int i=0;i<r;i++) for (int"
+                                    + " j=0;j<c;j++) std::cin >> g[i][j]; std::cout <<"
+                                    + " orangesRotting(g) << \"\\n"
+                                    + "\";";
                     default -> throw new IllegalArgumentException("Unsupported slug: " + slug);
                 };
 
-        return "#include <iostream>\n#include <vector>\n#include <unordered_map>\n#include <unordered_set>\n"
-                + "#include <queue>\n#include <algorithm>\n#include <string>\n#include <utility>\n\n"
+        return "#include <iostream>\n"
+                + "#include <vector>\n"
+                + "#include <unordered_map>\n"
+                + "#include <unordered_set>\n"
+                + "#include <queue>\n"
+                + "#include <algorithm>\n"
+                + "#include <string>\n"
+                + "#include <utility>\n\n"
                 + userSource
-                + "\n\nstatic void printVec(const std::vector<int>& v) { for (size_t i=0;i<v.size();i++){ if(i>0) std::cout<<\",\"; std::cout<<v[i]; } std::cout<<\"\\n\"; }\n"
-                + "int main() {\n  "
+                + "\n\n"
+                + "static void printVec(const std::vector<int>& v) { for (size_t"
+                + " i=0;i<v.size();i++){ if(i>0) std::cout<<\",\"; std::cout<<v[i]; }"
+                + " std::cout<<\"\\n"
+                + "\"; }\n"
+                + "int main() {\n"
+                + "  "
                 + body
                 + "\n  return 0;\n}\n";
     }

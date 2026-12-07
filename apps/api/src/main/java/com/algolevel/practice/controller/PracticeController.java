@@ -29,7 +29,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/practice")
-@Tag(name = "Practice", description = "Practice problems, judging, self-verification, hints, and solutions")
+@Tag(
+        name = "Practice",
+        description = "Practice problems, judging, self-verification, hints, and solutions")
 public class PracticeController {
 
     private final PracticeService practiceService;
@@ -52,11 +54,12 @@ public class PracticeController {
     }
 
     @GetMapping("/problems/{id}")
-    @Operation(summary = "Get a practice problem statement, sample tests, and starter code (no hidden tests)")
+    @Operation(
+            summary =
+                    "Get a practice problem statement, sample tests, and starter code (no hidden"
+                            + " tests)")
     public ApiResponse<PracticeProblemDetailDto> getProblem(
-            @PathVariable UUID id,
-            Authentication authentication,
-            HttpServletRequest request) {
+            @PathVariable UUID id, Authentication authentication, HttpServletRequest request) {
         ProgressActor actor = actorResolver.resolveRequired(authentication, request);
         return ApiResponse.ok(practiceService.getProblem(id, actor));
     }
@@ -86,9 +89,7 @@ public class PracticeController {
     @GetMapping("/problems/{id}/submissions")
     @Operation(summary = "Get submission history for a practice problem")
     public ApiResponse<List<PracticeSubmissionHistoryItem>> getSubmissions(
-            @PathVariable UUID id,
-            Authentication authentication,
-            HttpServletRequest request) {
+            @PathVariable UUID id, Authentication authentication, HttpServletRequest request) {
         ProgressActor actor = actorResolver.resolveRequired(authentication, request);
         return ApiResponse.ok(practiceService.getSubmissionHistory(id, actor));
     }
@@ -107,9 +108,7 @@ public class PracticeController {
     @GetMapping("/problems/{id}/solution")
     @Operation(summary = "Get reference solutions once unlocked (solved or 5 failed attempts)")
     public ApiResponse<PracticeSolutionResponse> getSolution(
-            @PathVariable UUID id,
-            Authentication authentication,
-            HttpServletRequest request) {
+            @PathVariable UUID id, Authentication authentication, HttpServletRequest request) {
         ProgressActor actor = actorResolver.resolveRequired(authentication, request);
         return ApiResponse.ok(practiceService.getSolution(id, actor));
     }

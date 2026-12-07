@@ -10,8 +10,7 @@ public interface ProblemStatusRepository extends JpaRepository<ProblemStatusEnti
 
     Optional<ProblemStatusEntity> findByUserIdAndProblemId(UUID userId, UUID problemId);
 
-    Optional<ProblemStatusEntity> findByAnonymousIdAndProblemId(
-            String anonymousId, UUID problemId);
+    Optional<ProblemStatusEntity> findByAnonymousIdAndProblemId(String anonymousId, UUID problemId);
 
     List<ProblemStatusEntity> findAllByUserIdAndProblemIdIn(UUID userId, List<UUID> problemIds);
 
