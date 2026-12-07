@@ -301,7 +301,7 @@ export function PracticeWorkspace({
           <span>Judging unavailable here, run samples to check your code</span>
           <span className="text-[11px] opacity-80">
             Self-verified solves complete the Practice stage but do not earn XP or leaderboard
-            credit.
+            credit (3 stars need server judging).
           </span>
         </div>
       )}
