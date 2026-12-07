@@ -355,40 +355,6 @@ public class ContentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PracticeProblemPublicSummary> getPublicPracticeSummaries(String algorithmSlug) {
-        AlgorithmEntity algo = findAlgorithmOrThrow(algorithmSlug);
-        AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
-        String cacheKey = algorithmSlug + ":v" + version.getId();
-        Cache cache =
-                cacheManager != null
-                        ? cacheManager.getCache(ContentCacheConfig.PRACTICE_PUBLIC_CACHE)
-                        : null;
-        if (cache != null) {
-            return cache.get(
-                    cacheKey, () -> loadPublicPracticeSummaries(algo, version));
-        }
-        return loadPublicPracticeSummaries(algo, version);
-    }
-
-    private List<PracticeProblemPublicSummary> loadPublicPracticeSummaries(
-            AlgorithmEntity algo, AlgorithmVersionEntity version) {
-        return practiceProblemRepository
-                .findAllByAlgorithmVersionIdOrderBySortOrderAsc(version.getId())
-                .stream()
-                .map(
-                        p ->
-                                new PracticeProblemPublicSummary(
-                                        p.getId(),
-                                        algo.getId(),
-                                        algo.getSlug(),
-                                        p.getSlug(),
-                                        p.getTitle(),
-                                        p.getDifficulty(),
-                                        p.getSortOrder()))
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
     public List<PracticeProblemSpec> getPracticeProblemsForAlgorithm(String algorithmSlug) {
         AlgorithmEntity algo = findAlgorithmOrThrow(algorithmSlug);
         AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);

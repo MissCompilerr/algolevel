@@ -28,6 +28,9 @@
     "name" : "Analytics",
     "description" : "Client and server learning event ingestion"
   }, {
+    "name" : "Cache Admin",
+    "description" : "Admin-only content cache management"
+  }, {
     "name" : "Guest Session",
     "description" : "Anonymous guest trial session and event attribution"
   }, {
@@ -571,6 +574,28 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseContentSyncReport"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/v1/admin/cache/flush" : {
+      "post" : {
+        "tags" : [ "Cache Admin" ],
+        "summary" : "Flush all public content caches (admin-only, audited)",
+        "operationId" : "flushContentCache",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCacheFlushResponse"
                 }
               }
             }
@@ -1782,6 +1807,32 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "ApiResponseCacheFlushResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/CacheFlushResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CacheFlushResponse" : {
+        "type" : "object",
+        "properties" : {
+          "cachesCleared" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

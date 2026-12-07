@@ -40,6 +40,8 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -63,6 +65,7 @@ public class ContentSyncService {
     private final ProblemHintRepository hintRepository;
     private final ObjectMapper objectMapper;
     private final String configuredContentDir;
+    private final ContentCacheInvalidator cacheInvalidator;
 
     public ContentSyncService(
             ContentValidationService validationService,
@@ -77,6 +80,37 @@ public class ContentSyncService {
             ProblemHintRepository hintRepository,
             ObjectMapper objectMapper,
             @Value("${app.content.directory:content/algorithms}") String configuredContentDir) {
+        this(
+                validationService,
+                worldRepository,
+                algorithmRepository,
+                versionRepository,
+                levelRepository,
+                prerequisiteRepository,
+                quizQuestionRepository,
+                practiceProblemRepository,
+                testCaseRepository,
+                hintRepository,
+                objectMapper,
+                configuredContentDir,
+                null);
+    }
+
+    @Autowired
+    public ContentSyncService(
+            ContentValidationService validationService,
+            WorldRepository worldRepository,
+            AlgorithmRepository algorithmRepository,
+            AlgorithmVersionRepository versionRepository,
+            LevelRepository levelRepository,
+            LevelPrerequisiteRepository prerequisiteRepository,
+            QuizQuestionRepository quizQuestionRepository,
+            PracticeProblemRepository practiceProblemRepository,
+            ProblemTestCaseRepository testCaseRepository,
+            ProblemHintRepository hintRepository,
+            ObjectMapper objectMapper,
+            @Value("${app.content.directory:content/algorithms}") String configuredContentDir,
+            ObjectProvider<ContentCacheInvalidator> cacheInvalidatorProvider) {
         this.validationService = validationService;
         this.worldRepository = worldRepository;
         this.algorithmRepository = algorithmRepository;
@@ -89,6 +123,8 @@ public class ContentSyncService {
         this.hintRepository = hintRepository;
         this.objectMapper = objectMapper;
         this.configuredContentDir = configuredContentDir;
+        this.cacheInvalidator =
+                cacheInvalidatorProvider != null ? cacheInvalidatorProvider.getIfAvailable() : null;
     }
 
     @Transactional
@@ -156,6 +192,10 @@ public class ContentSyncService {
         // Second pass: sync level prerequisites after all levels exist
         for (ParsedAlgorithmFile parsed : parsedFiles.values()) {
             syncLevelPrerequisites(parsed.root());
+        }
+
+        if (createdVersions > 0 && cacheInvalidator != null) {
+            cacheInvalidator.evictAfterSync(syncedSlugs);
         }
 
         auditLog.info(

@@ -147,6 +147,8 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
   - Added Micrometer `algolevel.content.query.duration` timer (`worlds`, `levels`, `algorithm`) in `ContentQueryService` and wrote `ADR-021` (versioned JSON Redis cache, `cache.enabled` toggle, fail-open + stampede protection, 500K/month Upstash budget).
 - **Chunk 2 — JSON `RedisCacheManager`, Fail-Open & Versioned Keys**:
   - Added `cache.enabled` feature flag, `app.cache` TTLs (`15–30` min) & `dev:`/`prod:` key prefix, `200 ms` Redis timeout, `ResilientCacheManager` (fail-open circuit breaker, `sync = true` stampede protection, Micrometer hit/miss/error/eviction/ratio/latency metrics), typed JSON serializers (`ContentCacheConfig`), and versioned keys on public `worlds`, `levels`, `algorithm`, and `PracticeProblemPublicSummary` (never caching user state, quiz attempts, hints, or hidden tests).
+- **Chunk 3 — Cache Invalidation & Admin Flush**:
+  - Wired `ContentCacheInvalidator` into `ContentSyncService` (evicts `worlds`, `levels`, `algorithm`, and `practice` caches whenever content versions change on sync/seed) and added audited `POST /api/v1/admin/cache/flush` (`ADMIN`-only, `@PreAuthorize("hasRole('ADMIN')")`).
 
 ---
 
