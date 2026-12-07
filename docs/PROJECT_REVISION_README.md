@@ -133,6 +133,8 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
   - Defined `ExecutionPort` (`port/`) with `PistonAdapter` (`judging.enabled=true`) and `NoopAdapter` (`judging.enabled=false`) in `adapter/`, `PracticeHarnessBuilder` (Python/Java/C++), `PracticeJudgeService` (64 KB cap, allowlist, compile-error fast fail, sample failure detail), `ExecutionProtection` (concurrency semaphore + 3-failure circuit breaker), and ArchUnit boundary enforcement.
 - **Chunk 5 — Practice API, Hints, Progress & Secrecy (`com.algolevel.practice`)**:
   - Added `/api/v1/practice/problems` (`GET` list/detail/history/hints/solution, `POST .../submissions`, `POST .../self-verify`), Redis rate limit (`429`), idempotency, server-enforced hint (`0`/`2`/`4`) & solution (`solved`/`5`) unlock rules, `SERVER_VERIFIED` 3-star rule (`PracticeVerificationService`), analytics (`problem_opened`, `problem_run`, `problem_submitted`, `problem_solved`, `hint_unlocked`), raw-JSON hidden-test secrecy tests (`45/45` Maven tests), and synced `@algolevel/api-client`.
+- **Chunk 6 — Frontend Practice UI (`features/practice/`)**:
+  - Built `PracticeSidebar` (difficulty & status filters, status icons, `"Next problem"` CTA), `PracticeWorkspace` (responsive split layout, Monaco editor with Python/Java/C++ tabs + `localStorage` autosave + `Ctrl+Enter`, Pyodide sample runner, `"Judging unavailable here, run samples to check your code"` fallback, `"Mark as solved (self-verified)"` vs `Submit` verdict breakdown, Description/Hints/Solution/Submissions tabs), and wired into `RoadmapStepper` + `/algorithms/[slug]`.
 
 ---
 
