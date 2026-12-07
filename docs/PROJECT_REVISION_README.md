@@ -126,6 +126,9 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
   - `judging.enabled` feature flag exposed via `/api/v1/features` (`false` in `prod`, `true` in default/local config).
 - **Chunk 2 — Database Migration (`V9__submissions.sql`)**:
   - Added `submissions` (64 KB code size `CHECK`, history indexes, unique `(user_id, idempotency_key)` / `(anonymous_id, idempotency_key)`), `submission_test_results`, `hint_unlocks`, and `problem_status`, plus PostgreSQL 16 Testcontainers constraint tests in `FlywayMigrationTest`.
+- **Chunk 3 — Content Schema, 9 Practice Problems & 3-Language CI Judge**:
+  - Extended `algorithm.v1.json`, `@algolevel/content-types`, and `validate-content.mjs` with `input_format`, `output_format`, `constraints`, `reference_solution` (`python`/`java`/`cpp`), `3+` hints, `2+` sample tests, and `8–12` hidden tests (`is_hidden: true`).
+  - Expanded all 9 practice problems (`binary-search`, `bfs`, `merge-sort`) and added `scripts/run-practice-judge.mjs` to `.github/workflows/ci-content.yml` to compile and verify all 9 reference solutions in Python, Java, and C++.
 
 ---
 

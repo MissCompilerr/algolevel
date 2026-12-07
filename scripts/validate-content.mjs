@@ -80,6 +80,23 @@ function main() {
       }
     }
 
+    for (const p of data.practice) {
+      const sampleCount = p.test_cases.filter((tc) => !tc.is_hidden).length;
+      const hiddenCount = p.test_cases.filter((tc) => tc.is_hidden).length;
+      if (sampleCount < 2) {
+        console.error(
+          `❌ ${fileName}: Practice '${p.slug}' must have at least 2 sample tests (found ${sampleCount})`
+        );
+        hasErrors = true;
+      }
+      if (hiddenCount < 8 || hiddenCount > 12) {
+        console.error(
+          `❌ ${fileName}: Practice '${p.slug}' must have 8-12 hidden tests (found ${hiddenCount})`
+        );
+        hasErrors = true;
+      }
+    }
+
     console.log(
       `✅ ${fileName} (world=${data.identity.world}, renderer=${data.visualization.renderer}, quiz=${data.quiz.length}, practice=${data.practice.length})`
     );
