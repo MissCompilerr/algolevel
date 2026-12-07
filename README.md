@@ -128,14 +128,14 @@ make reset-db      # Recreate database and rerun Flyway migrations
 - **Live Web**: [https://algo-level.vercel.app](https://algo-level.vercel.app) (Vercel, same-origin `/api/*` proxy)
 - **Live API**: [https://algolevel.onrender.com](https://algolevel.onrender.com) (Render Singapore + Neon PostgreSQL `ap-southeast-1` + Upstash Redis; uptime monitored via Better Stack since `2026-12-06`)
 
-| Phase         | Scope                                                                                                                                  | Release Tag         | Status      |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----------- |
-| **Phase 0–1** | Technical Spikes, Monorepo Foundation, CI/CD, Uptime Monitor                                                                           | `v0.1.0-foundation` | Complete    |
-| **Phase 2**   | PostgreSQL Flyway `V2`–`V5`, JWT + Refresh Rotation, Google OAuth2, Guest Sessions                                                     | —                   | Complete    |
-| **Phase 3**   | Content Engine (`V6`–`V7`), `binary-search`, `bfs`, `merge-sort`, `ci-content.yml`                                                     | `v0.3.0-content`    | Complete    |
-| **Phase 4**   | D3.js Visualization Engine (`Array`, `Graph`, `RecursionTree`), Step Player, Complexity Chart                                          | `v0.4.0-viz`        | Complete    |
-| **Phase 5**   | Level Map (SVG Winding Road), Roadmap Stepper, Quizzes & Star Grading (`V8`)                                                           | `v0.5.0-learning`   | Complete    |
-| **Phase 6**   | Monaco Editor, Pyodide `v0.27.4` Debug Mode (`ADR-017`), Two-Stage Divergence Engine (`1.00`/`1.00` on own test corpus), Dry-Run Table | `v0.6.0-debug`      | Complete    |
-| **Phase 7**   | Practice Problems, `ExecutionPort` Judging, `judging.enabled` Flag & Self-Verification                                                 | `v0.7.0-practice`   | In Progress |
+| Phase         | Scope                                                                                                                                  | Release Tag         | Status   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------- |
+| **Phase 0–1** | Technical Spikes, Monorepo Foundation, CI/CD, Uptime Monitor                                                                           | `v0.1.0-foundation` | Complete |
+| **Phase 2**   | PostgreSQL Flyway `V2`–`V5`, JWT + Refresh Rotation, Google OAuth2, Guest Sessions                                                     | —                   | Complete |
+| **Phase 3**   | Content Engine (`V6`–`V7`), `binary-search`, `bfs`, `merge-sort`, `ci-content.yml`                                                     | `v0.3.0-content`    | Complete |
+| **Phase 4**   | D3.js Visualization Engine (`Array`, `Graph`, `RecursionTree`), Step Player, Complexity Chart                                          | `v0.4.0-viz`        | Complete |
+| **Phase 5**   | Level Map (SVG Winding Road), Roadmap Stepper, Quizzes & Star Grading (`V8`)                                                           | `v0.5.0-learning`   | Complete |
+| **Phase 6**   | Monaco Editor, Pyodide `v0.27.4` Debug Mode (`ADR-017`), Two-Stage Divergence Engine (`1.00`/`1.00` on own test corpus), Dry-Run Table | `v0.6.0-debug`      | Complete |
+| **Phase 7**   | Practice Problems, `ExecutionPort` Judging, `judging.enabled` Flag & Self-Verification                                                 | `v0.7.0-practice`   | Complete |
 
 For detailed per-phase engineering notes, see [docs/PROJECT_REVISION_README.md](docs/PROJECT_REVISION_README.md).

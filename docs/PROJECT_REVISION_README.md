@@ -117,7 +117,7 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 11. Phase 7 Additions (Practice Problems & Judging — In Progress)
+## 11. Phase 7 Additions (Practice Problems & Judging)
 
 - **Chunk 1 — Design ADRs & Feature Flag (`ADR-018`–`020`, `ADR-016`)**:
   - `ADR-018`: Browser-only sample `Run` (Pyodide for Python) + backend `Submit` via `ExecutionPort` (`PistonAdapter` local/demo, `NoopAdapter` production default).
@@ -135,6 +135,8 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
   - Added `/api/v1/practice/problems` (`GET` list/detail/history/hints/solution, `POST .../submissions`, `POST .../self-verify`), Redis rate limit (`429`), idempotency, server-enforced hint (`0`/`2`/`4`) & solution (`solved`/`5`) unlock rules, `SERVER_VERIFIED` 3-star rule (`PracticeVerificationService`), analytics (`problem_opened`, `problem_run`, `problem_submitted`, `problem_solved`, `hint_unlocked`), raw-JSON hidden-test secrecy tests (`45/45` Maven tests), and synced `@algolevel/api-client`.
 - **Chunk 6 — Frontend Practice UI (`features/practice/`)**:
   - Built `PracticeSidebar` (difficulty & status filters, status icons, `"Next problem"` CTA), `PracticeWorkspace` (responsive split layout, Monaco editor with Python/Java/C++ tabs + `localStorage` autosave + `Ctrl+Enter`, Pyodide sample runner, `"Judging unavailable here, run samples to check your code"` fallback, `"Mark as solved (self-verified)"` vs `Submit` verdict breakdown, Description/Hints/Solution/Submissions tabs), and wired into `RoadmapStepper` + `/algorithms/[slug]`.
+- **Chunk 7 — Tests, Docs & Release (`docs/practice-and-judging.md`)**:
+  - Added `PracticeWorkspace.test.tsx` (`57/57` Vitest), `e2e/practice-mode.spec.ts` (`375px` `@axe-core/playwright` with `0` critical/serious violations), `docs/practice-and-judging.md`, and `docs/metrics-log.md` Phase 7 evidence.
 
 ---
 

@@ -139,3 +139,15 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Frame Generation & Cap**: `binarySearch`, `bfs`, and `mergeSort` default frame generation completes in `< 100 ms` (`Generators.test.ts`); 1,000-element Merge Sort caps cleanly at `MAX_FRAMES = 2,000` with `truncated: true`.
 - **Bundle Size (`next build`)**: `/algorithms/[slug]` route is `5.17 kB` (`135 kB` First Load JS) with `<Visualizer />` loaded via `next/dynamic(..., { ssr: false })`.
 - **E2E & Accessibility (`Playwright` + `@axe-core/playwright`)**: `7/7` tests passed (`e2e/content.spec.ts` + `e2e/visualizer.spec.ts`), including dark/light screenshots, `375px` mobile layout, and `0` critical/serious WCAG 2.0 A/AA violations.
+
+---
+
+## 7. Phase 7 Practice Mode & Judging Verification
+
+- **Date**: 2026-12-07
+- **Reference Judge Harness (`scripts/run-practice-judge.mjs`)**: `9/9` Java reference solutions compiled and passed all `10–11` sample + hidden tests locally; Python, Java, and C++ all wired into `.github/workflows/ci-content.yml`.
+- **Backend Unit, ArchUnit & Secrecy Suite**: `45/45` Maven tests passed (`PracticeJudgeServiceTest` `4/4`, `PracticeServiceAndSecrecyTest` `4/4` including raw-JSON zero hidden-test leakage, `JUDGE_UNAVAILABLE`, `429` rate limit, idempotency, hint/solution locks, and `SERVER_VERIFIED` 3-star rule, `ArchitectureBoundaryTest` `13/13`).
+- **Frontend Unit & E2E (`@algolevel/web`)**:
+  - Vitest: `19/19` test files, `57/57` tests passed (`PracticeWorkspace.test.tsx` covering `judging.enabled=false` self-verify and `judging.enabled=true` `WRONG_ANSWER` -> `ACCEPTED`).
+  - Playwright + Axe (`e2e/practice-mode.spec.ts`): passed in `2.8 s` (`0` critical/serious accessibility violations at `375x812` mobile viewport).
+  - `next build`: `/algorithms/[slug]` `8.92 kB` (`177 kB` First Load JS) with `PracticeWorkspace` loaded via `next/dynamic(..., { ssr: false })`.
