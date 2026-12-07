@@ -8,4 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ProblemTestCaseRepository extends JpaRepository<ProblemTestCaseEntity, UUID> {
     List<ProblemTestCaseEntity> findAllByPracticeProblemIdAndHiddenFalseOrderBySortOrderAsc(
             UUID practiceProblemId);
+
+    List<ProblemTestCaseEntity> findAllByPracticeProblemIdOrderBySortOrderAsc(
+            UUID practiceProblemId);
 }

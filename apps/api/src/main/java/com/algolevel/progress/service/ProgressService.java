@@ -22,6 +22,8 @@ import java.util.UUID;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -32,12 +34,25 @@ public class ProgressService {
 
     private final UserLevelProgressRepository progressRepository;
     private final ContentQueryService contentQueryService;
+    private final PracticeVerificationProvider practiceVerificationProvider;
 
     public ProgressService(
             UserLevelProgressRepository progressRepository,
             ContentQueryService contentQueryService) {
+        this(progressRepository, contentQueryService, null);
+    }
+
+    @Autowired
+    public ProgressService(
+            UserLevelProgressRepository progressRepository,
+            ContentQueryService contentQueryService,
+            ObjectProvider<PracticeVerificationProvider> practiceVerificationProvider) {
         this.progressRepository = progressRepository;
         this.contentQueryService = contentQueryService;
+        this.practiceVerificationProvider =
+                practiceVerificationProvider != null
+                        ? practiceVerificationProvider.getIfAvailable()
+                        : null;
     }
 
     @Transactional(readOnly = true)
@@ -179,8 +194,14 @@ public class ProgressService {
         Map<UUID, UserLevelProgressEntity> beforeMap = loadProgressMap(actor);
         UserLevelProgressEntity prog = findOrCreateProgress(actor, meta.levelId(), versionId);
 
+        boolean hasServerVerifiedPractice =
+                prog.isPracticeDone()
+                        && (practiceVerificationProvider == null
+                                || practiceVerificationProvider.hasServerVerifiedSolve(
+                                        algorithmId, actor));
+
         int earnedStars = 0;
-        if (score >= threeStarMin && prog.isPracticeDone()) {
+        if (score >= threeStarMin && hasServerVerifiedPractice) {
             earnedStars = 3;
         } else if (score >= twoStarMin) {
             earnedStars = 2;

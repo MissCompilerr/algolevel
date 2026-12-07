@@ -63,6 +63,7 @@ public class SecurityConfig {
                         new AntPathRequestMatcher("/api/v1/analytics/events"),
                         new AntPathRequestMatcher("/api/v1/progress/**"),
                         new AntPathRequestMatcher("/api/v1/quizzes/**"),
+                        new AntPathRequestMatcher("/api/v1/practice/**"),
                         request -> {
                             String auth = request.getHeader(HttpHeaders.AUTHORIZATION);
                             return auth != null && auth.startsWith("Bearer ");
@@ -93,6 +94,7 @@ public class SecurityConfig {
                                                 "/api/v1/worlds/**",
                                                 "/api/v1/algorithms/**",
                                                 "/api/v1/progress/**",
+                                                "/api/v1/practice/**",
                                                 "/api/v1/auth/csrf",
                                                 "/api/v1/auth/oauth2/google/url",
                                                 "/actuator/health/**",
@@ -113,6 +115,7 @@ public class SecurityConfig {
                                                 "/api/v1/auth/oauth2/google",
                                                 "/api/v1/guest/session",
                                                 "/api/v1/analytics/events",
+                                                "/api/v1/practice/**",
                                                 "/api/v1/progress/**",
                                                 "/api/v1/quizzes/**")
                                         .permitAll()
