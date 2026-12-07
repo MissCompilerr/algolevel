@@ -124,6 +124,8 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
   - `ADR-019`: Canonical verdicts (`ACCEPTED`, `WRONG_ANSWER`, `TIME_LIMIT`, `RUNTIME_ERROR`, `COMPILE_ERROR`, `JUDGE_UNAVAILABLE`) with zero hidden test leakage.
   - `ADR-020` & `ADR-016` update: `SERVER_VERIFIED` (hidden tests passed; counts for XP, leaderboard, and 3-star mastery) vs `SELF_VERIFIED` (browser sample tests passed; completes roadmap `Practice` stage only, zero XP/3-star).
   - `judging.enabled` feature flag exposed via `/api/v1/features` (`false` in `prod`, `true` in default/local config).
+- **Chunk 2 — Database Migration (`V9__submissions.sql`)**:
+  - Added `submissions` (64 KB code size `CHECK`, history indexes, unique `(user_id, idempotency_key)` / `(anonymous_id, idempotency_key)`), `submission_test_results`, `hint_unlocks`, and `problem_status`, plus PostgreSQL 16 Testcontainers constraint tests in `FlywayMigrationTest`.
 
 ---
 
