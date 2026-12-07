@@ -44,7 +44,7 @@ AlgoLevel's Practice Mode provides a GeeksforGeeks-style coding workspace per al
 
 ## 4. Limits, Security & Anti-Abuse Rules
 
-- **Hidden Test Secrecy**: `GET /api/v1/practice/problems/{id}` returns only `is_hidden = false` sample tests. `POST .../submissions` returns per-test pass/fail status only for hidden tests and never includes hidden inputs or expected outputs (verified by raw-JSON assertions in `PracticeServiceAndSecrecyTest`).
+- **Hidden Test Secrecy**: `GET /api/v1/practice/problems/{id}` returns only `is_hidden = false` sample tests. `POST .../submissions` returns per-test pass/fail status only for hidden tests, so **hidden tests never reach the client** in any API response (verified by raw-JSON assertions in `PracticeServiceAndSecrecyTest`). _(Note: for this public portfolio repo, problem definitions live in `content/algorithms/*.json`; this design guarantees API response secrecy rather than claiming a cheat-proof judge.)_
 - **Code & Language Limits**: `65,536` bytes max source size; language allowlist (`python`, `java`, `cpp`).
 - **Protection Layer**:
   - **Rate Limit (`PracticeRateLimitService`)**: `10` submissions/self-verifies per minute per user/guest (`429 RATE_LIMIT_EXCEEDED`), backed by Redis with local fallback.

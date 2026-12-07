@@ -28,4 +28,4 @@ Store an explicit `verification_level` (`VerificationLevel`) on `submissions` an
 ## Consequences
 
 - Learners on the free production stack can complete the full `Concept -> Visualize -> Code -> Practice -> Quiz` roadmap.
-- XP, leaderboards, and `3`-star mastery remain tamper-resistant and strictly backed by server-side hidden-test judging.
+- XP, leaderboards, and `3`-star mastery remain backed by server-side hidden-test judging, and hidden tests never reach the client in API responses (`3` stars need server judging, so production with `judging.enabled = false` caps at `2` stars).
