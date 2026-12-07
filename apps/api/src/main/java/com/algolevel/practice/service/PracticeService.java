@@ -5,6 +5,7 @@ import com.algolevel.common.config.FeatureFlagProperties;
 import com.algolevel.common.exception.DomainException;
 import com.algolevel.common.security.ProgressActor;
 import com.algolevel.common.util.UuidV7Generator;
+import com.algolevel.content.dto.PracticeProblemPublicSummary;
 import com.algolevel.content.dto.PracticeProblemSpec;
 import com.algolevel.content.service.ContentQueryService;
 import com.algolevel.execution.port.ExecutionLanguage;
@@ -87,12 +88,12 @@ public class PracticeService {
 
     @Transactional(readOnly = true)
     public List<PracticeProblemSummaryDto> listProblems(String algorithmSlug, ProgressActor actor) {
-        List<PracticeProblemSpec> specs =
-                contentQueryService.getPracticeProblemsForAlgorithm(algorithmSlug);
-        List<UUID> ids = specs.stream().map(PracticeProblemSpec::problemId).toList();
+        List<PracticeProblemPublicSummary> summaries =
+                contentQueryService.getPublicPracticeSummaries(algorithmSlug);
+        List<UUID> ids = summaries.stream().map(PracticeProblemPublicSummary::problemId).toList();
         Map<UUID, ProblemStatusEntity> statusMap = loadStatusMap(actor, ids);
 
-        return specs.stream()
+        return summaries.stream()
                 .map(
                         s -> {
                             ProblemStatusEntity st = statusMap.get(s.problemId());

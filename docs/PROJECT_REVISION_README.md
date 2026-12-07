@@ -145,6 +145,8 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 - **Chunk 1 — Bottleneck Analysis & `ADR-021` (`docs/performance-analysis.md`)**:
   - Measured `20`-VU `60s` `k6` baselines: Direct Render (`p50 = 1.21 s`, `p95 = 3.26 s`, `12.71 req/s`) vs. Vercel proxy (`p50 = 830.24 ms`, `p95 = 1.45 s`, `18.86 req/s`, `min` `+351 ms` proxy hop), confirming uncached Neon DB round-trips on `0.1` vCPU dominate latency.
   - Added Micrometer `algolevel.content.query.duration` timer (`worlds`, `levels`, `algorithm`) in `ContentQueryService` and wrote `ADR-021` (versioned JSON Redis cache, `cache.enabled` toggle, fail-open + stampede protection, 500K/month Upstash budget).
+- **Chunk 2 — JSON `RedisCacheManager`, Fail-Open & Versioned Keys**:
+  - Added `cache.enabled` feature flag, `app.cache` TTLs (`15–30` min) & `dev:`/`prod:` key prefix, `200 ms` Redis timeout, `ResilientCacheManager` (fail-open circuit breaker, `sync = true` stampede protection, Micrometer hit/miss/error/eviction/ratio/latency metrics), typed JSON serializers (`ContentCacheConfig`), and versioned keys on public `worlds`, `levels`, `algorithm`, and `PracticeProblemPublicSummary` (never caching user state, quiz attempts, hints, or hidden tests).
 
 ---
 

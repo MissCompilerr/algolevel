@@ -1,12 +1,14 @@
 package com.algolevel.content.service;
 
 import com.algolevel.common.exception.DomainException;
+import com.algolevel.content.config.ContentCacheConfig;
 import com.algolevel.content.dto.AlgorithmDetailResponse;
 import com.algolevel.content.dto.AlgorithmPracticeResponse;
 import com.algolevel.content.dto.AlgorithmQuizResponse;
 import com.algolevel.content.dto.ContentVersionSummary;
 import com.algolevel.content.dto.LevelProgressMeta;
 import com.algolevel.content.dto.LevelSummary;
+import com.algolevel.content.dto.PracticeProblemPublicSummary;
 import com.algolevel.content.dto.PracticeProblemSpec;
 import com.algolevel.content.dto.QuizGradingPayload;
 import com.algolevel.content.dto.WorldSummary;
@@ -38,6 +40,9 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +61,7 @@ public class ContentQueryService {
     private final ProblemHintRepository hintRepository;
     private final ObjectMapper objectMapper;
     private final MeterRegistry meterRegistry;
+    private final CacheManager cacheManager;
 
     @Autowired
     public ContentQueryService(
@@ -69,7 +75,8 @@ public class ContentQueryService {
             ProblemTestCaseRepository testCaseRepository,
             ProblemHintRepository hintRepository,
             ObjectMapper objectMapper,
-            ObjectProvider<MeterRegistry> meterRegistryProvider) {
+            ObjectProvider<MeterRegistry> meterRegistryProvider,
+            ObjectProvider<CacheManager> cacheManagerProvider) {
         this.worldRepository = worldRepository;
         this.algorithmRepository = algorithmRepository;
         this.versionRepository = versionRepository;
@@ -82,8 +89,11 @@ public class ContentQueryService {
         this.objectMapper = objectMapper;
         this.meterRegistry =
                 meterRegistryProvider != null ? meterRegistryProvider.getIfAvailable() : null;
+        this.cacheManager =
+                cacheManagerProvider != null ? cacheManagerProvider.getIfAvailable() : null;
     }
 
+    @Cacheable(cacheNames = ContentCacheConfig.WORLDS_CACHE, key = "'all'", sync = true)
     @Transactional(readOnly = true)
     public List<WorldSummary> listWorlds() {
         return timeDbQuery(
@@ -101,6 +111,7 @@ public class ContentQueryService {
                                 .toList());
     }
 
+    @Cacheable(cacheNames = ContentCacheConfig.LEVELS_CACHE, key = "#worldSlug", sync = true)
     @Transactional(readOnly = true)
     public List<LevelSummary> listWorldLevels(String worldSlug) {
         return timeDbQuery(
@@ -178,33 +189,47 @@ public class ContentQueryService {
                 () -> {
                     AlgorithmEntity algo = findAlgorithmOrThrow(slug);
                     AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
-                    WorldEntity world =
-                            worldRepository
-                                    .findById(algo.getWorldId())
-                                    .orElseThrow(
-                                            () ->
-                                                    new DomainException(
-                                                            "World not found",
-                                                            HttpStatus.NOT_FOUND,
-                                                            "WORLD_NOT_FOUND"));
-                    JsonNode body = parseJson(version.getBody());
-                    return new AlgorithmDetailResponse(
-                            algo.getId(),
-                            version.getId(),
-                            version.getVersionNumber(),
-                            algo.getSlug(),
-                            version.getTitle(),
-                            world.getSlug(),
-                            algo.getCategory(),
-                            algo.getDifficulty(),
-                            version.getContentHash(),
-                            version.getReviewedBy(),
-                            body.get("identity"),
-                            body.get("concept"),
-                            body.get("visualization"),
-                            body.get("code"),
-                            body.get("learn_in_languages"));
+                    String cacheKey = slug + ":v" + version.getId();
+                    Cache cache =
+                            cacheManager != null
+                                    ? cacheManager.getCache(ContentCacheConfig.ALGORITHM_CACHE)
+                                    : null;
+                    if (cache != null) {
+                        return cache.get(
+                                cacheKey, () -> buildAlgorithmDetailResponse(algo, version));
+                    }
+                    return buildAlgorithmDetailResponse(algo, version);
                 });
+    }
+
+    private AlgorithmDetailResponse buildAlgorithmDetailResponse(
+            AlgorithmEntity algo, AlgorithmVersionEntity version) {
+        WorldEntity world =
+                worldRepository
+                        .findById(algo.getWorldId())
+                        .orElseThrow(
+                                () ->
+                                        new DomainException(
+                                                "World not found",
+                                                HttpStatus.NOT_FOUND,
+                                                "WORLD_NOT_FOUND"));
+        JsonNode body = parseJson(version.getBody());
+        return new AlgorithmDetailResponse(
+                algo.getId(),
+                version.getId(),
+                version.getVersionNumber(),
+                algo.getSlug(),
+                version.getTitle(),
+                world.getSlug(),
+                algo.getCategory(),
+                algo.getDifficulty(),
+                version.getContentHash(),
+                version.getReviewedBy(),
+                body.get("identity"),
+                body.get("concept"),
+                body.get("visualization"),
+                body.get("code"),
+                body.get("learn_in_languages"));
     }
 
     private <T> T timeDbQuery(String queryName, Supplier<T> supplier) {
@@ -294,6 +319,73 @@ public class ContentQueryService {
 
         return new AlgorithmPracticeResponse(
                 algo.getSlug(), version.getId(), version.getVersionNumber(), dtos);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PracticeProblemPublicSummary> getPublicPracticeSummaries(String algorithmSlug) {
+        AlgorithmEntity algo = findAlgorithmOrThrow(algorithmSlug);
+        AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
+        String cacheKey = algorithmSlug + ":v" + version.getId();
+        Cache cache =
+                cacheManager != null
+                        ? cacheManager.getCache(ContentCacheConfig.PRACTICE_PUBLIC_CACHE)
+                        : null;
+        if (cache != null) {
+            return cache.get(cacheKey, () -> loadPublicPracticeSummaries(algo, version));
+        }
+        return loadPublicPracticeSummaries(algo, version);
+    }
+
+    private List<PracticeProblemPublicSummary> loadPublicPracticeSummaries(
+            AlgorithmEntity algo, AlgorithmVersionEntity version) {
+        return practiceProblemRepository
+                .findAllByAlgorithmVersionIdOrderBySortOrderAsc(version.getId())
+                .stream()
+                .map(
+                        p ->
+                                new PracticeProblemPublicSummary(
+                                        p.getId(),
+                                        algo.getId(),
+                                        algo.getSlug(),
+                                        p.getSlug(),
+                                        p.getTitle(),
+                                        p.getDifficulty(),
+                                        p.getSortOrder()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PracticeProblemPublicSummary> getPublicPracticeSummaries(String algorithmSlug) {
+        AlgorithmEntity algo = findAlgorithmOrThrow(algorithmSlug);
+        AlgorithmVersionEntity version = findPublishedVersionOrThrow(algo);
+        String cacheKey = algorithmSlug + ":v" + version.getId();
+        Cache cache =
+                cacheManager != null
+                        ? cacheManager.getCache(ContentCacheConfig.PRACTICE_PUBLIC_CACHE)
+                        : null;
+        if (cache != null) {
+            return cache.get(
+                    cacheKey, () -> loadPublicPracticeSummaries(algo, version));
+        }
+        return loadPublicPracticeSummaries(algo, version);
+    }
+
+    private List<PracticeProblemPublicSummary> loadPublicPracticeSummaries(
+            AlgorithmEntity algo, AlgorithmVersionEntity version) {
+        return practiceProblemRepository
+                .findAllByAlgorithmVersionIdOrderBySortOrderAsc(version.getId())
+                .stream()
+                .map(
+                        p ->
+                                new PracticeProblemPublicSummary(
+                                        p.getId(),
+                                        algo.getId(),
+                                        algo.getSlug(),
+                                        p.getSlug(),
+                                        p.getTitle(),
+                                        p.getDifficulty(),
+                                        p.getSortOrder()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
