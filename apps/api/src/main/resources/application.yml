@@ -46,6 +46,18 @@ app:
     interactive-drills: ${FEATURE_DRILLS:false}
     quiz-mode: ${FEATURE_QUIZ:false}
     "[judging.enabled]": ${FEATURE_JUDGING_ENABLED:true}
+    "[cache.enabled]": ${FEATURE_CACHE_ENABLED:false}
+  cache:
+    key-prefix: ${CACHE_KEY_PREFIX:dev:}
+    worlds-ttl-minutes: ${CACHE_WORLDS_TTL_MINUTES:30}
+    levels-ttl-minutes: ${CACHE_LEVELS_TTL_MINUTES:30}
+    algorithm-ttl-minutes: ${CACHE_ALGORITHM_TTL_MINUTES:30}
+    practice-ttl-minutes: ${CACHE_PRACTICE_TTL_MINUTES:15}
+    circuit-failure-threshold: 3
+    circuit-open-seconds: 15
+    edge-headers-enabled: ${CACHE_EDGE_HEADERS_ENABLED:false}
+    edge-s-max-age-seconds: 300
+    edge-stale-while-revalidate-seconds: 60
   auth:
     jwt:
       secret: ${JWT_SECRET:algolevel-local-dev-only-jwt-signing-key-change-in-prod-min-32-bytes}
@@ -87,6 +99,7 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      timeout: ${REDIS_TIMEOUT_MS:200}ms
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
@@ -173,6 +186,9 @@ spring:
 app:
   features:
     "[judging.enabled]": ${FEATURE_JUDGING_ENABLED:false}
+    "[cache.enabled]": ${FEATURE_CACHE_ENABLED:false}
+  cache:
+    key-prefix: ${CACHE_KEY_PREFIX:prod:}
   auth:
     cookie:
       secure: ${AUTH_COOKIE_SECURE:true}
@@ -229,6 +245,9 @@ springdoc:
 app:
   features:
     "[judging.enabled]": ${FEATURE_JUDGING_ENABLED:false}
+    "[cache.enabled]": ${FEATURE_CACHE_ENABLED:false}
+  cache:
+    key-prefix: ${CACHE_KEY_PREFIX:prod:}
   auth:
     email-verification:
       auto-verify-when-mail-disabled: ${AUTO_VERIFY_WHEN_MAIL_DISABLED:true}

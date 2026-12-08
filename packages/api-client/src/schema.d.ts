@@ -311,6 +311,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/cache/flush": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Flush all public content caches (admin-only, audited) */
+        post: operations["flushContentCache"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -884,6 +901,16 @@ export interface components {
             /** Format: int32 */
             unchangedFiles?: number;
             syncedSlugs?: string[];
+        };
+        ApiResponseCacheFlushResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["CacheFlushResponse"];
+            timestamp?: string;
+        };
+        CacheFlushResponse: {
+            /** Format: int32 */
+            cachesCleared?: number;
         };
         UpdateProfileRequest: {
             username?: string;
@@ -1668,6 +1695,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseContentSyncReport"];
+                };
+            };
+        };
+    };
+    flushContentCache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCacheFlushResponse"];
                 };
             };
         };

@@ -1,5 +1,6 @@
 package com.algolevel.content.controller;
 
+import com.algolevel.common.cache.CacheProperties;
 import com.algolevel.common.dto.ApiResponse;
 import com.algolevel.content.dto.AlgorithmDetailResponse;
 import com.algolevel.content.dto.AlgorithmPracticeResponse;
@@ -10,7 +11,9 @@ import com.algolevel.content.service.ContentQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,16 +28,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class ContentPublicController {
 
     private final ContentQueryService contentQueryService;
+    private final CacheProperties cacheProperties;
 
-    public ContentPublicController(ContentQueryService contentQueryService) {
+    public ContentPublicController(
+            ContentQueryService contentQueryService,
+            ObjectProvider<CacheProperties> cachePropertiesProvider) {
         this.contentQueryService = contentQueryService;
+        this.cacheProperties =
+                cachePropertiesProvider != null ? cachePropertiesProvider.getIfAvailable() : null;
     }
 
     @GetMapping("/worlds")
     @Operation(summary = "List published learning worlds")
     public ResponseEntity<ApiResponse<List<WorldSummary>>> listWorlds() {
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.noCache())
+                .header(HttpHeaders.CACHE_CONTROL, publicEdgeCacheHeader())
                 .body(ApiResponse.ok(contentQueryService.listWorlds()));
     }
 
@@ -43,7 +51,7 @@ public class ContentPublicController {
     public ResponseEntity<ApiResponse<List<LevelSummary>>> listWorldLevels(
             @PathVariable String slug) {
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.noCache())
+                .header(HttpHeaders.CACHE_CONTROL, publicEdgeCacheHeader())
                 .body(ApiResponse.ok(contentQueryService.listWorldLevels(slug)));
     }
 
@@ -54,8 +62,18 @@ public class ContentPublicController {
         AlgorithmDetailResponse detail = contentQueryService.getPublishedAlgorithm(slug);
         return ResponseEntity.ok()
                 .eTag(detail.contentHash())
-                .cacheControl(CacheControl.noCache())
+                .header(HttpHeaders.CACHE_CONTROL, publicEdgeCacheHeader())
                 .body(ApiResponse.ok(detail));
+    }
+
+    private String publicEdgeCacheHeader() {
+        if (cacheProperties != null && cacheProperties.isEdgeHeadersEnabled()) {
+            return "public, s-maxage="
+                    + cacheProperties.getEdgeSMaxAgeSeconds()
+                    + ", stale-while-revalidate="
+                    + cacheProperties.getEdgeStaleWhileRevalidateSeconds();
+        }
+        return CacheControl.noCache().getHeaderValue();
     }
 
     @GetMapping("/algorithms/{slug}/quiz")

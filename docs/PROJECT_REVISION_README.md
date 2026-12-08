@@ -140,7 +140,22 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 12. Monorepo Map (`algolevel/`)
+## 12. Phase 8 Additions (Redis Caching & k6 Benchmarks — In Progress)
+
+- **Chunk 1 — Bottleneck Analysis & `ADR-021` (`docs/performance-analysis.md`)**:
+  - Measured `20`-VU `60s` `k6` baselines: Direct Render (`p50 = 1.21 s`, `p95 = 3.26 s`, `12.71 req/s`) vs. Vercel proxy (`p50 = 830.24 ms`, `p95 = 1.45 s`, `18.86 req/s`, `min` `+351 ms` proxy hop), confirming uncached Neon DB round-trips on `0.1` vCPU dominate latency.
+  - Added Micrometer `algolevel.content.query.duration` timer (`worlds`, `levels`, `algorithm`) in `ContentQueryService` and wrote `ADR-021` (versioned JSON Redis cache, `cache.enabled` toggle, fail-open + stampede protection, 500K/month Upstash budget).
+- **Chunk 2 — JSON `RedisCacheManager`, Fail-Open & Versioned Keys**:
+  - Added `cache.enabled` feature flag, `app.cache` TTLs (`15–30` min) & `dev:`/`prod:` key prefix, `200 ms` Redis timeout, `ResilientCacheManager` (fail-open circuit breaker, `sync = true` stampede protection, Micrometer hit/miss/error/eviction/ratio/latency metrics), typed JSON serializers (`ContentCacheConfig`), and versioned keys on public `worlds`, `levels`, `algorithm`, and `PracticeProblemPublicSummary` (never caching user state, quiz attempts, hints, or hidden tests).
+- **Chunk 3 — Cache Invalidation & Admin Flush**:
+  - Wired `ContentCacheInvalidator` into `ContentSyncService` (evicts `worlds`, `levels`, `algorithm`, and `practice` caches whenever content versions change on sync/seed) and added audited `POST /api/v1/admin/cache/flush` (`ADMIN`-only, `@PreAuthorize("hasRole('ADMIN')")`).
+- **Chunk 4 & 5 — Edge `Cache-Control` & Redis Test Suite**:
+  - Added feature-flagged `edge-headers-enabled` (`Cache-Control: public, s-maxage=300, stale-while-revalidate=60` + `ETag`) on public `worlds`, `levels`, and `algorithms/{slug}` endpoints (`ContentPublicController`).
+  - Added `ResilientCacheManagerTest` (`3/3`), `RedisContentCacheIntegrationTest` (Testcontainers Redis miss/hit, JSON payload secrecy, eviction, and stopped-Redis fail-open), and `ArchitectureBoundaryTest` (`14/14`) cache module isolation (`49/49` Maven tests passed).
+
+---
+
+## 13. Monorepo Map (`algolevel/`)
 
 - `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)
 - `apps/api/` — Spring Boot 3 modular monolith + ArchUnit tests
