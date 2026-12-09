@@ -6,7 +6,7 @@
 3. If caused by a recent deploy, roll back per `docs/release-process.md`.
 
 ## 2. Backup & Restore (`backup-neon.yml`)
-- Daily encrypted `pg_dump` (`algolevel-*.dump.enc`) is stored in private GitHub Actions artifacts (`14`-day retention).
+- Weekly encrypted `pg_dump` (`algolevel-*.dump.enc`, Sundays `02:00 UTC` to conserve GitHub Actions minutes) is stored in private GitHub Actions artifacts (`14`-day retention).
 - To restore locally for verification:
   ```bash
   openssl enc -d -aes-256-cbc -pbkdf2 -in algolevel.dump.enc -out algolevel.dump -pass env:ENC_PASS
