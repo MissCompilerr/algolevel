@@ -26,11 +26,23 @@ export function AppHeader() {
 
       <nav className="flex items-center gap-4">
         <Link
+          href="/map"
+          className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors"
+        >
+          Level Map
+        </Link>
+        <Link
+          href="/study"
+          className="hidden sm:inline-block text-sm text-foreground/70 hover:text-foreground transition-colors"
+        >
+          Study
+        </Link>
+        <Link
           href="/status"
           className="flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"
         >
           <Activity className="h-4 w-4 text-emerald-400" />
-          <span>System Status</span>
+          <span className="hidden sm:inline">System Status</span>
         </Link>
 
         {!isLoading && isAuthenticated && user ? (
