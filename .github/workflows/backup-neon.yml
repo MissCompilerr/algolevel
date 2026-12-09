@@ -8,14 +8,28 @@ on:
 jobs:
   pg-dump-encrypted:
     runs-on: ubuntu-latest
-    if: ${{ secrets.NEON_READONLY_DATABASE_URL != '' && secrets.BACKUP_ENCRYPTION_PASSPHRASE != '' }}
     steps:
+      - name: Check backup secrets configured
+        id: check
+        env:
+          PG_URL: ${{ secrets.NEON_READONLY_DATABASE_URL }}
+          ENC_PASS: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          if [ -n "$PG_URL" ] && [ -n "$ENC_PASS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Backup secrets not configured; skipping."
+          fi
+
       - name: Install PostgreSQL 16 client
+        if: steps.check.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client-16 openssl
 
       - name: Run read-only pg_dump and encrypt
+        if: steps.check.outputs.ready == 'true'
         env:
           PG_URL: ${{ secrets.NEON_READONLY_DATABASE_URL }}
           ENC_PASS: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
@@ -27,6 +41,7 @@ jobs:
           rm -f "algolevel-${STAMP}.dump"
 
       - name: Upload encrypted backup artifact
+        if: steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: neon-encrypted-backup-${{ github.run_id }}
