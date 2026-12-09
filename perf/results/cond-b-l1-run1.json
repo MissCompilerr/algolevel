@@ -1,0 +1,161 @@
+{
+    "metrics": {
+        "checks": {
+            "passes": 1925,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1540,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_receiving": {
+            "med": 0,
+            "max": 528.2894,
+            "p(90)": 103.79073000000002,
+            "p(95)": 192.06725499999996,
+            "avg": 25.289426103896112,
+            "min": 0
+        },
+        "iterations": {
+            "count": 385,
+            "rate": 6.225887823732017
+        },
+        "http_req_connecting": {
+            "avg": 1.7456783766233768,
+            "min": 0,
+            "med": 0,
+            "max": 135.1578,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "data_received": {
+            "count": 4764671,
+            "rate": 77050.14847529624
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 95.3108,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 1.2150657142857142
+        },
+        "vus_max": {
+            "value": 20,
+            "min": 20,
+            "max": 20
+        },
+        "http_reqs": {
+            "count": 1540,
+            "rate": 24.903551294928068
+        },
+        "http_req_duration": {
+            "max": 7055.889,
+            "p(90)": 1130.69871,
+            "p(95)": 1509.88939,
+            "avg": 660.9598928571422,
+            "min": 147.4458,
+            "med": 504.7952,
+            "thresholds": {
+                "p(95)<250": true
+            }
+        },
+        "iteration_duration": {
+            "avg": 3163.4734576623378,
+            "min": 1540.9431,
+            "med": 2722.4125,
+            "max": 12515.0016,
+            "p(90)": 3753.441180000001,
+            "p(95)": 8364.40065999981
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(90)": 1130.69871,
+            "p(95)": 1509.88939,
+            "avg": 660.9598928571422,
+            "min": 147.4458,
+            "med": 504.7952,
+            "max": 7055.889
+        },
+        "http_req_sending": {
+            "max": 2.7104,
+            "p(90)": 0.5115,
+            "p(95)": 0.563,
+            "avg": 0.11989279220779213,
+            "min": 0,
+            "med": 0
+        },
+        "vus": {
+            "value": 9,
+            "min": 9,
+            "max": 20
+        },
+        "data_sent": {
+            "count": 138735,
+            "rate": 2243.5027200661334
+        },
+        "http_req_blocked": {
+            "max": 353.3396,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 4.566186493506494,
+            "min": 0,
+            "med": 0
+        },
+        "http_req_waiting": {
+            "avg": 635.5505739610386,
+            "min": 146.4126,
+            "med": 470.91545,
+            "max": 6972.0052,
+            "p(90)": 1097.8256700000002,
+            "p(95)": 1433.54074
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "worlds 200": {
+                "name": "worlds 200",
+                "path": "::worlds 200",
+                "id": "7ce2a33953574c82bdea57ec5edbb6a2",
+                "passes": 385,
+                "fails": 0
+            },
+            "dsa levels 200": {
+                "passes": 385,
+                "fails": 0,
+                "name": "dsa levels 200",
+                "path": "::dsa levels 200",
+                "id": "912f713764591e207b09399e9ee1c0c9"
+            },
+            "binary-search 200": {
+                "name": "binary-search 200",
+                "path": "::binary-search 200",
+                "id": "77594945e299136dc42227044842f06a",
+                "passes": 385,
+                "fails": 0
+            },
+            "quiz 200": {
+                "path": "::quiz 200",
+                "id": "71d6ef8d034c3529bb4e566230e130c2",
+                "passes": 385,
+                "fails": 0,
+                "name": "quiz 200"
+            },
+            "quiz leaks zero answers": {
+                "passes": 385,
+                "fails": 0,
+                "name": "quiz leaks zero answers",
+                "path": "::quiz leaks zero answers",
+                "id": "074aae06754aaba81532efe0d934e980"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}
