@@ -23,7 +23,14 @@ export function GoogleOAuthButton({ label = "Continue with Google" }: { label?: 
       );
       window.location.href = res.data.url;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-in is unavailable");
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.toLowerCase().includes("not configured")) {
+        setError(
+          "Google Sign-In is disabled in this environment — please use email & password."
+        );
+      } else {
+        setError(msg || "Google sign-in is unavailable");
+      }
       setLoading(false);
     }
   };

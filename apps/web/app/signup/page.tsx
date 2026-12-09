@@ -53,7 +53,8 @@ export default function SignupPage() {
             {serverMessage}
           </div>
           <p className="text-xs text-foreground/60">
-            Check your inbox (or Mailpit locally) and open the verification link before signing in.
+            Note: SMTP is disabled on the free-tier deployment, so new accounts are auto-verified
+            and can sign in immediately. (Locally, check Mailpit for the verification link.)
           </p>
           <Link href="/login" className="block">
             <Button className="w-full">Go to Sign in</Button>
