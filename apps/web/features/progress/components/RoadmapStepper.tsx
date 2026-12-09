@@ -65,7 +65,11 @@ export function RoadmapStepper({
             Complete Visualize to unlock the graded Quiz ({completedCount}/5 stages done).
           </p>
         </div>
-        <div className="flex items-center gap-1" aria-label={`${stars} of 3 stars earned`}>
+        <div
+          role="img"
+          className="flex items-center gap-1"
+          aria-label={`${stars} of 3 stars earned`}
+        >
           {[1, 2, 3].map((s) => (
             <Star
               key={s}
