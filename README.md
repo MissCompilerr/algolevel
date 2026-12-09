@@ -137,5 +137,22 @@ make reset-db      # Recreate database and rerun Flyway migrations
 | **Phase 5**   | Level Map (SVG Winding Road), Roadmap Stepper, Quizzes & Star Grading (`V8`)                                                           | `v0.5.0-learning`   | Complete |
 | **Phase 6**   | Monaco Editor, Pyodide `v0.27.4` Debug Mode (`ADR-017`), Two-Stage Divergence Engine (`1.00`/`1.00` on own test corpus), Dry-Run Table | `v0.6.0-debug`      | Complete |
 | **Phase 7**   | Practice Problems, `ExecutionPort` Judging, `judging.enabled` Flag & Self-Verification                                                 | `v0.7.0-practice`   | Complete |
+| **Phase 8**   | Two-Level Caffeine L1 + Upstash Redis Caching, Versioned Keys, Fail-Open Circuit Breaker & Controlled `k6` Benchmarks                 | `v0.8.0-cache`      | Complete |
+
+### Phase 8 Cache Benchmark (`20` VUs, `60 s`, Render Singapore)
+
+| Condition                           | Median `p50` | Median `p95` | Throughput   | Error Rate | Cache Hit Ratio |
+| ----------------------------------- | -----------: | -----------: | -----------: | ---------: | --------------: |
+| **A: Cache Off** (Neon DB)          | `601.53 ms`  | `1.11 s`     | `26.32/s`    | `0.00%`    | —               |
+| **B: Redis-Only** (pre-L1)          | `1.21 s`     | `2.15 s`     | `14.04/s`    | `0.00%`    | —               |
+| **B': Caffeine L1 + Redis L2**      | **`403.32 ms`** (`-32.95%`) | **`923.07 ms`** (`-16.84%`) | **`34.05/s`** (`+29.37%`) | `0.00%` | **`99.05%`** |
+
+```mermaid
+xychart-beta
+    title "Phase 8 k6 Median Latency (ms, 20 VUs x 60s)"
+    x-axis ["Cache Off (A)", "Redis-Only (B)", "L1 + Redis (B')"]
+    y-axis "Median p50 (ms)" 0 --> 1300
+    bar [601.53, 1210, 403.32]
+```
 
 For detailed per-phase engineering notes, see [docs/PROJECT_REVISION_README.md](docs/PROJECT_REVISION_README.md).

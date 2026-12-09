@@ -140,7 +140,7 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
-## 12. Phase 8 Additions (Redis Caching & k6 Benchmarks — In Progress)
+## 12. Phase 8 Additions (Redis Caching & k6 Benchmarks)
 
 - **Chunk 1 — Bottleneck Analysis & `ADR-021` (`docs/performance-analysis.md`)**:
   - Measured `20`-VU `60s` `k6` baselines: Direct Render (`p50 = 1.21 s`, `p95 = 3.26 s`, `12.71 req/s`) vs. Vercel proxy (`p50 = 830.24 ms`, `p95 = 1.45 s`, `18.86 req/s`, `min` `+351 ms` proxy hop), confirming uncached Neon DB round-trips on `0.1` vCPU dominate latency.
@@ -151,7 +151,10 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
   - Wired `ContentCacheInvalidator` into `ContentSyncService` (evicts `worlds`, `levels`, `algorithm`, and `practice` caches whenever content versions change on sync/seed) and added audited `POST /api/v1/admin/cache/flush` (`ADMIN`-only, `@PreAuthorize("hasRole('ADMIN')")`).
 - **Chunk 4 & 5 — Edge `Cache-Control` & Redis Test Suite**:
   - Added feature-flagged `edge-headers-enabled` (`Cache-Control: public, s-maxage=300, stale-while-revalidate=60` + `ETag`) on public `worlds`, `levels`, and `algorithms/{slug}` endpoints (`ContentPublicController`).
-  - Added `ResilientCacheManagerTest` (`3/3`), `RedisContentCacheIntegrationTest` (Testcontainers Redis miss/hit, JSON payload secrecy, eviction, and stopped-Redis fail-open), and `ArchitectureBoundaryTest` (`14/14`) cache module isolation (`49/49` Maven tests passed).
+  - Added `ResilientCacheManagerTest` (`4/4`), `RedisContentCacheIntegrationTest` (Testcontainers Redis miss/hit, JSON payload secrecy, eviction, and stopped-Redis fail-open), and `ArchitectureBoundaryTest` (`14/14`) cache module isolation (`50/50` Maven tests passed).
+- **Chunk 6 — Section H Caffeine L1 + Controlled `k6` Benchmarks**:
+  - Fixed Redis-only regression (`p50 = 1.21 s`) by adding an in-process Caffeine L1 cache (`60 s` TTL, `500` max entries) + per-key miss locking + `400 ms` Redis timeout in `ResilientCacheManager`.
+  - Re-ran controlled `20`-VU `60 s` `k6` benchmarks (`perf/results/cond-{a,b,b-l1}-run{1..3}.{json,txt}`): median `p50` improved from `601.53 ms` (Condition A) to **`403.32 ms`** (`-32.95%`), `p95` from `1.11 s` to **`923.07 ms`** (`-16.84%`), throughput from `26.32/s` to **`34.05/s`** (`+29.37%`), with a **`99.05%`** cache hit ratio (`algolevel_cache_hit_ratio`).
 
 ---
 

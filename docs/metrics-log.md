@@ -151,3 +151,28 @@ This document records empirical benchmarks, divergence debugger reliability eval
   - Vitest: `19/19` test files, `57/57` tests passed (`PracticeWorkspace.test.tsx` covering `judging.enabled=false` self-verify and `judging.enabled=true` `WRONG_ANSWER` -> `ACCEPTED`).
   - Playwright + Axe (`e2e/practice-mode.spec.ts`): passed in `2.8 s` (`0` critical/serious accessibility violations at `375x812` mobile viewport).
   - `next build`: `/algorithms/[slug]` `8.92 kB` (`177 kB` First Load JS) with `PracticeWorkspace` loaded via `next/dynamic(..., { ssr: false })`.
+
+---
+
+## 8. Phase 8 Controlled `k6` Benchmark & Cache Metrics (2026-12-09)
+
+- **Design**: `perf/content-baseline.js` against `https://algolevel.onrender.com`, `20` VUs for `60 s`, `1` discarded `30 s` warm-up + `3` measured runs per condition, reporting the **median** (`p50`, `p95`, `req/s`, error rate). Only `FEATURE_CACHE_ENABLED` (and the Section H Caffeine L1 fix) changed between conditions.
+- **Command**:
+  ```powershell
+  k6 run -e BASE_URL=https://algolevel.onrender.com --vus 20 --duration 60s --summary-export perf/results/<run>.json perf/content-baseline.js
+  ```
+
+| Condition                                                  | Run 1 `p50` / `p95` / RPS   | Run 2 `p50` / `p95` / RPS   | Run 3 `p50` / `p95` / RPS   | **Median `p50`** | **Median `p95`** | **Median RPS** | Error Rate |
+| ---------------------------------------------------------- | --------------------------- | --------------------------- | --------------------------- | ---------------: | ---------------: | -------------: | ---------: |
+| **A: Cache Off** (`FEATURE_CACHE_ENABLED=false`)           | 737.64ms / 1.66s / 20.32/s  | 601.53ms / 1.11s / 26.32/s  | 522.17ms / 1.02s / 27.93/s  |    **601.53 ms** |       **1.11 s** |   **26.32/s**  |    `0.00%` |
+| **B: Redis-Only** (`FEATURE_CACHE_ENABLED=true`, pre-L1)   | 1.88s / 3.39s / 9.42/s      | 1.21s / 2.15s / 14.04/s     | 921.54ms / 1.83s / 17.48/s  |       **1.21 s** |       **2.15 s** |   **14.04/s**  |    `0.00%` |
+| **B': L1 Caffeine + L2 Redis** (`FEATURE_CACHE_ENABLED=true`) | 504.80ms / 1.51s / 24.90/s | 349.17ms / 920.92ms / 34.91/s | 403.32ms / 923.07ms / 34.05/s | **403.32 ms** |    **923.07 ms** |   **34.05/s**  |    `0.00%` |
+
+- **Relative Change (`(A - B') / A`)**:
+  - **`p50` latency**: **`-32.95%`** (`601.53 ms` → `403.32 ms`)
+  - **`p95` latency**: **`-16.84%`** (`1,110 ms` → `923.07 ms`)
+  - **Throughput**: **`+29.37%`** (`26.32 req/s` → `34.05 req/s`)
+- **Prometheus Telemetry (`/actuator/prometheus` after Condition B')**:
+  - `algolevel_cache_hit_ratio`: **`0.9905` (`99.05%`)** (`4,269` hits vs `41` misses across `content:worlds`, `content:levels`, `content:algorithm`).
+  - **Why Redis-only (Condition B) regressed & why `p50` floors at `~403 ms`**: Upstash TLS RTT (`~184 ms` avg) plus coarse `synchronized` locking in `FailOpenCache` caused threads to queue and trip the `200 ms` timeout. Adding Caffeine L1 (`60 s` TTL) + per-key miss locking + `400 ms` timeout eliminated Redis RTT from repeated reads; remaining latency is bounded by India→Singapore WAN RTT (`min = 125.38 ms`) and the intentionally uncached `/quiz` endpoint (`ADR-021`).
+- **Raw `k6` outputs**: `perf/results/cond-a-run{1..3}.{json,txt}`, `perf/results/cond-b-run{1..3}.{json,txt}`, and `perf/results/cond-b-l1-run{1..3}.{json,txt}`.

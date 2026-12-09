@@ -39,3 +39,14 @@ Added Micrometer `Timer` (`algolevel.content.query.duration`, tag `query=worlds|
   - Cache hit on a public content endpoint: `1` Redis `GET` command.
   - Cache miss (once per `30`-min TTL per key across ~6–12 keys): `1` `GET` + `1` `SETEX`.
   - At `3,000` cached content requests/day + `500` auth/practice rate-limit checks/day (`~4,000` commands/day = `~120,000` commands/month), total usage stays under **25%** of the `500,000`/month free-tier allowance.
+
+---
+
+## 4. Measured Caching Finding (Section H: Caffeine L1 + Redis L2)
+
+1. **Redis-Only Bottleneck (Condition B)**:
+   - Enabling Redis-only caching initially regressed median `p50` from `601.53 ms` (Condition A) to `1.21 s` (`14.04 req/s`).
+   - `/actuator/prometheus` showed Upstash TLS `GET` latency averaged `~184 ms` (spiking past the `200 ms` `REDIS_TIMEOUT_MS`), while coarse `synchronized` locking on `FailOpenCache.get(key, Callable)` serialized all 20 VUs and triggered fail-open DB fallbacks *after* waiting `200 ms`.
+2. **Two-Level Cache Fix (Condition B' — Section H)**:
+   - Added an in-process **Caffeine L1 cache** (`60 s` TTL, `500` max entries, invalidated on `evict`/`clear`) in front of Redis L2, replaced the coarse `synchronized` monitor with per-key miss locking, and bumped the default Redis timeout to `400 ms`.
+   - Re-measuring with the identical `20`-VU `60 s` protocol improved median `p50` to **`403.32 ms`** (`-32.95%` vs Condition A), `p95` to **`923.07 ms`** (`-16.84%`), throughput to **`34.05 req/s`** (`+29.37%`), and achieved a **`99.05%`** cache hit ratio (`4,269` hits / `41` misses). Remaining latency is bounded by India→Singapore WAN RTT (`125.38 ms` min) and the intentionally uncached `/quiz` endpoint (`ADR-021`).
