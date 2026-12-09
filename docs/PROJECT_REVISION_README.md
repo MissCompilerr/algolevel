@@ -158,6 +158,29 @@ Browser ──► Next.js (:3000) ──► Spring Boot API (:8080) ──► Po
 
 ---
 
+## 13. Phase 9 Additions (Learning Analytics & Study Instrument)
+
+- **Design & Migration (`ADR-022`–`024`, `V10__study.sql`)**:
+  - Formalized event taxonomy (`viz_*`, `quiz_*`, `debug_*`, `problem_*`, `study_*`), controlled study design (`binary-search`, `merge-sort`, stratified randomization, `>= 70%` server-timed pass), and privacy/180-day retention rules.
+  - Added `event_id`, `session_id`, `schema_version`, `client_occurred_at` to `analytics_events`, created `study_invites`, `study_participants`, `study_sessions`, `study_responses`, and 5 SQL views (`v_analytics_funnel`, `v_analytics_debug_usage`, `v_analytics_practice_summary`, `v_analytics_dropoff`, `v_study_participant_summary`).
+- **Backend Hardening, Study APIs & Admin Analytics**:
+  - Hardened `POST /api/v1/analytics/events` & `/events/batch` (allowlist, `4 KB` cap, `25`/batch cap, PII/code rejection, `event_id` idempotency, Redis rate limiting, `180`-day `@Scheduled` purge).
+  - Implemented `com.algolevel.study` (admin single-use invite generation, consent, pre-quiz, stratified group assignment, server-clock timing, `60`-min idle abandonment, max `3` attempts, confidence responses) and `com.algolevel.admin` (`ADMIN`-only dashboard + median/IQR/bootstrap CI/Mann-Whitney U + `n < 10` notice + pseudonymous CSV export).
+- **Web Consent, Event Queue, `/study` & `/admin/analytics`**:
+  - Added batched `analytics-queue.ts` (`30`-min idle session rotation, capped offline buffer, `sendBeacon` unload flush, `Decline` silence), `<AnalyticsConsentBanner />`, `/study`, and `/admin/analytics` (`61/61` Maven + `61/61` Vitest + `next build` `19/19` routes).
+
+---
+
+## 14. Phase 10 Additions (Production Hardening, Backups & Uptime)
+
+- **Uptime, Budget & Operations Docs (`ADR-025`)**:
+  - Added `docs/uptime-method.md`, `docs/incidents.md`, `docs/free-tier-budget.md`, `docs/release-process.md`, `docs/operations.md`, and enriched `/api/v1/ping` with `appVersion` + `commitSha` (DB-free).
+- **Security Headers, Backups & Smoke CI**:
+  - Added `CSP`, `HSTS`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and immutable static asset caching in `next.config.mjs` and `SecurityConfig.java`.
+  - Added `.github/workflows/backup-neon.yml` (daily encrypted `pg_dump` via read-only role), `.github/workflows/post-deploy-smoke.yml`, PR deploy checklist, and `/privacy`, `/terms`, `/about` pages.
+
+---
+
 ## 13. Monorepo Map (`algolevel/`)
 
 - `apps/web/` — Next.js 15 frontend (`/`, `/status`, `/signup`, `/login`, `/settings`, auth flows)

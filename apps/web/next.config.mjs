@@ -26,14 +26,33 @@ const nextConfig = {
       "worker-src 'self' blob:",
       "font-src 'self' data: https://cdn.jsdelivr.net",
       "img-src 'self' data: blob:",
-      `connect-src 'self' ${apiOrigin} https://cdn.jsdelivr.net`,
+      `connect-src 'self' ${apiOrigin} https://cdn.jsdelivr.net https://*.ingest.sentry.io`,
       "frame-ancestors 'none'",
     ].join("; ");
 
     return [
       {
         source: "/(.*)",
-        headers: [{ key: "Content-Security-Policy", value: csp }],
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+      {
+        source: "/_next/static/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
       },
     ];
   },

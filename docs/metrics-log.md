@@ -176,3 +176,13 @@ This document records empirical benchmarks, divergence debugger reliability eval
   - `algolevel_cache_hit_ratio`: **`0.9905` (`99.05%`)** (`4,269` hits vs `41` misses across `content:worlds`, `content:levels`, `content:algorithm`).
   - **Why Redis-only (Condition B) regressed & why `p50` floors at `~403 ms`**: Upstash TLS RTT (`~184 ms` avg) plus coarse `synchronized` locking in `FailOpenCache` caused threads to queue and trip the `200 ms` timeout. Adding Caffeine L1 (`60 s` TTL) + per-key miss locking + `400 ms` timeout eliminated Redis RTT from repeated reads; remaining latency is bounded by India→Singapore WAN RTT (`min = 125.38 ms`) and the intentionally uncached `/quiz` endpoint (`ADR-021`).
 - **Raw `k6` outputs**: `perf/results/cond-a-run{1..3}.{json,txt}`, `perf/results/cond-b-run{1..3}.{json,txt}`, and `perf/results/cond-b-l1-run{1..3}.{json,txt}`.
+
+
+---
+
+## 9. Phase 9 & 10 Verification & Instrument Freeze (`2026-12-09`)
+
+- **Instrument Freeze Date**: `2026-12-09` (pre-quiz, `binary-search` & `merge-sort` study quizzes, `70%` pass threshold, and server `started_at → passed_at` timing logic frozen per `ADR-023` and `docs/study-protocol.md`).
+- **Backend Unit, Hardening & ArchUnit Suite**: `61/61` Maven tests passed (`AnalyticsHardeningTest` `5/5`, `StudyServiceTest` `3/3`, `StudyStatisticsServiceTest` `2/2`, `ArchitectureBoundaryTest` `15/15`).
+- **Frontend Unit & Build (`@algolevel/web`)**: `21/21` Vitest files, `61/61` tests passed (`analytics-queue.test.ts`, `AnalyticsConsentBanner.test.tsx`), and `next build` compiled `19/19` routes including `/study`, `/admin/analytics`, `/privacy`, `/terms`, and `/about`.
+- **Contract Sync (`check:contract`)**: Passed (`packages/api-client/src/schema.d.ts` regenerated and verified against `openapi.json`).
