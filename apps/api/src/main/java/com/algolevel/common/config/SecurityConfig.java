@@ -61,6 +61,8 @@ public class SecurityConfig {
                         new AntPathRequestMatcher("/api/v1/auth/oauth2/**"),
                         new AntPathRequestMatcher("/api/v1/guest/**"),
                         new AntPathRequestMatcher("/api/v1/analytics/events"),
+                        new AntPathRequestMatcher("/api/v1/analytics/events/batch"),
+                        new AntPathRequestMatcher("/api/v1/study/**"),
                         new AntPathRequestMatcher("/api/v1/progress/**"),
                         new AntPathRequestMatcher("/api/v1/quizzes/**"),
                         new AntPathRequestMatcher("/api/v1/practice/**"),
@@ -79,6 +81,22 @@ public class SecurityConfig {
                                         .csrfTokenRequestHandler(csrfRequestHandler)
                                         .ignoringRequestMatchers(csrfIgnored))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                .headers(
+                        headers ->
+                                headers.contentTypeOptions(ct -> {})
+                                        .referrerPolicy(
+                                                ref ->
+                                                        ref.policy(
+                                                                org.springframework.security.web
+                                                                        .header.writers
+                                                                        .ReferrerPolicyHeaderWriter
+                                                                        .ReferrerPolicy
+                                                                        .STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                                        .permissionsPolicy(
+                                                perm ->
+                                                        perm.policy(
+                                                                "camera=(), microphone=(),"
+                                                                        + " geolocation=()")))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(
                         ex ->
@@ -95,6 +113,7 @@ public class SecurityConfig {
                                                 "/api/v1/algorithms/**",
                                                 "/api/v1/progress/**",
                                                 "/api/v1/practice/**",
+                                                "/api/v1/study/**",
                                                 "/api/v1/auth/csrf",
                                                 "/api/v1/auth/oauth2/google/url",
                                                 "/actuator/health/**",
@@ -115,6 +134,8 @@ public class SecurityConfig {
                                                 "/api/v1/auth/oauth2/google",
                                                 "/api/v1/guest/session",
                                                 "/api/v1/analytics/events",
+                                                "/api/v1/analytics/events/batch",
+                                                "/api/v1/study/**",
                                                 "/api/v1/practice/**",
                                                 "/api/v1/progress/**",
                                                 "/api/v1/quizzes/**")

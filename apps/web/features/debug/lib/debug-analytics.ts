@@ -1,4 +1,4 @@
-import { resolveApiUrl } from "@/lib/api-client";
+import { enqueueAnalyticsEvent } from "@/lib/analytics-queue";
 import type { SupportedLanguage } from "@/features/content";
 
 export type DebugAnalyticsEvent = "debug_run" | "debug_error" | "divergence_shown";
@@ -7,25 +7,7 @@ export async function trackDebugEvent(
   eventName: DebugAnalyticsEvent,
   properties: Record<string, unknown>
 ): Promise<void> {
-  if (typeof window === "undefined") return;
-  try {
-    const anonymousId = window.localStorage.getItem("algolevel_anon_id") ?? undefined;
-    await fetch(resolveApiUrl("/api/v1/analytics/events"), {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        eventName,
-        anonymousId,
-        properties,
-      }),
-    });
-  } catch {
-    // Best-effort analytics; never block debugging UX
-  }
+  enqueueAnalyticsEvent(eventName, properties, true);
 }
 
 export function encodeSnippetToHash(lang: SupportedLanguage, code: string): string {

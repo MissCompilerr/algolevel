@@ -28,3 +28,5 @@
 - [ ] Run `make lint` and `make test` locally with zero failures.
 - [ ] If API endpoints or DTOs changed, regenerated client via `pnpm gen:api`.
 - [ ] Adheres to workspace rules (_no business logic in controllers_, _Piston never exposed to browser_).
+- [ ] Database migrations are backward-compatible for at least one release (no destructive drops on live columns).
+- [ ] Rollback plan verified (Render previous build / Vercel promote / forward-fix SQL).

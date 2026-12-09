@@ -45,15 +45,23 @@ test.describe("Phase 6 Chunk 5: Debug Mode, Divergence & Dry-Run Table E2E", () 
       });
     });
 
-    await page.route("**/api/v1/analytics/events", async (route) => {
-      const body = route.request().postDataJSON() as { eventName?: string } | null;
+    await page.route("**/api/v1/analytics/events**", async (route) => {
+      const body = route.request().postDataJSON() as {
+        eventName?: string;
+        events?: Array<{ eventName?: string }>;
+      } | null;
       if (body?.eventName) {
         analyticsEvents.push(body.eventName);
+      }
+      if (Array.isArray(body?.events)) {
+        for (const ev of body.events) {
+          if (ev?.eventName) analyticsEvents.push(ev.eventName);
+        }
       }
       await route.fulfill({
         status: 202,
         contentType: "application/json",
-        body: JSON.stringify({ success: true, data: { recorded: true } }),
+        body: JSON.stringify({ success: true, data: { recorded: true, accepted: 1 } }),
       });
     });
 
@@ -67,7 +75,7 @@ test.describe("Phase 6 Chunk 5: Debug Mode, Divergence & Dry-Run Table E2E", () 
     });
     await expect(page.getByTestId("debug-inspector-panels")).toBeVisible();
     await expect(page.getByTestId("dry-run-table-panel")).toBeVisible();
-    expect(analyticsEvents).toContain("debug_run");
+    await expect.poll(() => analyticsEvents).toContain("debug_run");
 
     // 2. Off-by-one divergence via #snippet= URL-hash sharing
     const buggyCode = [
@@ -92,7 +100,7 @@ test.describe("Phase 6 Chunk 5: Debug Mode, Divergence & Dry-Run Table E2E", () 
     await expect(page.getByTestId("divergence-banner")).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: /Yours vs Reference/i }).click();
     await expect(page.getByTestId("divergence-side-by-side")).toBeVisible();
-    expect(analyticsEvents).toContain("divergence_shown");
+    await expect.poll(() => analyticsEvents).toContain("divergence_shown");
 
     // 3. Infinite loop step_limit (2,000 steps)
     const loopCode = "x = 0\nwhile True:\n    x += 1\n";
@@ -102,6 +110,6 @@ test.describe("Phase 6 Chunk 5: Debug Mode, Divergence & Dry-Run Table E2E", () 
       timeout: 60_000,
     });
     await expect(page.getByTestId("dry-run-table-panel")).toBeVisible();
-    expect(analyticsEvents).toContain("debug_error");
+    await expect.poll(() => analyticsEvents).toContain("debug_error");
   });
 });

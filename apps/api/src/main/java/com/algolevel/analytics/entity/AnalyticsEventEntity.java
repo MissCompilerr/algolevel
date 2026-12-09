@@ -31,6 +31,18 @@ public class AnalyticsEventEntity {
     @Column(name = "occurred_at", nullable = false)
     private Instant occurredAt;
 
+    @Column(name = "event_id")
+    private UUID eventId;
+
+    @Column(name = "session_id")
+    private UUID sessionId;
+
+    @Column(name = "schema_version", nullable = false)
+    private int schemaVersion = 1;
+
+    @Column(name = "client_occurred_at")
+    private Instant clientOccurredAt;
+
     protected AnalyticsEventEntity() {}
 
     public AnalyticsEventEntity(
@@ -39,13 +51,21 @@ public class AnalyticsEventEntity {
             UUID anonymousId,
             String eventName,
             String properties,
-            Instant occurredAt) {
+            Instant occurredAt,
+            UUID eventId,
+            UUID sessionId,
+            int schemaVersion,
+            Instant clientOccurredAt) {
         this.id = id;
         this.userId = userId;
         this.anonymousId = anonymousId;
         this.eventName = eventName;
         this.properties = properties != null ? properties : "{}";
         this.occurredAt = occurredAt;
+        this.eventId = eventId;
+        this.sessionId = sessionId;
+        this.schemaVersion = schemaVersion > 0 ? schemaVersion : 1;
+        this.clientOccurredAt = clientOccurredAt;
     }
 
     public UUID getId() {
@@ -74,5 +94,21 @@ public class AnalyticsEventEntity {
 
     public Instant getOccurredAt() {
         return occurredAt;
+    }
+
+    public UUID getEventId() {
+        return eventId;
+    }
+
+    public UUID getSessionId() {
+        return sessionId;
+    }
+
+    public int getSchemaVersion() {
+        return schemaVersion;
+    }
+
+    public Instant getClientOccurredAt() {
+        return clientOccurredAt;
     }
 }

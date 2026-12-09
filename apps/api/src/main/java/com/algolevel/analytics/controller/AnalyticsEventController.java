@@ -1,19 +1,20 @@
 package com.algolevel.analytics.controller;
 
+import com.algolevel.analytics.dto.TrackEventBatchRequest;
 import com.algolevel.analytics.dto.TrackEventRequest;
 import com.algolevel.analytics.service.AnalyticsEventService;
+import com.algolevel.analytics.service.AnalyticsRateLimitService;
+import com.algolevel.analytics.service.AnalyticsValidationService;
 import com.algolevel.common.dto.ApiResponse;
-import com.algolevel.common.exception.DomainException;
 import com.algolevel.common.security.ProgressActor;
 import com.algolevel.common.security.ProgressActorResolver;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.util.Set;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,28 +26,20 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Analytics", description = "Client and server learning event ingestion")
 public class AnalyticsEventController {
 
-    private static final Set<String> ALLOWED_CLIENT_EVENTS =
-            Set.of(
-                    "viz_opened",
-                    "viz_played",
-                    "viz_completed",
-                    "input_customized",
-                    "step_scrubbed",
-                    "debug_run",
-                    "debug_error",
-                    "divergence_shown");
-
     private final AnalyticsEventService analyticsEventService;
+    private final AnalyticsValidationService validationService;
+    private final AnalyticsRateLimitService rateLimitService;
     private final ProgressActorResolver actorResolver;
-    private final ObjectMapper objectMapper;
 
     public AnalyticsEventController(
             AnalyticsEventService analyticsEventService,
-            ProgressActorResolver actorResolver,
-            ObjectMapper objectMapper) {
+            AnalyticsValidationService validationService,
+            AnalyticsRateLimitService rateLimitService,
+            ProgressActorResolver actorResolver) {
         this.analyticsEventService = analyticsEventService;
+        this.validationService = validationService;
+        this.rateLimitService = rateLimitService;
         this.actorResolver = actorResolver;
-        this.objectMapper = objectMapper;
     }
 
     @PostMapping("/events")
@@ -55,24 +48,46 @@ public class AnalyticsEventController {
             @Valid @RequestBody TrackEventRequest body,
             Authentication authentication,
             HttpServletRequest request) {
-        if (!ALLOWED_CLIENT_EVENTS.contains(body.eventName())) {
-            throw new DomainException(
-                    "Unsupported analytics event: " + body.eventName(),
-                    HttpStatus.BAD_REQUEST,
-                    "INVALID_ANALYTICS_EVENT");
-        }
+        AnalyticsValidationService.ValidatedEvent validated =
+                validationService.validateClientEvent(body);
         ProgressActor actor = actorResolver.resolveOptional(authentication, request);
         UUID anonUuid = parseUuidOrNull(actor.anonymousId(), body.anonymousId());
-        String propsJson = "{}";
-        if (body.properties() != null && !body.properties().isEmpty()) {
-            try {
-                propsJson = objectMapper.writeValueAsString(body.properties());
-            } catch (Exception ignored) {
-                propsJson = "{}";
-            }
-        }
-        analyticsEventService.recordEvent(actor.userId(), anonUuid, body.eventName(), propsJson);
+        rateLimitService.checkLimit(
+                request.getRemoteAddr(),
+                actor.userId() != null
+                        ? "user:" + actor.userId()
+                        : (anonUuid != null ? "anon:" + anonUuid : null));
+        analyticsEventService.recordValidatedEvent(
+                actor.userId(),
+                anonUuid,
+                validated.eventName(),
+                validated.propertiesJson(),
+                validated.eventId(),
+                validated.sessionId(),
+                validated.schemaVersion(),
+                validated.clientOccurredAt());
         return ApiResponse.ok(null);
+    }
+
+    @PostMapping("/events/batch")
+    @Operation(summary = "Record a batch of client learning analytics events")
+    public ApiResponse<Map<String, Integer>> recordClientBatch(
+            @Valid @RequestBody TrackEventBatchRequest body,
+            Authentication authentication,
+            HttpServletRequest request) {
+        validationService.validateBatchSize(body.events());
+        List<AnalyticsValidationService.ValidatedEvent> validated =
+                body.events().stream().map(validationService::validateClientEvent).toList();
+        ProgressActor actor = actorResolver.resolveOptional(authentication, request);
+        String fallbackAnon = body.events().get(0).anonymousId();
+        UUID anonUuid = parseUuidOrNull(actor.anonymousId(), fallbackAnon);
+        rateLimitService.checkLimit(
+                request.getRemoteAddr(),
+                actor.userId() != null
+                        ? "user:" + actor.userId()
+                        : (anonUuid != null ? "anon:" + anonUuid : null));
+        int inserted = analyticsEventService.recordBatch(actor.userId(), anonUuid, validated);
+        return ApiResponse.ok(Map.of("accepted", inserted));
     }
 
     private UUID parseUuidOrNull(String primary, String fallback) {

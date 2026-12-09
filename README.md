@@ -138,6 +138,8 @@ make reset-db      # Recreate database and rerun Flyway migrations
 | **Phase 6**   | Monaco Editor, Pyodide `v0.27.4` Debug Mode (`ADR-017`), Two-Stage Divergence Engine (`1.00`/`1.00` on own test corpus), Dry-Run Table | `v0.6.0-debug`      | Complete |
 | **Phase 7**   | Practice Problems, `ExecutionPort` Judging, `judging.enabled` Flag & Self-Verification                                                 | `v0.7.0-practice`   | Complete |
 | **Phase 8**   | Two-Level Caffeine L1 + Upstash Redis Caching, Versioned Keys, Fail-Open Circuit Breaker & Controlled `k6` Benchmarks                 | `v0.8.0-cache`      | Complete |
+| **Phase 9**   | Hardened Learning Analytics (`V10`, `ADR-022`–`024`), Batched Queue + Consent Banner, Controlled `/study` Mode & `/admin/analytics`    | `v0.9.0-analytics`  | Complete |
+| **Phase 10**  | Production Hardening (`ADR-025`), CSP/HSTS Headers, Encrypted Neon Backups, Post-Deploy Smoke Checks & `/privacy`/`/terms`/`/about`    | `v1.0.0-rc1`        | Complete |
 
 ### Phase 8 Cache Benchmark (`20` VUs, `60 s`, Render Singapore)
 

@@ -4,6 +4,125 @@
  */
 
 export interface paths {
+    "/api/v1/study/sessions/{algorithmSlug}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start server-timed learning session for a study algorithm */
+        post: operations["startSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/sessions/{algorithmSlug}/quiz/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit study quiz attempt (server clock measures time-to-pass) */
+        post: operations["submitStudyQuiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/sessions/{algorithmSlug}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit post-quiz confidence rating and optional comment */
+        post: operations["submitFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/sessions/{algorithmSlug}/end-learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark learning phase complete and transition to study quiz */
+        post: operations["endLearning"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/pre-quiz/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit pre-quiz and receive stratified group assignment */
+        post: operations["submitPreQuiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/invites/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Redeem a single-use study invite code */
+        post: operations["redeemInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record explicit informed consent for the study */
+        post: operations["recordConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quizzes/{algorithmSlug}/attempts": {
         parameters: {
             query?: never;
@@ -294,6 +413,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/events/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a batch of client learning analytics events */
+        post: operations["recordClientBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/study/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate a batch of single-use study invite codes */
+        post: operations["generateInvites"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/content/sync": {
         parameters: {
             query?: never;
@@ -372,6 +525,57 @@ export interface paths {
         };
         /** List ordered levels and prerequisites for a world */
         get: operations["listWorldLevels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/sessions/{algorithmSlug}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get study quiz questions (without answers) */
+        get: operations["getStudyQuiz"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/pre-quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get study pre-quiz questions (without answers) */
+        get: operations["getPreQuiz"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get current study participant profile and sessions */
+        get: operations["getMyState"];
         put?: never;
         post?: never;
         delete?: never;
@@ -508,7 +712,7 @@ export interface paths {
         };
         /**
          * Ping backend API
-         * @description Lightweight ping endpoint for frontend connectivity status check
+         * @description Lightweight DB-free ping endpoint for frontend connectivity and uptime monitoring
          */
         get: operations["ping"];
         put?: never;
@@ -641,10 +845,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics/study.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export pseudonymous study participant table as CSV */
+        get: operations["exportStudyCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch funnel, debug, practice, drop-off, and study comparison metrics */
+        get: operations["getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ApiResponseStudySessionResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["StudySessionResponse"];
+            timestamp?: string;
+        };
+        StudySessionResponse: {
+            /** Format: uuid */
+            sessionId?: string;
+            algorithmSlug?: string;
+            status?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            learningEndedAt?: string;
+            /** Format: date-time */
+            passedAt?: string;
+            /** Format: int32 */
+            attemptsCount?: number;
+            /** Format: int32 */
+            firstAttemptScore?: number;
+            /** Format: int32 */
+            passingScore?: number;
+            /** Format: int64 */
+            timeToPassSeconds?: number;
+            assignedGroup?: string;
+        };
+        StudyQuizSubmitRequest: {
+            answers: {
+                [key: string]: string;
+            };
+        };
+        ApiResponseStudyQuizResult: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["StudyQuizResult"];
+            timestamp?: string;
+        };
+        StudyQuizResult: {
+            /** Format: int32 */
+            score?: number;
+            passed?: boolean;
+            /** Format: int32 */
+            attemptsCount?: number;
+            /** Format: int32 */
+            maxAttempts?: number;
+            status?: string;
+            /** Format: int64 */
+            timeToPassSeconds?: number;
+        };
+        StudyFeedbackRequest: {
+            /** Format: int32 */
+            confidenceRating?: number;
+            feedback?: string;
+        };
+        ApiResponseVoid: {
+            success?: boolean;
+            message?: string;
+            data?: Record<string, never>;
+            timestamp?: string;
+        };
+        ApiResponsePreQuizResult: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PreQuizResult"];
+            timestamp?: string;
+        };
+        PreQuizResult: {
+            /** Format: int32 */
+            score?: number;
+            /** Format: int32 */
+            totalQuestions?: number;
+            /** Format: int32 */
+            correctCount?: number;
+            assignedGroup?: string;
+        };
+        RedeemInviteRequest: {
+            code: string;
+        };
+        ApiResponseStudyParticipantSummary: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["StudyParticipantSummary"];
+            timestamp?: string;
+        };
+        StudyParticipantSummary: {
+            /** Format: uuid */
+            participantId?: string;
+            pseudonymousCode?: string;
+            assignedGroup?: string;
+            /** Format: date-time */
+            consentedAt?: string;
+            consentVersion?: string;
+            /** Format: int32 */
+            preQuizScore?: number;
+            /** Format: date-time */
+            preQuizCompletedAt?: string;
+        };
+        StudyConsentRequest: {
+            consentVersion: string;
+        };
         ApiResponseQuizAttemptStartResponse: {
             success?: boolean;
             message?: string;
@@ -880,12 +1219,46 @@ export interface components {
             properties?: {
                 [key: string]: Record<string, never>;
             };
+            eventId?: string;
+            sessionId?: string;
+            /** Format: int32 */
+            schemaVersion?: number;
+            /** Format: date-time */
+            clientOccurredAt?: string;
         };
-        ApiResponseVoid: {
+        TrackEventBatchRequest: {
+            events: components["schemas"]["TrackEventRequest"][];
+        };
+        ApiResponseMapStringInteger: {
             success?: boolean;
             message?: string;
-            data?: Record<string, never>;
+            data?: {
+                [key: string]: number;
+            };
             timestamp?: string;
+        };
+        GenerateInvitesRequest: {
+            /** Format: int32 */
+            count?: number;
+            /** Format: int32 */
+            expiresInDays?: number;
+            intendedGroup?: string;
+        };
+        ApiResponseListInviteSummary: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["InviteSummary"][];
+            timestamp?: string;
+        };
+        InviteSummary: {
+            /** Format: uuid */
+            id?: string;
+            code?: string;
+            intendedGroup?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            usedAt?: string;
         };
         ApiResponseContentSyncReport: {
             success?: boolean;
@@ -955,6 +1328,32 @@ export interface components {
             /** Format: int32 */
             sortOrder?: number;
             prerequisites?: string[];
+        };
+        ApiResponseListStudyQuestionPublic: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["StudyQuestionPublic"][];
+            timestamp?: string;
+        };
+        StudyOption: {
+            key?: string;
+            text?: string;
+        };
+        StudyQuestionPublic: {
+            id?: string;
+            algorithmSlug?: string;
+            prompt?: string;
+            options?: components["schemas"]["StudyOption"][];
+        };
+        ApiResponseStudyParticipantState: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["StudyParticipantState"];
+            timestamp?: string;
+        };
+        StudyParticipantState: {
+            participant?: components["schemas"]["StudyParticipantSummary"];
+            sessions?: components["schemas"]["StudySessionResponse"][];
         };
         ApiResponseListMapLevelDto: {
             success?: boolean;
@@ -1129,9 +1528,9 @@ export interface components {
             url?: string;
         };
         CsrfToken: {
-            parameterName?: string;
-            headerName?: string;
             token?: string;
+            headerName?: string;
+            parameterName?: string;
         };
         ApiResponseCsrfTokenResponse: {
             success?: boolean;
@@ -1253,6 +1652,109 @@ export interface components {
             /** Format: date-time */
             publishedAt?: string;
         };
+        AdminAnalyticsDashboardResponse: {
+            funnel?: components["schemas"]["FunnelRow"][];
+            debugUsage?: components["schemas"]["DebugUsageRow"][];
+            practiceSummary?: components["schemas"]["PracticeSummaryRow"][];
+            dropoff?: components["schemas"]["DropoffRow"][];
+            studyStats?: components["schemas"]["StudyComparisonStats"];
+            studyRows?: components["schemas"]["StudyParticipantRow"][];
+        };
+        ApiResponseAdminAnalyticsDashboardResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["AdminAnalyticsDashboardResponse"];
+            timestamp?: string;
+        };
+        DebugUsageRow: {
+            algorithm?: string;
+            /** Format: int64 */
+            debugRuns?: number;
+            /** Format: int64 */
+            debugErrors?: number;
+            /** Format: int64 */
+            divergenceShown?: number;
+        };
+        DropoffRow: {
+            lastEventName?: string;
+            /** Format: int64 */
+            sessionsEnded?: number;
+        };
+        FunnelRow: {
+            algorithm?: string;
+            /** Format: int64 */
+            vizOpened?: number;
+            /** Format: int64 */
+            vizCompleted?: number;
+            /** Format: int64 */
+            quizStarted?: number;
+            /** Format: int64 */
+            quizPassed?: number;
+            /** Format: int64 */
+            levelCompleted?: number;
+        };
+        GroupSummary: {
+            group?: string;
+            /** Format: int32 */
+            n?: number;
+            /** Format: int32 */
+            passedCount?: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: double */
+            medianTimeSeconds?: number;
+            /** Format: double */
+            meanTimeSeconds?: number;
+            /** Format: double */
+            iqrSeconds?: number;
+        };
+        PracticeSummaryRow: {
+            algorithm?: string;
+            /** Format: int64 */
+            problemsOpened?: number;
+            /** Format: int64 */
+            sampleRuns?: number;
+            /** Format: int64 */
+            submissions?: number;
+            /** Format: int64 */
+            selfVerifiedSolves?: number;
+            /** Format: int64 */
+            serverVerifiedSolves?: number;
+            /** Format: int64 */
+            hintsUnlocked?: number;
+        };
+        StudyComparisonStats: {
+            groupA?: components["schemas"]["GroupSummary"];
+            groupB?: components["schemas"]["GroupSummary"];
+            /** Format: double */
+            medianDiffSeconds?: number;
+            /** Format: double */
+            bootstrapCiLowSeconds?: number;
+            /** Format: double */
+            bootstrapCiHighSeconds?: number;
+            /** Format: double */
+            mannWhitneyU?: number;
+            /** Format: double */
+            pValueApprox?: number;
+            smallSampleWarning?: boolean;
+            notice?: string;
+        };
+        StudyParticipantRow: {
+            pseudonymousCode?: string;
+            assignedGroup?: string;
+            /** Format: int32 */
+            preQuizScore?: number;
+            algorithmSlug?: string;
+            status?: string;
+            /** Format: int64 */
+            timeToPassSeconds?: number;
+            /** Format: int32 */
+            firstAttemptScore?: number;
+            /** Format: int32 */
+            attemptsCount?: number;
+            /** Format: int32 */
+            confidenceRating?: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1262,6 +1764,186 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    startSession: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path: {
+                algorithmSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudySessionResponse"];
+                };
+            };
+        };
+    };
+    submitStudyQuiz: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path: {
+                algorithmSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyQuizSubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyQuizResult"];
+                };
+            };
+        };
+    };
+    submitFeedback: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path: {
+                algorithmSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    endLearning: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path: {
+                algorithmSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudySessionResponse"];
+                };
+            };
+        };
+    };
+    submitPreQuiz: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyQuizSubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreQuizResult"];
+                };
+            };
+        };
+    };
+    redeemInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedeemInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyParticipantSummary"];
+                };
+            };
+        };
+    };
+    recordConsent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyParticipantSummary"];
+                };
+            };
+        };
+    };
     startAttempt: {
         parameters: {
             query?: never;
@@ -1679,6 +2361,54 @@ export interface operations {
             };
         };
     };
+    recordClientBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackEventBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringInteger"];
+                };
+            };
+        };
+    };
+    generateInvites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateInvitesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListInviteSummary"];
+                };
+            };
+        };
+    };
     syncContent: {
         parameters: {
             query?: never;
@@ -1801,6 +2531,74 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListLevelSummary"];
+                };
+            };
+        };
+    };
+    getStudyQuiz: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path: {
+                algorithmSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStudyQuestionPublic"];
+                };
+            };
+        };
+    };
+    getPreQuiz: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStudyQuestionPublic"];
+                };
+            };
+        };
+    };
+    getMyState: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Study-Participant": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyParticipantState"];
                 };
             };
         };
@@ -2124,6 +2922,46 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListContentVersionSummary"];
+                };
+            };
+        };
+    };
+    exportStudyCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    getDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminAnalyticsDashboardResponse"];
                 };
             };
         };

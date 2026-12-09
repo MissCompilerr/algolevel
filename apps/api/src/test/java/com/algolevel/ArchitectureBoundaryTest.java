@@ -167,4 +167,15 @@ public class ArchitectureBoundaryTest {
                     .dependOnClassesThat()
                     .resideInAnyPackage(
                             "com.algolevel.common.cache..", "org.springframework.cache..");
+
+    // Study persistence entities/repositories are private to the study module
+    @ArchTest
+    static final ArchRule study_persistence_is_private_to_study_module =
+            noClasses()
+                    .that()
+                    .resideOutsideOfPackage("com.algolevel.study..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.algolevel.study.entity..", "com.algolevel.study.repository..");
 }

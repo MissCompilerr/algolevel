@@ -13,12 +13,6 @@
     "description" : "Generated server url"
   } ],
   "tags" : [ {
-    "name" : "Features",
-    "description" : "Dynamic feature flag resolution"
-  }, {
-    "name" : "Practice",
-    "description" : "Practice problems, judging, self-verification, hints, and solutions"
-  }, {
     "name" : "Quizzes",
     "description" : "Server-shuffled quiz attempts and server-side grading"
   }, {
@@ -28,8 +22,8 @@
     "name" : "Analytics",
     "description" : "Client and server learning event ingestion"
   }, {
-    "name" : "Cache Admin",
-    "description" : "Admin-only content cache management"
+    "name" : "Study",
+    "description" : "Controlled study invite, consent, pre-quiz, and timed session"
   }, {
     "name" : "Guest Session",
     "description" : "Anonymous guest trial session and event attribution"
@@ -46,10 +40,284 @@
     "name" : "System Health",
     "description" : "System liveness, ping, and configuration verification"
   }, {
+    "name" : "Features",
+    "description" : "Dynamic feature flag resolution"
+  }, {
+    "name" : "Study Admin",
+    "description" : "Admin endpoints for generating single-use study invites"
+  }, {
+    "name" : "Practice",
+    "description" : "Practice problems, judging, self-verification, hints, and solutions"
+  }, {
+    "name" : "Cache Admin",
+    "description" : "Admin-only content cache management"
+  }, {
+    "name" : "Admin Analytics",
+    "description" : "Admin-only learning funnel and study statistics"
+  }, {
     "name" : "Authentication",
     "description" : "Registration, login, token rotation, password reset, and OAuth2"
   } ],
   "paths" : {
+    "/api/v1/study/sessions/{algorithmSlug}/start" : {
+      "post" : {
+        "tags" : [ "Study" ],
+        "summary" : "Start server-timed learning session for a study algorithm",
+        "operationId" : "startSession",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "algorithmSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudySessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/sessions/{algorithmSlug}/quiz/submit" : {
+      "post" : {
+        "tags" : [ "Study" ],
+        "summary" : "Submit study quiz attempt (server clock measures time-to-pass)",
+        "operationId" : "submitStudyQuiz",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "algorithmSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudyQuizSubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyQuizResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/sessions/{algorithmSlug}/feedback" : {
+      "post" : {
+        "tags" : [ "Study" ],
+        "summary" : "Submit post-quiz confidence rating and optional comment",
+        "operationId" : "submitFeedback",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "algorithmSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudyFeedbackRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/sessions/{algorithmSlug}/end-learning" : {
+      "post" : {
+        "tags" : [ "Study" ],
+        "summary" : "Mark learning phase complete and transition to study quiz",
+        "operationId" : "endLearning",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "algorithmSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudySessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/pre-quiz/submit" : {
+      "post" : {
+        "tags" : [ "Study" ],
+        "summary" : "Submit pre-quiz and receive stratified group assignment",
+        "operationId" : "submitPreQuiz",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudyQuizSubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePreQuizResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/invites/redeem" : {
+      "post" : {
+        "tags" : [ "Study" ],
+        "summary" : "Redeem a single-use study invite code",
+        "operationId" : "redeemInvite",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RedeemInviteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyParticipantSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/consent" : {
+      "post" : {
+        "tags" : [ "Study" ],
+        "summary" : "Record explicit informed consent for the study",
+        "operationId" : "recordConsent",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudyConsentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyParticipantSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/quizzes/{algorithmSlug}/attempts" : {
       "post" : {
         "tags" : [ "Quizzes" ],
@@ -562,6 +830,64 @@
         }
       }
     },
+    "/api/v1/analytics/events/batch" : {
+      "post" : {
+        "tags" : [ "Analytics" ],
+        "summary" : "Record a batch of client learning analytics events",
+        "operationId" : "recordClientBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrackEventBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMapStringInteger"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/study/invites" : {
+      "post" : {
+        "tags" : [ "Study Admin" ],
+        "summary" : "Generate a batch of single-use study invite codes",
+        "operationId" : "generateInvites",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GenerateInvitesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListInviteSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/content/sync" : {
       "post" : {
         "tags" : [ "Content Admin" ],
@@ -697,6 +1023,94 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseListLevelSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/sessions/{algorithmSlug}/quiz" : {
+      "get" : {
+        "tags" : [ "Study" ],
+        "summary" : "Get study quiz questions (without answers)",
+        "operationId" : "getStudyQuiz",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "algorithmSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListStudyQuestionPublic"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/pre-quiz" : {
+      "get" : {
+        "tags" : [ "Study" ],
+        "summary" : "Get study pre-quiz questions (without answers)",
+        "operationId" : "getPreQuiz",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListStudyQuestionPublic"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/study/me" : {
+      "get" : {
+        "tags" : [ "Study" ],
+        "summary" : "Get current study participant profile and sessions",
+        "operationId" : "getMyState",
+        "parameters" : [ {
+          "name" : "X-Study-Participant",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyParticipantState"
                 }
               }
             }
@@ -901,7 +1315,7 @@
       "get" : {
         "tags" : [ "System Health" ],
         "summary" : "Ping backend API",
-        "description" : "Lightweight ping endpoint for frontend connectivity status check",
+        "description" : "Lightweight DB-free ping endpoint for frontend connectivity and uptime monitoring",
         "operationId" : "ping",
         "responses" : {
           "200" : {
@@ -1093,10 +1507,300 @@
           "bearerAuth" : [ ]
         } ]
       }
+    },
+    "/api/v1/admin/analytics/study.csv" : {
+      "get" : {
+        "tags" : [ "Admin Analytics" ],
+        "summary" : "Export pseudonymous study participant table as CSV",
+        "operationId" : "exportStudyCsv",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/analytics/dashboard" : {
+      "get" : {
+        "tags" : [ "Admin Analytics" ],
+        "summary" : "Fetch funnel, debug, practice, drop-off, and study comparison metrics",
+        "operationId" : "getDashboard",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdminAnalyticsDashboardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
     "schemas" : {
+      "ApiResponseStudySessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/StudySessionResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudySessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "learningEndedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "passedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "attemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "firstAttemptScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passingScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timeToPassSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "assignedGroup" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudyQuizSubmitRequest" : {
+        "required" : [ "answers" ],
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ApiResponseStudyQuizResult" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/StudyQuizResult"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudyQuizResult" : {
+        "type" : "object",
+        "properties" : {
+          "score" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passed" : {
+            "type" : "boolean"
+          },
+          "attemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "timeToPassSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "StudyFeedbackRequest" : {
+        "type" : "object",
+        "properties" : {
+          "confidenceRating" : {
+            "maximum" : 5,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "feedback" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseVoid" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "object"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponsePreQuizResult" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/PreQuizResult"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PreQuizResult" : {
+        "type" : "object",
+        "properties" : {
+          "score" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "correctCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assignedGroup" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RedeemInviteRequest" : {
+        "required" : [ "code" ],
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseStudyParticipantSummary" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/StudyParticipantSummary"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudyParticipantSummary" : {
+        "type" : "object",
+        "properties" : {
+          "participantId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pseudonymousCode" : {
+            "type" : "string"
+          },
+          "assignedGroup" : {
+            "type" : "string"
+          },
+          "consentedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "consentVersion" : {
+            "type" : "string"
+          },
+          "preQuizScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "preQuizCompletedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "StudyConsentRequest" : {
+        "required" : [ "consentVersion" ],
+        "type" : "object",
+        "properties" : {
+          "consentVersion" : {
+            "type" : "string"
+          }
+        }
+      },
       "ApiResponseQuizAttemptStartResponse" : {
         "type" : "object",
         "properties" : {
@@ -1750,10 +2454,36 @@
             "additionalProperties" : {
               "type" : "object"
             }
+          },
+          "eventId" : {
+            "type" : "string"
+          },
+          "sessionId" : {
+            "type" : "string"
+          },
+          "schemaVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "clientOccurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
-      "ApiResponseVoid" : {
+      "TrackEventBatchRequest" : {
+        "required" : [ "events" ],
+        "type" : "object",
+        "properties" : {
+          "events" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TrackEventRequest"
+            }
+          }
+        }
+      },
+      "ApiResponseMapStringInteger" : {
         "type" : "object",
         "properties" : {
           "success" : {
@@ -1763,10 +2493,77 @@
             "type" : "string"
           },
           "data" : {
-            "type" : "object"
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
           },
           "timestamp" : {
             "type" : "string"
+          }
+        }
+      },
+      "GenerateInvitesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "expiresInDays" : {
+            "maximum" : 90,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "intendedGroup" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListInviteSummary" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InviteSummary"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "InviteSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "intendedGroup" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "usedAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -1965,6 +2762,88 @@
             "type" : "array",
             "items" : {
               "type" : "string"
+            }
+          }
+        }
+      },
+      "ApiResponseListStudyQuestionPublic" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudyQuestionPublic"
+            }
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudyOption" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudyQuestionPublic" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudyOption"
+            }
+          }
+        }
+      },
+      "ApiResponseStudyParticipantState" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/StudyParticipantState"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudyParticipantState" : {
+        "type" : "object",
+        "properties" : {
+          "participant" : {
+            "$ref" : "#/components/schemas/StudyParticipantSummary"
+          },
+          "sessions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudySessionResponse"
             }
           }
         }
@@ -2441,13 +3320,13 @@
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
-          "parameterName" : {
+          "token" : {
             "type" : "string"
           },
           "headerName" : {
             "type" : "string"
           },
-          "token" : {
+          "parameterName" : {
             "type" : "string"
           }
         }
@@ -2781,6 +3660,259 @@
           "publishedAt" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "AdminAnalyticsDashboardResponse" : {
+        "type" : "object",
+        "properties" : {
+          "funnel" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FunnelRow"
+            }
+          },
+          "debugUsage" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DebugUsageRow"
+            }
+          },
+          "practiceSummary" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PracticeSummaryRow"
+            }
+          },
+          "dropoff" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DropoffRow"
+            }
+          },
+          "studyStats" : {
+            "$ref" : "#/components/schemas/StudyComparisonStats"
+          },
+          "studyRows" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudyParticipantRow"
+            }
+          }
+        }
+      },
+      "ApiResponseAdminAnalyticsDashboardResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/AdminAnalyticsDashboardResponse"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DebugUsageRow" : {
+        "type" : "object",
+        "properties" : {
+          "algorithm" : {
+            "type" : "string"
+          },
+          "debugRuns" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "debugErrors" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "divergenceShown" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "DropoffRow" : {
+        "type" : "object",
+        "properties" : {
+          "lastEventName" : {
+            "type" : "string"
+          },
+          "sessionsEnded" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "FunnelRow" : {
+        "type" : "object",
+        "properties" : {
+          "algorithm" : {
+            "type" : "string"
+          },
+          "vizOpened" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vizCompleted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "quizStarted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "quizPassed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "levelCompleted" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "GroupSummary" : {
+        "type" : "object",
+        "properties" : {
+          "group" : {
+            "type" : "string"
+          },
+          "n" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completionRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "medianTimeSeconds" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "meanTimeSeconds" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "iqrSeconds" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "PracticeSummaryRow" : {
+        "type" : "object",
+        "properties" : {
+          "algorithm" : {
+            "type" : "string"
+          },
+          "problemsOpened" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sampleRuns" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "submissions" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "selfVerifiedSolves" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "serverVerifiedSolves" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "hintsUnlocked" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "StudyComparisonStats" : {
+        "type" : "object",
+        "properties" : {
+          "groupA" : {
+            "$ref" : "#/components/schemas/GroupSummary"
+          },
+          "groupB" : {
+            "$ref" : "#/components/schemas/GroupSummary"
+          },
+          "medianDiffSeconds" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "bootstrapCiLowSeconds" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "bootstrapCiHighSeconds" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "mannWhitneyU" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "pValueApprox" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "smallSampleWarning" : {
+            "type" : "boolean"
+          },
+          "notice" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudyParticipantRow" : {
+        "type" : "object",
+        "properties" : {
+          "pseudonymousCode" : {
+            "type" : "string"
+          },
+          "assignedGroup" : {
+            "type" : "string"
+          },
+          "preQuizScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "algorithmSlug" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "timeToPassSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "firstAttemptScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "attemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "confidenceRating" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       }

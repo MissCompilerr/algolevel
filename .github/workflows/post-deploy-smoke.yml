@@ -1,0 +1,23 @@
+name: Post-Deploy Smoke Test
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["API CI", "Web CI"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Read-only production smoke checks
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 30 https://algolevel.onrender.com/api/v1/ping | grep -q '"UP"'
+          curl -fsS --max-time 30 https://algolevel.onrender.com/api/v1/worlds | grep -q '"dsa"'
+          curl -fsS --max-time 30 https://algolevel.onrender.com/api/v1/algorithms/binary-search | grep -q '"binary-search"'
+          curl -fsS --max-time 30 https://algo-level.vercel.app/status > /dev/null
+          curl -fsS --max-time 30 https://algo-level.vercel.app/privacy > /dev/null
+          curl -fsS --max-time 30 https://algo-level.vercel.app/study > /dev/null
