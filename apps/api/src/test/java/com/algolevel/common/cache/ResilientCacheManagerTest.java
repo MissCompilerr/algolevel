@@ -126,7 +126,8 @@ class ResilientCacheManagerTest {
 
         for (int i = 0; i < 3; i++) {
             String value =
-                    manager.getCache("content:algorithm").get("binary-search:v1", () -> "from-db");
+                    manager.getCache("content:algorithm")
+                            .get("binary-search:v" + i, () -> "from-db");
             assertThat(value).isEqualTo("from-db");
         }
         assertThat(manager.isCircuitOpen()).isTrue();
@@ -151,5 +152,98 @@ class ResilientCacheManagerTest {
         assertThat(json).doesNotContain("expected_output");
         assertThat(json).doesNotContain("correct_option_key");
         assertThat(json).doesNotContain("reference_solution");
+    }
+
+    @Test
+    void l1ServesHitWithoutCallingDelegateAndEvictionClearsL1() {
+        FeatureFlagProperties flags = new FeatureFlagProperties();
+        flags.getFeatures().put("cache.enabled", true);
+
+        java.util.concurrent.atomic.AtomicInteger delegateGets =
+                new java.util.concurrent.atomic.AtomicInteger(0);
+        CacheManager countingDelegate =
+                new CacheManager() {
+                    private final CacheManager inner =
+                            new ConcurrentMapCacheManager("content:worlds");
+
+                    @Override
+                    public Cache getCache(String name) {
+                        Cache target = inner.getCache(name);
+                        return new Cache() {
+                            @Override
+                            public String getName() {
+                                return name;
+                            }
+
+                            @Override
+                            public Object getNativeCache() {
+                                return target.getNativeCache();
+                            }
+
+                            @Override
+                            public ValueWrapper get(Object key) {
+                                delegateGets.incrementAndGet();
+                                return target.get(key);
+                            }
+
+                            @Override
+                            public <T> T get(Object key, Class<T> type) {
+                                delegateGets.incrementAndGet();
+                                return target.get(key, type);
+                            }
+
+                            @Override
+                            public <T> T get(Object key, Callable<T> valueLoader) {
+                                return target.get(key, valueLoader);
+                            }
+
+                            @Override
+                            public void put(Object key, Object value) {
+                                target.put(key, value);
+                            }
+
+                            @Override
+                            public void evict(Object key) {
+                                target.evict(key);
+                            }
+
+                            @Override
+                            public void clear() {
+                                target.clear();
+                            }
+                        };
+                    }
+
+                    @Override
+                    public java.util.Collection<String> getCacheNames() {
+                        return List.of("content:worlds");
+                    }
+                };
+
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        ResilientCacheManager manager =
+                new ResilientCacheManager(
+                        countingDelegate,
+                        flags,
+                        3,
+                        Duration.ofSeconds(15),
+                        Clock.fixed(Instant.parse("2026-12-07T00:00:00Z"), ZoneOffset.UTC),
+                        registry);
+
+        Cache cache = manager.getCache("content:worlds");
+        String first = cache.get("all", () -> "worlds-payload");
+        assertThat(first).isEqualTo("worlds-payload");
+        assertThat(delegateGets.get()).isEqualTo(1);
+
+        // Second get should hit L1 in-process without calling Redis delegate
+        String second = cache.get("all", () -> "should-not-load");
+        assertThat(second).isEqualTo("worlds-payload");
+        assertThat(delegateGets.get()).isEqualTo(1);
+
+        // Eviction clears L1 so next get calls delegate again
+        cache.evict("all");
+        String third = cache.get("all", () -> "reloaded");
+        assertThat(third).isEqualTo("reloaded");
+        assertThat(delegateGets.get()).isEqualTo(2);
     }
 }

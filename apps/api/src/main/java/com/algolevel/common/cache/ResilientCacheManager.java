@@ -1,6 +1,7 @@
 package com.algolevel.common.cache;
 
 import com.algolevel.common.config.FeatureFlagProperties;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -10,6 +11,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -18,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.support.NoOpCache;
+import org.springframework.cache.support.SimpleValueWrapper;
 
 public class ResilientCacheManager implements CacheManager {
 
@@ -34,6 +37,10 @@ public class ResilientCacheManager implements CacheManager {
     private final AtomicReference<Instant> openUntil = new AtomicReference<>(null);
     private final AtomicLong totalHits = new AtomicLong(0);
     private final AtomicLong totalMisses = new AtomicLong(0);
+    private final ConcurrentHashMap<
+                    String, com.github.benmanes.caffeine.cache.Cache<Object, Object>>
+            l1Caches = new ConcurrentHashMap<>();
+    private static final Object NULL_SENTINEL = new Object();
 
     public ResilientCacheManager(
             CacheManager delegate,
@@ -98,7 +105,17 @@ public class ResilientCacheManager implements CacheManager {
         if (underlying == null) {
             return new NoOpCache(name);
         }
-        return new FailOpenCache(name, underlying);
+        return new FailOpenCache(name, underlying, l1For(name));
+    }
+
+    private com.github.benmanes.caffeine.cache.Cache<Object, Object> l1For(String name) {
+        return l1Caches.computeIfAbsent(
+                name,
+                ignored ->
+                        Caffeine.newBuilder()
+                                .expireAfterWrite(Duration.ofSeconds(60))
+                                .maximumSize(500)
+                                .build());
     }
 
     @Override
@@ -164,10 +181,16 @@ public class ResilientCacheManager implements CacheManager {
     private final class FailOpenCache implements Cache {
         private final String name;
         private final Cache target;
+        private final com.github.benmanes.caffeine.cache.Cache<Object, Object> l1;
+        private final ConcurrentHashMap<Object, Object> keyLocks = new ConcurrentHashMap<>();
 
-        private FailOpenCache(String name, Cache target) {
+        private FailOpenCache(
+                String name,
+                Cache target,
+                com.github.benmanes.caffeine.cache.Cache<Object, Object> l1) {
             this.name = name;
             this.target = target;
+            this.l1 = l1;
         }
 
         @Override
@@ -182,11 +205,18 @@ public class ResilientCacheManager implements CacheManager {
 
         @Override
         public ValueWrapper get(Object key) {
+            Object l1Val = l1.getIfPresent(key);
+            if (l1Val != null) {
+                recordHit(name);
+                return new SimpleValueWrapper(l1Val == NULL_SENTINEL ? null : l1Val);
+            }
             Timer.Sample sample = startTimer();
             try {
                 ValueWrapper vw = target.get(key);
                 recordSuccess();
                 if (vw != null) {
+                    Object unwrapped = vw.get();
+                    l1.put(key, unwrapped != null ? unwrapped : NULL_SENTINEL);
                     recordHit(name);
                 } else {
                     recordMiss(name);
@@ -202,11 +232,20 @@ public class ResilientCacheManager implements CacheManager {
 
         @Override
         public <T> T get(Object key, Class<T> type) {
+            Object l1Val = l1.getIfPresent(key);
+            if (l1Val != null) {
+                recordHit(name);
+                if (l1Val == NULL_SENTINEL) {
+                    return null;
+                }
+                return type != null ? type.cast(l1Val) : (T) l1Val;
+            }
             Timer.Sample sample = startTimer();
             try {
                 T val = target.get(key, type);
                 recordSuccess();
                 if (val != null) {
+                    l1.put(key, val);
                     recordHit(name);
                 } else {
                     recordMiss(name);
@@ -221,27 +260,38 @@ public class ResilientCacheManager implements CacheManager {
         }
 
         @Override
-        public synchronized <T> T get(Object key, Callable<T> valueLoader) {
+        public <T> T get(Object key, Callable<T> valueLoader) {
             ValueWrapper existing = get(key);
             if (existing != null) {
                 @SuppressWarnings("unchecked")
                 T cached = (T) existing.get();
                 return cached;
             }
-            try {
-                T loaded = valueLoader.call();
-                put(key, loaded);
-                return loaded;
-            } catch (Exception ex) {
-                if (ex instanceof RuntimeException re) {
-                    throw re;
+            Object lock = keyLocks.computeIfAbsent(key, ignored -> new Object());
+            synchronized (lock) {
+                Object l1Val = l1.getIfPresent(key);
+                if (l1Val != null) {
+                    recordHit(name);
+                    @SuppressWarnings("unchecked")
+                    T cached = (T) (l1Val == NULL_SENTINEL ? null : l1Val);
+                    return cached;
                 }
-                throw new ValueRetrievalException(key, valueLoader, ex);
+                try {
+                    T loaded = valueLoader.call();
+                    put(key, loaded);
+                    return loaded;
+                } catch (Exception ex) {
+                    if (ex instanceof RuntimeException re) {
+                        throw re;
+                    }
+                    throw new ValueRetrievalException(key, valueLoader, ex);
+                }
             }
         }
 
         @Override
         public void put(Object key, Object value) {
+            l1.put(key, value != null ? value : NULL_SENTINEL);
             Timer.Sample sample = startTimer();
             try {
                 target.put(key, value);
@@ -255,6 +305,7 @@ public class ResilientCacheManager implements CacheManager {
 
         @Override
         public void evict(Object key) {
+            l1.invalidate(key);
             try {
                 target.evict(key);
                 recordEviction(name);
@@ -266,6 +317,7 @@ public class ResilientCacheManager implements CacheManager {
 
         @Override
         public void clear() {
+            l1.invalidateAll();
             try {
                 target.clear();
                 recordEviction(name);
