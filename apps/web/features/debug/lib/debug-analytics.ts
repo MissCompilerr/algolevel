@@ -7,7 +7,7 @@ export async function trackDebugEvent(
   eventName: DebugAnalyticsEvent,
   properties: Record<string, unknown>
 ): Promise<void> {
-  enqueueAnalyticsEvent(eventName, properties);
+  enqueueAnalyticsEvent(eventName, properties, true);
 }
 
 export function encodeSnippetToHash(lang: SupportedLanguage, code: string): string {

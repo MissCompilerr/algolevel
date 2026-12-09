@@ -114,7 +114,8 @@ function ensureLifecycleHooks(): void {
 
 export function enqueueAnalyticsEvent(
   eventName: string,
-  properties: Record<string, unknown> = {}
+  properties: Record<string, unknown> = {},
+  immediate = false
 ): QueuedAnalyticsEvent | null {
   if (typeof window === "undefined") return null;
   if (getAnalyticsConsent() === "declined") {
@@ -139,7 +140,11 @@ export function enqueueAnalyticsEvent(
   }
   saveOfflineBuffer(memoryQueue);
 
-  if (memoryQueue.length >= BATCH_SIZE) {
+  if (immediate || memoryQueue.length >= BATCH_SIZE) {
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
     void flushAnalyticsQueue();
   } else if (!flushTimer) {
     flushTimer = setTimeout(() => {
