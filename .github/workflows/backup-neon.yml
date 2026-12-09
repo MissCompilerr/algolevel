@@ -22,13 +22,7 @@ jobs:
             echo "Backup secrets not configured; skipping."
           fi
 
-      - name: Install PostgreSQL 16 client
-        if: steps.check.outputs.ready == 'true'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-16 openssl
-
-      - name: Run read-only pg_dump and encrypt
+      - name: Run read-only pg_dump (PG 17) and encrypt
         if: steps.check.outputs.ready == 'true'
         env:
           PG_URL: ${{ secrets.NEON_READONLY_DATABASE_URL }}
@@ -36,14 +30,18 @@ jobs:
         run: |
           set -euo pipefail
           STAMP=$(date -u +"%Y%m%dT%H%M%SZ")
-          pg_dump "$PG_URL" --no-owner --no-acl -Fc -f "algolevel-${STAMP}.dump"
-          openssl enc -aes-256-cbc -pbkdf2 -salt -in "algolevel-${STAMP}.dump" -out "algolevel-${STAMP}.dump.enc" -pass env:ENC_PASS
-          rm -f "algolevel-${STAMP}.dump"
+          docker run --rm -v "${{ github.workspace }}:/out" postgres:17-alpine \
+            pg_dump "$PG_URL" --no-owner --no-acl -Fc -f "/out/algolevel-${STAMP}.dump"
+          openssl enc -aes-256-cbc -pbkdf2 -salt \
+            -in "${{ github.workspace }}/algolevel-${STAMP}.dump" \
+            -out "${{ github.workspace }}/algolevel-${STAMP}.dump.enc" \
+            -pass env:ENC_PASS
+          rm -f "${{ github.workspace }}/algolevel-${STAMP}.dump"
 
       - name: Upload encrypted backup artifact
         if: steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: neon-encrypted-backup-${{ github.run_id }}
-          path: algolevel-*.dump.enc
+          path: ${{ github.workspace }}/algolevel-*.dump.enc
           retention-days: 14
