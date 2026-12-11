@@ -22,7 +22,7 @@ jobs:
             echo "Backup secrets not configured; skipping."
           fi
 
-      - name: Run read-only pg_dump (PG 17) and encrypt
+      - name: Run read-only pg_dump (PG 18) and encrypt
         if: steps.check.outputs.ready == 'true'
         env:
           PG_URL: ${{ secrets.NEON_READONLY_DATABASE_URL }}
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           STAMP=$(date -u +"%Y%m%dT%H%M%SZ")
-          docker run --rm -v "${{ github.workspace }}:/out" postgres:17-alpine \
+          docker run --rm -v "${{ github.workspace }}:/out" postgres:18-alpine \
             pg_dump "$PG_URL" --no-owner --no-acl -Fc -f "/out/algolevel-${STAMP}.dump"
           openssl enc -aes-256-cbc -pbkdf2 -salt \
             -in "${{ github.workspace }}/algolevel-${STAMP}.dump" \
