@@ -1,6 +1,6 @@
 # Multi-stage Dockerfile for Spring Boot 3 modular monolith API
 # Stage 1: Builder
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
+FROM maven:3.10.0-eclipse-temurin-27-alpine AS builder
 WORKDIR /workspace
 
 # Copy POM and sources
