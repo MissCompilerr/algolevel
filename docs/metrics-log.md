@@ -186,3 +186,16 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Backend Unit, Hardening & ArchUnit Suite**: `61/61` Maven tests passed (`AnalyticsHardeningTest` `5/5`, `StudyServiceTest` `3/3`, `StudyStatisticsServiceTest` `2/2`, `ArchitectureBoundaryTest` `15/15`).
 - **Frontend Unit & Build (`@algolevel/web`)**: `21/21` Vitest files, `61/61` tests passed (`analytics-queue.test.ts`, `AnalyticsConsentBanner.test.tsx`), and `next build` compiled `19/19` routes including `/study`, `/admin/analytics`, `/privacy`, `/terms`, and `/about`.
 - **Contract Sync (`check:contract`)**: Passed (`packages/api-client/src/schema.d.ts` regenerated and verified against `openapi.json`).
+
+### Phase 9 Live Dry-Run & Stopwatch Check (`2026-12-16`)
+
+- **Target**: `https://algo-level.vercel.app/api/v1/study/**` (after fixing `/api/[...path]` proxy header forwarding for `X-Study-Participant` in `832c5f2`).
+- **Stopwatch vs. Server `timeToPassSeconds`**:
+
+| Invite Code | Pseudonymous ID | Group | Algorithm | Score | Status | Stopwatch (`s`) | Server `timeToPassSeconds` | Delta (`s`) |
+| --- | --- | :---: | --- | ---: | --- | ---: | ---: | ---: |
+| `STUDY-DRY1-0001` | `P-7J6NXM` | `A` | `binary-search` | `100%` | `PASSED` | `14.95` | `14` | `0.95` |
+| `STUDY-DRY2-0002` | `P-NEXRT6` | `B` | `binary-search` | `100%` | `PASSED` | `17.18` | `16` | `1.18` |
+| `STUDY-DRY3-0003` | `P-7FMQEA` | `A` | `merge-sort` | `100%` | `PASSED` | `13.26` | `11` | `2.26` |
+
+- **Cleanup**: Dry-run rows (`P-7J6NXM`, `P-NEXRT6`, `P-7FMQEA`, `STUDY-DRY%`, and associated `study_*` analytics events) purged from Neon prior to Phase 11 recruitment.
