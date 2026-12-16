@@ -9,6 +9,8 @@ const FORWARDED_REQUEST_HEADERS = [
   "content-type",
   "cookie",
   "x-request-id",
+  "x-study-participant",
+  "x-anonymous-id",
   "x-xsrf-token",
 ];
 
