@@ -295,10 +295,15 @@ export function LevelMapView({
       {/* Level Detail Popover */}
       {selectedLevel && (
         <div
-          role="dialog"
-          aria-label={`${selectedLevel.title} details`}
-          className="p-5 rounded-xl border border-primary/40 bg-card shadow-xl space-y-3"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setSelectedLevel(null)}
         >
+          <div
+            role="dialog"
+            aria-label={`${selectedLevel.title} details`}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md p-5 rounded-xl border border-primary/40 bg-card shadow-2xl space-y-3"
+          >
           <div className="flex items-start justify-between gap-4">
             <div>
               <span className="text-xs font-mono text-foreground/60">
@@ -341,6 +346,7 @@ export function LevelMapView({
               <span>{selectedLevel.status === "IN_PROGRESS" ? "Continue" : "Start"}</span>
             </Link>
           )}
+          </div>
         </div>
       )}
     </div>
