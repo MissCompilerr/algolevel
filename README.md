@@ -137,17 +137,17 @@ make reset-db      # Recreate database and rerun Flyway migrations
 | **Phase 5**   | Level Map (SVG Winding Road), Roadmap Stepper, Quizzes & Star Grading (`V8`)                                                           | `v0.5.0-learning`   | Complete |
 | **Phase 6**   | Monaco Editor, Pyodide `v0.27.4` Debug Mode (`ADR-017`), Two-Stage Divergence Engine (`1.00`/`1.00` on own test corpus), Dry-Run Table | `v0.6.0-debug`      | Complete |
 | **Phase 7**   | Practice Problems, `ExecutionPort` Judging, `judging.enabled` Flag & Self-Verification                                                 | `v0.7.0-practice`   | Complete |
-| **Phase 8**   | Two-Level Caffeine L1 + Upstash Redis Caching, Versioned Keys, Fail-Open Circuit Breaker & Controlled `k6` Benchmarks                 | `v0.8.0-cache`      | Complete |
+| **Phase 8**   | Two-Level Caffeine L1 + Upstash Redis Caching, Versioned Keys, Fail-Open Circuit Breaker & Controlled `k6` Benchmarks                  | `v0.8.0-cache`      | Complete |
 | **Phase 9**   | Hardened Learning Analytics (`V10`, `ADR-022`–`024`), Batched Queue + Consent Banner, Controlled `/study` Mode & `/admin/analytics`    | `v0.9.0-analytics`  | Complete |
 | **Phase 10**  | Production Hardening (`ADR-025`), CSP/HSTS Headers, Encrypted Neon Backups, Post-Deploy Smoke Checks & `/privacy`/`/terms`/`/about`    | `v1.0.0-rc1`        | Complete |
 
 ### Phase 8 Cache Benchmark (`20` VUs, `60 s`, Render Singapore)
 
-| Condition                           | Median `p50` | Median `p95` | Throughput   | Error Rate | Cache Hit Ratio |
-| ----------------------------------- | -----------: | -----------: | -----------: | ---------: | --------------: |
-| **A: Cache Off** (Neon DB)          | `601.53 ms`  | `1.11 s`     | `26.32/s`    | `0.00%`    | —               |
-| **B: Redis-Only** (pre-L1)          | `1.21 s`     | `2.15 s`     | `14.04/s`    | `0.00%`    | —               |
-| **B': Caffeine L1 + Redis L2**      | **`403.32 ms`** (`-32.95%`) | **`923.07 ms`** (`-16.84%`) | **`34.05/s`** (`+29.37%`) | `0.00%` | **`99.05%`** |
+| Condition                      |                Median `p50` |                Median `p95` |                Throughput | Error Rate | Cache Hit Ratio |
+| ------------------------------ | --------------------------: | --------------------------: | ------------------------: | ---------: | --------------: |
+| **A: Cache Off** (Neon DB)     |                 `601.53 ms` |                    `1.11 s` |                 `26.32/s` |    `0.00%` |               — |
+| **B: Redis-Only** (pre-L1)     |                    `1.21 s` |                    `2.15 s` |                 `14.04/s` |    `0.00%` |               — |
+| **B': Caffeine L1 + Redis L2** | **`403.32 ms`** (`-32.95%`) | **`923.07 ms`** (`-16.84%`) | **`34.05/s`** (`+29.37%`) |    `0.00%` |    **`99.05%`** |
 
 ```mermaid
 xychart-beta
@@ -158,3 +158,14 @@ xychart-beta
 ```
 
 For detailed per-phase engineering notes, see [docs/PROJECT_REVISION_README.md](docs/PROJECT_REVISION_README.md).
+
+---
+
+## 7. Pending Verification & Upcoming Phases
+
+| Phase / Track                            | Remaining / Planned Scope                                                                                                                                                                                                                                                                                                                                                            | Target Tag     | Status              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- | ------------------- |
+| **Phase 8 (Re-check)**                   | Run alternating `A, B', A, B', A, B'` `k6` benchmark on the same Render build (with warm-up per flag switch), check Upstash region & command count, and verify `p50` run-to-run overlap                                                                                                                                                                                              | `v0.8.0-cache` | Pending re-check    |
+| **Phase 10 (Live Drills)**               | Run live `e2e/debug-mode.spec.ts` against production (CSP + Pyodide/Monaco check), practise one Render rollback (logged in `docs/incidents.md`), and export Better Stack uptime after 4+ weeks _(Sentry, Lighthouse, self-hosted Pyodide deferred post-Phase 11)_                                                                                                                    | `v1.0.0-rc1`   | Pending live drills |
+| **Phase 11 (Pilot Study)**               | Recruit `n >= 10` per group via `/study` invite codes (quizzes frozen `2026-12-09`), run Mann-Whitney U + bootstrap CI analysis, and fill final resume metrics in `docs/results.md`                                                                                                                                                                                                  | —              | Planned             |
+| **Phase 12 (Email & Verified Accounts)** | Build on a branch (test with Mailpit; merge after Phase 11 closes): `ADR-026` (`MailPort`), `V11__email.sql` (`email_outbox`, `email_preferences`, `email_suppressions`), daily send budget (`100/day`, `3,000/month`), verification/reset/opt-in reminders, one-click unsubscribe, bounce webhook, `/verify-email` & `/unsubscribe` UI, and Mailpit Testcontainers/Playwright tests | `v1.1.0-email` | Planned             |

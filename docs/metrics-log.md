@@ -162,11 +162,11 @@ This document records empirical benchmarks, divergence debugger reliability eval
   k6 run -e BASE_URL=https://algolevel.onrender.com --vus 20 --duration 60s --summary-export perf/results/<run>.json perf/content-baseline.js
   ```
 
-| Condition                                                  | Run 1 `p50` / `p95` / RPS   | Run 2 `p50` / `p95` / RPS   | Run 3 `p50` / `p95` / RPS   | **Median `p50`** | **Median `p95`** | **Median RPS** | Error Rate |
-| ---------------------------------------------------------- | --------------------------- | --------------------------- | --------------------------- | ---------------: | ---------------: | -------------: | ---------: |
-| **A: Cache Off** (`FEATURE_CACHE_ENABLED=false`)           | 737.64ms / 1.66s / 20.32/s  | 601.53ms / 1.11s / 26.32/s  | 522.17ms / 1.02s / 27.93/s  |    **601.53 ms** |       **1.11 s** |   **26.32/s**  |    `0.00%` |
-| **B: Redis-Only** (`FEATURE_CACHE_ENABLED=true`, pre-L1)   | 1.88s / 3.39s / 9.42/s      | 1.21s / 2.15s / 14.04/s     | 921.54ms / 1.83s / 17.48/s  |       **1.21 s** |       **2.15 s** |   **14.04/s**  |    `0.00%` |
-| **B': L1 Caffeine + L2 Redis** (`FEATURE_CACHE_ENABLED=true`) | 504.80ms / 1.51s / 24.90/s | 349.17ms / 920.92ms / 34.91/s | 403.32ms / 923.07ms / 34.05/s | **403.32 ms** |    **923.07 ms** |   **34.05/s**  |    `0.00%` |
+| Condition                                                     | Run 1 `p50` / `p95` / RPS  | Run 2 `p50` / `p95` / RPS     | Run 3 `p50` / `p95` / RPS     | **Median `p50`** | **Median `p95`** | **Median RPS** | Error Rate |
+| ------------------------------------------------------------- | -------------------------- | ----------------------------- | ----------------------------- | ---------------: | ---------------: | -------------: | ---------: |
+| **A: Cache Off** (`FEATURE_CACHE_ENABLED=false`)              | 737.64ms / 1.66s / 20.32/s | 601.53ms / 1.11s / 26.32/s    | 522.17ms / 1.02s / 27.93/s    |    **601.53 ms** |       **1.11 s** |    **26.32/s** |    `0.00%` |
+| **B: Redis-Only** (`FEATURE_CACHE_ENABLED=true`, pre-L1)      | 1.88s / 3.39s / 9.42/s     | 1.21s / 2.15s / 14.04/s       | 921.54ms / 1.83s / 17.48/s    |       **1.21 s** |       **2.15 s** |    **14.04/s** |    `0.00%` |
+| **B': L1 Caffeine + L2 Redis** (`FEATURE_CACHE_ENABLED=true`) | 504.80ms / 1.51s / 24.90/s | 349.17ms / 920.92ms / 34.91/s | 403.32ms / 923.07ms / 34.05/s |    **403.32 ms** |    **923.07 ms** |    **34.05/s** |    `0.00%` |
 
 - **Relative Change (`(A - B') / A`)**:
   - **`p50` latency**: **`-32.95%`** (`601.53 ms` → `403.32 ms`)
@@ -177,6 +177,14 @@ This document records empirical benchmarks, divergence debugger reliability eval
   - **Why Redis-only (Condition B) regressed & why `p50` floors at `~403 ms`**: Upstash TLS RTT (`~184 ms` avg) plus coarse `synchronized` locking in `FailOpenCache` caused threads to queue and trip the `200 ms` timeout. Adding Caffeine L1 (`60 s` TTL) + per-key miss locking + `400 ms` timeout eliminated Redis RTT from repeated reads; remaining latency is bounded by India→Singapore WAN RTT (`min = 125.38 ms`) and the intentionally uncached `/quiz` endpoint (`ADR-021`).
 - **Raw `k6` outputs**: `perf/results/cond-a-run{1..3}.{json,txt}`, `perf/results/cond-b-run{1..3}.{json,txt}`, and `perf/results/cond-b-l1-run{1..3}.{json,txt}`.
 
+### Same-Build Alternating Re-Check (`2026-12-17/18`, Commit `5eba266a`)
+
+- **Order**: `B'1 → A1 → B'2 → A2 → B'3 → A3` (30 s discarded warm-up after each `FEATURE_CACHE_ENABLED` toggle; Upstash `algolevel-redis` confirmed in `AWS AP-SOUTH-1` / Mumbai, starting counter `3.5K` commands).
+- **Results (`perf/results/recheck-{a,b}{1..3}.{json,txt}`)**:
+  - **`B'` (Caffeine L1 + Redis L2)**: `p50` = `311.10 ms`, `922.23 ms`, `858.14 ms` (**median `858.14 ms`**, median `p95 = 2.51 s`, median `16.21 req/s`, `0.00%` err)
+  - **`A` (Cache Off)**: `p50` = `1,540 ms`, `1,130 ms`, `1,240 ms` (**median `1,240 ms`**, median `p95 = 2.86 s`, median `12.78 req/s`, `0.00%` err)
+  - **Overlap Check**: Zero `p50` overlap (`B'` max `922.23 ms` < `A` min `1,130 ms`).
+  - **Relative Change `(A - B') / A`**: **`p50 = -30.80%`**, **`p95 = -12.24%`**, **throughput `+26.84%`**.
 
 ---
 
@@ -192,10 +200,10 @@ This document records empirical benchmarks, divergence debugger reliability eval
 - **Target**: `https://algo-level.vercel.app/api/v1/study/**` (after fixing `/api/[...path]` proxy header forwarding for `X-Study-Participant` in `832c5f2`).
 - **Stopwatch vs. Server `timeToPassSeconds`**:
 
-| Invite Code | Pseudonymous ID | Group | Algorithm | Score | Status | Stopwatch (`s`) | Server `timeToPassSeconds` | Delta (`s`) |
-| --- | --- | :---: | --- | ---: | --- | ---: | ---: | ---: |
-| `STUDY-DRY1-0001` | `P-7J6NXM` | `A` | `binary-search` | `100%` | `PASSED` | `14.95` | `14` | `0.95` |
-| `STUDY-DRY2-0002` | `P-NEXRT6` | `B` | `binary-search` | `100%` | `PASSED` | `17.18` | `16` | `1.18` |
-| `STUDY-DRY3-0003` | `P-7FMQEA` | `A` | `merge-sort` | `100%` | `PASSED` | `13.26` | `11` | `2.26` |
+| Invite Code       | Pseudonymous ID | Group | Algorithm       |  Score | Status   | Stopwatch (`s`) | Server `timeToPassSeconds` | Delta (`s`) |
+| ----------------- | --------------- | :---: | --------------- | -----: | -------- | --------------: | -------------------------: | ----------: |
+| `STUDY-DRY1-0001` | `P-7J6NXM`      |  `A`  | `binary-search` | `100%` | `PASSED` |         `14.95` |                       `14` |      `0.95` |
+| `STUDY-DRY2-0002` | `P-NEXRT6`      |  `B`  | `binary-search` | `100%` | `PASSED` |         `17.18` |                       `16` |      `1.18` |
+| `STUDY-DRY3-0003` | `P-7FMQEA`      |  `A`  | `merge-sort`    | `100%` | `PASSED` |         `13.26` |                       `11` |      `2.26` |
 
 - **Cleanup**: Dry-run rows (`P-7J6NXM`, `P-NEXRT6`, `P-7FMQEA`, `STUDY-DRY%`, and associated `study_*` analytics events) purged from Neon prior to Phase 11 recruitment.
