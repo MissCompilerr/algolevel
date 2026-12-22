@@ -82,7 +82,9 @@ test.describe("Visualizer E2E, Responsive & Accessibility", () => {
     await expect(
       page.getByRole("img", { name: "Breadth-First Search Graph Visualization" })
     ).toBeVisible();
+    await page.getByTestId("workspace-tab-code").click();
     await expect(page.getByRole("region", { name: "Interactive Code Playground" })).toBeVisible();
+    await page.getByTestId("workspace-tab-concept").click();
     await expect(page.getByTestId("complexity-fit-label")).toContainText("Looks like O(V + E)");
 
     const axeResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
@@ -100,6 +102,7 @@ test.describe("Visualizer E2E, Responsive & Accessibility", () => {
 
     // Binary Search complexity label
     await page.goto("/algorithms/binary-search");
+    await page.getByTestId("workspace-tab-concept").click();
     await expect(page.getByTestId("complexity-fit-label")).toContainText("Looks like O(log n)");
     const reducedMatches = await page.evaluate(
       () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -108,7 +111,9 @@ test.describe("Visualizer E2E, Responsive & Accessibility", () => {
 
     // Merge Sort complexity label + 1,000-element cap banner
     await page.goto("/algorithms/merge-sort");
+    await page.getByTestId("workspace-tab-concept").click();
     await expect(page.getByTestId("complexity-fit-label")).toContainText("Looks like O(n log n)");
+    await page.getByTestId("workspace-tab-visualize").click();
 
     const thousandItems = Array.from({ length: 1000 }, (_, i) => 1000 - i).join(", ");
     await page.getByLabel("Array values").fill(thousandItems);

@@ -168,7 +168,9 @@ test.describe("Content Map & Algorithm Pages", () => {
     test(`opens /algorithms/${slug} and switches code tabs`, async ({ page }) => {
       await page.goto(`/algorithms/${slug}`);
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
+      await page.getByTestId("workspace-tab-concept").click();
       await expect(page.getByRole("heading", { name: "Complexity Analysis" })).toBeVisible();
+      await page.getByTestId("workspace-tab-visualize").click();
       const javaTab = page
         .getByRole("region", { name: `${title} Interactive Visualizer` })
         .getByRole("tab", { name: "Java" });

@@ -96,6 +96,7 @@ export function PracticeWorkspace({
   const selfVerifyMutation = useSelfVerifyPractice(algorithmSlug, selectedId);
 
   const [activeTab, setActiveTab] = useState<DetailTab>("description");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [language, setLanguage] = useState<SupportedLanguage>("python");
   const [code, setCode] = useState<string>("");
 
@@ -265,14 +266,23 @@ export function PracticeWorkspace({
       className="space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Code2 className="h-5 w-5 text-primary" />
-            <span>Practice Problems</span>
-          </h2>
-          <p className="text-xs text-foreground/70">
-            Run sample tests in your browser, unlock staged hints, and verify solutions.
-          </p>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-secondary/70 hover:bg-secondary text-xs font-medium"
+          >
+            <span>{isSidebarOpen ? "Hide Problems" : `Problems (${problems.length})`}</span>
+          </button>
+          <div>
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Code2 className="h-5 w-5 text-primary" />
+              <span>Practice Problems</span>
+            </h2>
+            <p className="text-xs text-foreground/70">
+              Run sample tests in your browser, unlock staged hints, and verify solutions.
+            </p>
+          </div>
         </div>
 
         {detail && (detail.verificationLevel || submitResult?.verificationLevel) && (
@@ -307,18 +317,22 @@ export function PracticeWorkspace({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-3">
-          <PracticeSidebar
-            problems={problems}
-            selectedId={selectedId}
-            onSelect={(id) => {
-              setSelectedId(id);
-              setActiveTab("description");
-            }}
-          />
-        </div>
+        {isSidebarOpen && (
+          <div className="lg:col-span-3">
+            <PracticeSidebar
+              problems={problems}
+              selectedId={selectedId}
+              onSelect={(id) => {
+                setSelectedId(id);
+                setActiveTab("description");
+              }}
+            />
+          </div>
+        )}
 
-        <div className="lg:col-span-4 rounded-xl border border-border bg-card/60 p-4 space-y-4">
+        <div
+          className={`${isSidebarOpen ? "lg:col-span-4" : "lg:col-span-5"} rounded-xl border border-border bg-card/60 p-4 space-y-4`}
+        >
           {detail ? (
             <>
               <div className="flex flex-wrap gap-1.5 border-b border-border pb-2">
