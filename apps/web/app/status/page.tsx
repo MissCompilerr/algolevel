@@ -43,14 +43,14 @@ export default function StatusPage() {
 
         {/* Status Card */}
         <div className="p-6 rounded-xl border border-border bg-card/60 backdrop-blur-sm space-y-6">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 rounded-lg bg-primary/10 text-primary shrink-0">
                 <Server className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-base font-semibold">Backend API Gateway</h2>
-                <span className="text-xs font-mono text-foreground/50">
+                <span className="text-xs font-mono text-foreground/50 break-all block">
                   Target: {env.NEXT_PUBLIC_API_URL}/api/v1/ping
                 </span>
               </div>
@@ -107,9 +107,9 @@ export default function StatusPage() {
           )}
 
           {data && (
-            <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs text-emerald-300 flex items-center justify-between">
+            <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs text-emerald-300 flex flex-wrap items-center justify-between gap-2">
               <span>Server Timestamp:</span>
-              <span className="font-mono">{data.timestamp}</span>
+              <span className="font-mono break-all">{data.timestamp}</span>
             </div>
           )}
         </div>

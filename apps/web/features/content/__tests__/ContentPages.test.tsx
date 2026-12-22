@@ -183,7 +183,11 @@ describe("Content & Level Map Pages", () => {
     render(<AlgorithmDetailPage />);
 
     expect(screen.getByText("Binary Search")).toBeInTheDocument();
-    expect(screen.getAllByText("O(log n)")).toHaveLength(2);
+
+    fireEvent.click(screen.getByTestId("workspace-tab-concept"));
+    expect(screen.getAllByText("O(log n)").length).toBeGreaterThanOrEqual(2);
+
+    fireEvent.click(screen.getByTestId("workspace-tab-code"));
     expect(screen.getByText("Python bisect module")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Java" }));

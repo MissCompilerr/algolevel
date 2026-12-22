@@ -7,6 +7,8 @@ import type { RoadmapResponse } from "../hooks/useProgressApi";
 export interface RoadmapStepperProps {
   roadmap?: RoadmapResponse;
   isLoading?: boolean;
+  activeStage?: "concept" | "visualize" | "code" | "practice" | "quiz";
+  onSelectStage?: (stage: "concept" | "visualize" | "code" | "practice" | "quiz") => void;
   onCompleteStage: (stage: "concept" | "visualize" | "code" | "practice") => void;
   onStartQuiz: () => void;
   onOpenPractice?: () => void;
@@ -15,6 +17,8 @@ export interface RoadmapStepperProps {
 export function RoadmapStepper({
   roadmap,
   isLoading = false,
+  activeStage,
+  onSelectStage,
   onCompleteStage,
   onStartQuiz,
   onOpenPractice,
@@ -104,59 +108,68 @@ export function RoadmapStepper({
 
       {/* 5 Stages */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        {items.map((item) => (
-          <div
-            key={item.key}
-            className={`p-3 rounded-lg border flex flex-col justify-between gap-2 ${
-              item.done
-                ? "border-emerald-500/40 bg-emerald-500/10"
-                : item.locked
-                  ? "border-border bg-secondary/40 opacity-70"
-                  : "border-primary/40 bg-background/60"
-            }`}
-          >
-            <div className="flex items-center gap-1.5 text-xs font-semibold">
-              {item.done ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-              ) : item.locked ? (
-                <Lock className="h-4 w-4 text-foreground/50 shrink-0" />
-              ) : (
-                <Circle className="h-4 w-4 text-primary shrink-0" />
-              )}
-              <span>{item.label}</span>
-            </div>
+        {items.map((item) => {
+          const isActive = activeStage === item.key;
+          return (
+            <div
+              key={item.key}
+              className={`p-3 rounded-lg border flex flex-col justify-between gap-2 transition-all ${
+                isActive ? "ring-2 ring-primary/70 border-primary " : ""
+              }${
+                item.done
+                  ? "border-emerald-500/40 bg-emerald-500/10"
+                  : item.locked
+                    ? "border-border bg-secondary/40 opacity-70"
+                    : "border-primary/40 bg-background/60"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => onSelectStage?.(item.key)}
+                className="flex items-center gap-1.5 text-xs font-semibold text-left hover:text-primary transition-colors"
+              >
+                {item.done ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                ) : item.locked ? (
+                  <Lock className="h-4 w-4 text-foreground/50 shrink-0" />
+                ) : (
+                  <Circle className="h-4 w-4 text-primary shrink-0" />
+                )}
+                <span>{item.label}</span>
+              </button>
 
-            {item.key === "quiz" ? (
-              <button
-                type="button"
-                disabled={item.locked}
-                onClick={onStartQuiz}
-                className="w-full px-2 py-1 rounded bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-40"
-              >
-                {item.locked ? "Finish Visualize" : item.done ? "Retake Quiz" : "Start Quiz"}
-              </button>
-            ) : item.key === "practice" && onOpenPractice ? (
-              <button
-                type="button"
-                onClick={onOpenPractice}
-                className="w-full px-2 py-1 rounded border border-border text-xs font-medium hover:bg-secondary"
-              >
-                {item.done ? "Solved (Review)" : "Open Practice"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={item.done}
-                onClick={() =>
-                  onCompleteStage(item.key as "concept" | "visualize" | "code" | "practice")
-                }
-                className="w-full px-2 py-1 rounded border border-border bg-secondary text-xs font-medium hover:bg-secondary/80 disabled:opacity-50"
-              >
-                {item.done ? "Done" : "Mark Done"}
-              </button>
-            )}
-          </div>
-        ))}
+              {item.key === "quiz" ? (
+                <button
+                  type="button"
+                  disabled={item.locked}
+                  onClick={onStartQuiz}
+                  className="w-full px-2 py-1 rounded bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-40"
+                >
+                  {item.locked ? "Finish Visualize" : item.done ? "Retake Quiz" : "Start Quiz"}
+                </button>
+              ) : item.key === "practice" && onOpenPractice ? (
+                <button
+                  type="button"
+                  onClick={onOpenPractice}
+                  className="w-full px-2 py-1 rounded border border-border text-xs font-medium hover:bg-secondary"
+                >
+                  {item.done ? "Solved (Review)" : "Open Practice"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={item.done}
+                  onClick={() =>
+                    onCompleteStage(item.key as "concept" | "visualize" | "code" | "practice")
+                  }
+                  className="w-full px-2 py-1 rounded border border-border bg-secondary text-xs font-medium hover:bg-secondary/80 disabled:opacity-50"
+                >
+                  {item.done ? "Done" : "Mark Done"}
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

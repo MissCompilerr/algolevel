@@ -164,7 +164,7 @@ test.describe("Phase 7 Chunk 7: Practice Mode E2E & Accessibility", () => {
       });
     });
 
-    await page.goto("/algorithms/binary-search");
+    await page.goto("/algorithms/binary-search?tab=practice");
     await expect(page.getByTestId("practice-workspace")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("judging-unavailable-banner")).toContainText(
       "Judging unavailable here, run samples to check your code"

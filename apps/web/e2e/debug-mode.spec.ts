@@ -66,7 +66,7 @@ test.describe("Phase 6 Chunk 5: Debug Mode, Divergence & Dry-Run Table E2E", () 
     });
 
     // 1. Correct Python trace + Dry-Run Table
-    await page.goto("/algorithms/binary-search");
+    await page.goto("/algorithms/binary-search?tab=code");
     await expect(page.getByTestId("code-editor-panel")).toBeVisible();
 
     await page.getByRole("button", { name: /Run & Trace/i }).click();

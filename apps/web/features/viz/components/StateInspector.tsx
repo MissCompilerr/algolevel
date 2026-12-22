@@ -37,7 +37,7 @@ export function StateInspector({ frame }: StateInspectorProps) {
         <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground/50">
           State Inspector
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs font-mono">
           {entries.map(([key, val]) => (
             <div key={key} className="p-2 rounded-lg bg-background/60 border border-border/50">
               <span className="text-foreground/50 block">{key}</span>

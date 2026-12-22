@@ -32,6 +32,7 @@ export interface VisualizerProps {
   defaultInput: BinarySearchInput | BfsInput | MergeSortInput;
   legend?: LegendItem[];
   onVisualizeComplete?: () => void;
+  showComplexityChart?: boolean;
 }
 
 export function Visualizer({
@@ -40,6 +41,7 @@ export function Visualizer({
   defaultInput,
   legend,
   onVisualizeComplete,
+  showComplexityChart = true,
 }: VisualizerProps) {
   const [selectedLang, setSelectedLang] = useState<SupportedLanguage>("python");
   const [theme, setTheme] = useState<VizThemeMode>("dark");
@@ -140,9 +142,9 @@ export function Visualizer({
         </div>
       </div>
 
-      {/* Desktop split layout (7/5), mobile stacked */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-4">
+      {/* Desktop 70/30 split layout (8/4), mobile stacked */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-8 space-y-4 min-w-0">
           <InputPanel
             rendererType={rendererType}
             currentInput={activeInput}
@@ -190,7 +192,7 @@ export function Visualizer({
           />
         </div>
 
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-4 space-y-4 min-w-0">
           <StateInspector frame={player.currentFrame} />
           <CodePanel
             code={algorithm.code}
@@ -202,7 +204,7 @@ export function Visualizer({
         </div>
       </div>
 
-      <ComplexityChart slug={algorithm.slug} />
+      {showComplexityChart && <ComplexityChart slug={algorithm.slug} />}
     </section>
   );
 }
